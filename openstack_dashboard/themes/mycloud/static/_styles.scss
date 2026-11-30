@@ -6303,24 +6303,32 @@ input[type="radio"] {
 
 // Name links: one line with an ellipsis; the full text stays in the DOM and
 // the theme JS copies it into title (Django tables only — Angular names wrap).
-// R7-09: a nowrap link's min-content IS its cap, and the auto-layout table
-// can never make the column narrower than that. A fixed 280px cap pushed
-// Project/Admin › Volumes to 1204/1244px in a 1106px card at 1440px, so the
-// cap follows the viewport: 10vw (144px at 1440px, 192px at 1920px), between
-// 120px and 280px. Measured on the lab at 1440px (table / card): Project
-// Volumes 1106/1106, Admin Volumes 1106/1106, Admin Metadata Definitions
-// 1106/1106 (its Description holds a ~430px unbreakable token), Admin
-// Instances 1106/1106, Admin Networks fits.
+// R8-01: a flexible name column instead of a fixed cap. A nowrap link's
+// min-content is its whole text (or its cap), and the auto-layout table never
+// makes a column narrower than that: a fixed 280px cap pushed Project/Admin ›
+// Volumes to 1204/1244px in a 1106px card (r7), a 10vw cap cut names to
+// 144px even on roomy tables (r8). Here the cell contributes no min-content
+// of its own (max-width: 0) but never goes below $mc-name-min, the header
+// asks for $mc-name-max as a PREFERRED width (a percentage would grow the
+// table), and the block link fills whatever the column gets, with an
+// ellipsis. Measured on the r8 lab with this CSS injected, 1440px, table /
+// card and name column: Project Volumes 1106/1106 141px, Admin Volumes
+// 1106/1106 144px, Metadata Definitions 1106/1106 161px, Admin Instances
+// 1106/1106 151px, Project Instances 1106/1106 164px, Identity Projects
+// 1121/1121 280px.
 #content_body .table_wrapper table.datatable td.anchor {
-  min-width: 0;
+  min-width: $mc-name-min;
+  max-width: 0;
+}
+#content_body .table_wrapper table.datatable th.anchor {
+  width: $mc-name-max;
 }
 #content_body .table_wrapper table.datatable td.anchor > a {
-  display: inline-block;
-  max-width: clamp(#{$mc-name-min}, #{$mc-name-vw}, #{$mc-name-max});
+  display: block;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  vertical-align: bottom;
 }
 #content_body .table_wrapper table.datatable td.anchor .btn,
 #content_body .table_wrapper table.datatable td.actions_column .btn-group {

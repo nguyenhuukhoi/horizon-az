@@ -126,9 +126,8 @@ $mc-search-h:  $mc-btn-h;  // toolbar search row = button height (R7-11)
 $mc-icon-btn:  32px;   // round icon buttons (close, help)
 $mc-check-size: 16px;  // drawn checkbox / radio glyph
 $mc-touch-h:   44px;   // minimum touch target on phones
-$mc-name-max:  280px;  // widest name link in a table before it ellipsises
-$mc-name-min:  120px;  // narrowest name link cap (phones, narrow cards)
-$mc-name-vw:   10vw;   // preferred name link cap: 144px at a 1440px viewport
+$mc-name-max:  280px;  // preferred width of a table's name column
+$mc-name-min:  120px;  // narrowest a table's name column may get
 
 // ----- Layout -----
 $mc-section-gap:   16px;
