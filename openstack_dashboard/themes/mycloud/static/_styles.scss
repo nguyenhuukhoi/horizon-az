@@ -2286,6 +2286,33 @@ body.modal-open {
   flex: 0 0 auto;
 }
 
+// R10-01: horizon/common/_modal_form.html with a `table` renders the table
+// in its own .modal-body FOLLOWED by the <form> (its own .modal-body +
+// .modal-footer), e.g. Manage Volume Attachments. In the flex chain both
+// would share the capped height and the form (overflow: hidden) could get
+// less than its footer, clipping the buttons. Such a modal goes back to
+// normal flow: no height cap, nothing clipped, the Bootstrap .modal scrolls
+// as a whole. Single-body modals and wizards keep the chain above.
+.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
+  .modal-content:has(> .modal-body + form) {
+  display: block;
+  max-height: none;
+  overflow: visible;
+}
+
+.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
+  .modal-content:has(> .modal-body + form) > form {
+  display: block;
+  overflow: visible;
+}
+
+.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
+  .modal-content:has(> .modal-body + form) > .modal-body,
+.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
+  .modal-content:has(> .modal-body + form) > form > .modal-body {
+  overflow: visible;
+}
+
 // Create Application Credential has a long explanatory column. Keep the
 // modal itself stable and let only that help column scroll on desktop.
 // Targets the upstream form id (CreateView.form_id) and its right column, so
