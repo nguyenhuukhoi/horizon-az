@@ -263,3 +263,5 @@ upstream. Vì vậy còn các hạn chế sau:
   280px, tối thiểu 120px, ellipsis), các cột `anchor` sau (ví dụ Group, Encrypted
   của Volumes) hiển thị như ô thường. Bảng nào có cột link khác đứng trước cột tên
   thì cột đó nhận cách hiển thị của cột tên.
+  Ví dụ đã biết: Admin › Flavors — cột link đầu tiên là Metadata (extra specs,
+  `admin/flavors/tables.py`), không phải Flavor Name (cột tên không có link).

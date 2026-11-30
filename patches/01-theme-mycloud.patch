@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..a20d645b2
+index 000000000..06e8c228c
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,7442 @@
+@@ -0,0 +1,7469 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -2290,6 +2290,33 @@ index 000000000..a20d645b2
 +.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
 +  .modal-content > form > .modal-footer {
 +  flex: 0 0 auto;
++}
++
++// R10-01: horizon/common/_modal_form.html with a `table` renders the table
++// in its own .modal-body FOLLOWED by the <form> (its own .modal-body +
++// .modal-footer), e.g. Manage Volume Attachments. In the flex chain both
++// would share the capped height and the form (overflow: hidden) could get
++// less than its footer, clipping the buttons. Such a modal goes back to
++// normal flow: no height cap, nothing clipped, the Bootstrap .modal scrolls
++// as a whole. Single-body modals and wizards keep the chain above.
++.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
++  .modal-content:has(> .modal-body + form) {
++  display: block;
++  max-height: none;
++  overflow: visible;
++}
++
++.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
++  .modal-content:has(> .modal-body + form) > form {
++  display: block;
++  overflow: visible;
++}
++
++.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
++  .modal-content:has(> .modal-body + form) > .modal-body,
++.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
++  .modal-content:has(> .modal-body + form) > form > .modal-body {
++  overflow: visible;
 +}
 +
 +// Create Application Credential has a long explanatory column. Keep the
