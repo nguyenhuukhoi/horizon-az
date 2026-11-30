@@ -779,7 +779,7 @@ table.datatable > caption,
   }
   .table_search .form-group { margin: 0; }
   .table_search .form-control {
-    height: 40px;
+    height: $mc-search-h;
     padding-left: 14px;
     padding-right: 14px;
     border-radius: $mc-radius-control;
@@ -794,7 +794,7 @@ table.datatable > caption,
   .btn,
   .table_search .btn,
   .table_actions_menu > .btn {
-    height: 36px;
+    min-height: $mc-btn-h;
     padding: 0 14px;
     border-radius: $mc-radius-control;
     display: inline-flex;
@@ -817,7 +817,7 @@ a.btn-launch {
   &:hover,
   &:focus,
   &:active {
-    background: darken($mc-accent, 6%) !important;
+    background: $mc-accent-hover !important;
     color: $mc-on-accent !important;
   }
 
@@ -850,8 +850,8 @@ button.mc-create-btn {
 
   &:hover,
   &:focus {
-    background: darken($mc-accent, 6%) !important;
-    border-color: darken($mc-accent, 6%) !important;
+    background: $mc-accent-hover !important;
+    border-color: $mc-accent-hover !important;
     color: $mc-on-accent !important;
   }
 }
@@ -994,7 +994,7 @@ button.mc-create-btn {
 #content_body .hz-dynamic-table-actions { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; }
 // neutralise Horizon's per-action padding so every gap is exactly 10px
 #content_body .hz-dynamic-table-actions action-list { padding-left: 0 !important; }
-#content_body .hz-dynamic-table-actions .btn { height: 36px; padding: 0 14px; border-radius: $mc-radius-control; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+#content_body .hz-dynamic-table-actions .btn { min-height: $mc-btn-h; padding: 0 14px; border-radius: $mc-radius-control; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 // Cold-load: batch actions render ~1-2s after the magic-search bar, so the bar
 // briefly spans the whole row and "swallows" the buttons. Fade the toolbar in
 // only once the buttons exist (1.8s fallback for tables without batch actions).
@@ -1059,7 +1059,7 @@ button.mc-create-btn {
   .input-group-btn > button,
   .form-control,
   .magic-search,
-  .search-bar { height: 40px !important; min-height: 40px !important; max-height: 40px !important; }
+  .search-bar { height: $mc-search-h !important; min-height: $mc-search-h !important; max-height: $mc-search-h !important; }
   // round the outer ends only (handles both with/without the settings cog)
   .input-group > :first-child { border-radius: $mc-radius-control 0 0 $mc-radius-control; }
   .input-group > :last-child { border-radius: 0 $mc-radius-control $mc-radius-control 0; }
@@ -1075,7 +1075,7 @@ button.mc-create-btn {
   // search-input is not a .form-control and sits inside .search-entry (not a
   // direct .input-group child), so Bootstrap's group-radius rule never reaches
   // it. Apply the left-rounded corner explicitly.
-  .search-input { height: 40px; line-height: 40px; width: 100%; min-width: 0;
+  .search-input { height: $mc-search-h; line-height: $mc-search-h; width: 100%; min-width: 0;
                   padding-left: 14px; border-radius: $mc-radius-control 0 0 $mc-radius-control !important; }
 }
 
@@ -1160,7 +1160,7 @@ body.mc-lbaas-page {
 
   #content_body hz-resource-table .mc-lb-filter-field,
   #content_body hz-resource-table .mc-lb-filter-apply {
-    height: 36px;
+    min-height: $mc-search-h;
     border-radius: $mc-radius-control;
     display: inline-flex;
     align-items: center;
@@ -1176,7 +1176,7 @@ body.mc-lbaas-page {
 
   #content_body hz-resource-table .mc-lb-filter-input {
     width: 270px;
-    height: 36px;
+    height: $mc-search-h;
     border: 1px solid $mc-border-ctl;
     border-radius: $mc-radius-control;
     box-shadow: none;
@@ -1184,7 +1184,7 @@ body.mc-lbaas-page {
 
   #content_body hz-resource-table .mc-lb-filter-input:focus {
     border-color: $mc-accent;
-    box-shadow: 0 0 0 3px rgba($mc-accent, .15);
+    box-shadow: $mc-focus-ring-ctl;
   }
 
   @media (max-width: 900px) {
@@ -1217,8 +1217,11 @@ body.mc-lbaas-page {
 //  Buttons
 // =====================================================================
 .btn {
+  min-height: $mc-btn-h;
   border-radius: $mc-radius-control;
-  font-weight: 600;
+  font-size: $mc-fs-label;
+  font-weight: $mc-fw-semi;
+  line-height: 1.4;
   padding-left: 14px;
   padding-right: 14px;
   transition: background .12s ease, box-shadow .12s ease, border-color .12s ease;
@@ -1244,22 +1247,23 @@ body.mc-lbaas-page {
 //    (justify-content:center above would otherwise centre them).
 .themable-select > .btn { width: 100%; justify-content: space-between; }
 // Django server-filter row ("Field = | input | Filter"): the themable-select
-// toggle and the Filter submit button keep Bootstrap's ~38px height because the
-// .table_actions height rule doesn't always reach them. Force the 34px toolbar
-// height directly on both so they line up with every other action button.
+// toggle and the Filter submit button keep Bootstrap's input height because the
+// .table_actions rule doesn't always reach them. Give both the 34px search
+// height (min-height, so a long translated label is never clipped).
 .table_search .themable-select > .btn,
 .table_search > .btn,
-.table_search button[type="submit"] { height: 36px !important; min-height: 36px !important; max-height: 36px !important; }
+.table_search button[type="submit"] { height: auto !important; min-height: $mc-search-h !important; max-height: none !important; padding-top: 0; padding-bottom: 0; }
 // Split buttons: the inline-flex .btn above sizes each button to its content,
 // so a caret-only toggle ends up shorter than its text sibling. Make the group
 // flex with stretch so both buttons share the tallest height.
 .btn-group:not(.btn-group-vertical) { display: inline-flex; align-items: stretch; vertical-align: middle; }
 
-// Row-level action buttons (inside td.actions_column): match toolbar height.
+// Row-level action buttons (inside td.actions_column) are .btn-sm: 30px. The
+// detail-page header actions (form.actions_column) keep the 36px button.
 td.actions_column .btn,
 form.actions_column .btn {
-  height: 36px !important;
-  min-height: 36px !important;
+  height: auto !important;
+  min-height: var(--mc-row-btn-h, #{$mc-btn-h-sm}) !important;
   padding-left: 10px !important;
   padding-right: 10px !important;
 }
@@ -1269,11 +1273,25 @@ form.actions_column .btn {
 
 // Bootstrap's .btn-sm defaults to 3px radius — override to match theme 8px
 .btn-sm {
+  min-height: $mc-btn-h-sm;
   border-radius: $mc-radius-control !important;
 }
+.btn-xs {
+  min-height: $mc-btn-h-xs;
+  --mc-btn-radius: #{$mc-radius-sm};
+}
+form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
 
 .btn-primary {
   box-shadow: 0 1px 2px rgba($mc-accent, .25);
+
+  &:hover,
+  &:focus,
+  &:active,
+  &.active {
+    background-color: $mc-accent-hover;
+    border-color: $mc-accent-hover;
+  }
 }
 
 .btn-default {
@@ -1287,7 +1305,7 @@ form.actions_column .btn {
   // label turns white on the light hover background — effectively invisible.
   &:hover,
   &:focus {
-    background: $mc-bg;
+    background: $mc-surface-2;
     border-color: $mc-border-hover;
     color: $mc-text-2;
   }
@@ -1305,7 +1323,7 @@ form.actions_column .btn {
 
   &:focus {
     border-color: $mc-accent;
-    box-shadow: 0 0 0 3px rgba($mc-accent, .15);
+    box-shadow: $mc-focus-ring-ctl;
   }
 }
 
@@ -1871,7 +1889,7 @@ form.actions_column .btn {
 }
 
 .mc-hv-refresh {
-  height: 36px;
+  min-height: $mc-btn-h;
   border-radius: $mc-radius-control;
   display: inline-flex;
   align-items: center;
@@ -2026,7 +2044,7 @@ form.actions_column .btn {
 
 .mc-hv-filter input {
   width: 100%;
-  height: 36px;
+  height: $mc-search-h;
   border: 1px solid $mc-border;
   border-radius: $mc-radius-control;
   background: $mc-surface-2;
@@ -2386,18 +2404,18 @@ body.mc-spinner-modal-open .modal-backdrop {
 // Scoped to modal footer only; does NOT affect table action / toolbar buttons.
 .modal .modal-footer .btn,
 .workflow.static_page .modal-footer .btn {
-  height: 36px;
-  min-height: 36px;
+  height: auto;
+  min-height: $mc-btn-h;
   padding: 0 14px;
-  border-radius: $mc-radius-pill;  // MD3 button shape = corner-full (pill)
-  font-size: 14px;        // Label Large
-  font-weight: 500;       // Label Large weight (MD3 spec)
+  border-radius: $mc-radius-pill;  // footer buttons are pills (§2)
+  font-size: $mc-fs-label;
+  font-weight: $mc-fw-semi;
   line-height: 20px;
-  letter-spacing: 0.1px;  // MD3 label-large tracking
+  letter-spacing: 0;
 
   &[disabled],
   &.disabled {
-    opacity: 0.38;         // MD3 disabled state
+    opacity: .45;
     pointer-events: none;
     box-shadow: none;
   }
@@ -2406,8 +2424,8 @@ body.mc-spinner-modal-open .modal-backdrop {
 // Angular wizard Cancel: outlined pill matching the established MyCloud
 // secondary-action treatment. The X icon is injected by decorateCancel().
 .ng-wizard .modal-footer .btn.pull-left {
-  height: 36px !important;
-  min-height: 36px !important;
+  height: auto !important;
+  min-height: $mc-btn-h !important;
   padding: 0 14px !important;
   gap: 8px;
   background: $mc-surface !important;
@@ -2562,8 +2580,8 @@ body.mc-spinner-modal-open .modal-backdrop {
 .ng-wizard .help-toggle,
 .modal .help-toggle {
   position: fixed;
-  top: 9px;
-  right: 61px;
+  top: 10px;
+  right: 56px;
   margin: 0;
   width: 30px;
   height: 30px;
@@ -2628,8 +2646,8 @@ body.mc-spinner-modal-open .modal-backdrop {
   justify-content: center;
   top: 0 !important;
   right: 0 !important;
-  width: 40px !important;
-  height: 40px !important;
+  width: $mc-input-h !important;
+  height: $mc-input-h !important;
   margin: 0 !important;
   line-height: 1 !important;
 }
@@ -3093,8 +3111,8 @@ body.mc-spinner-modal-open .modal-backdrop {
   background: $mc-surface;
   border-color: $mc-border;
   color: $mc-text;
-  height: 36px;
-  min-height: 36px;
+  height: auto;
+  min-height: $mc-btn-h-sm;
   &:hover { background: $mc-bg; }
 }
 
@@ -3393,21 +3411,32 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
 .mc-transfer-add, .mc-transfer-remove {
   display: inline-flex !important; align-items: center; justify-content: center;
   width: 36px !important; min-width: 36px !important; height: 36px !important; min-height: 36px !important; line-height: 0;
-  border: 0 !important; border-radius: $mc-radius-pill !important; cursor: pointer; color: $mc-on-accent !important;
+  border: 1px solid var(--mc-tr-border, transparent) !important; border-radius: $mc-radius-pill !important;
+  cursor: pointer; color: var(--mc-tr-fg, #{$mc-on-accent}) !important;
+  background: var(--mc-tr-bg, #{$mc-accent}) !important;
   box-shadow: none !important; -webkit-appearance: none !important; appearance: none !important;
-  box-sizing: border-box; outline: 0 !important; padding: 0 !important; text-align: center;
+  box-sizing: border-box; padding: 0 !important; text-align: center;
 }
-.fa-arrow-up, .mc-transfer-add { background: $mc-accent !important; }
-.fa-arrow-down, .mc-transfer-remove { background: $mc-err !important; }
-.fa-arrow-up:hover, .mc-transfer-add:hover { background: $mc-accent-hover !important; }
-.fa-arrow-down:hover, .mc-transfer-remove:hover { background: $mc-err-strong !important; }
-.fa-arrow-up:focus, .fa-arrow-down:focus, .fa-arrow-up:active, .fa-arrow-down:active,
-.mc-transfer-add:focus, .mc-transfer-remove:focus, .mc-transfer-add:active, .mc-transfer-remove:active {
+// §2 add = filled accent, remove = red outline. The colours are custom
+// properties read by the rule above, so no extra !important is needed.
+.fa-arrow-up, .mc-transfer-add {
+  --mc-tr-bg: #{$mc-accent}; --mc-tr-fg: #{$mc-on-accent}; --mc-tr-border: transparent;
+}
+.fa-arrow-down, .mc-transfer-remove {
+  --mc-tr-bg: #{$mc-surface}; --mc-tr-fg: #{$mc-err-strong}; --mc-tr-border: #{$mc-err-border};
+}
+.fa-arrow-up:hover, .mc-transfer-add:hover { --mc-tr-bg: #{$mc-accent-hover}; }
+.fa-arrow-down:hover, .mc-transfer-remove:hover { --mc-tr-bg: #{$mc-err-soft}; --mc-tr-border: #{$mc-err}; }
+.fa-arrow-up:focus:not(:focus-visible), .fa-arrow-down:focus:not(:focus-visible),
+.fa-arrow-up:active, .fa-arrow-down:active,
+.mc-transfer-add:focus:not(:focus-visible), .mc-transfer-remove:focus:not(:focus-visible),
+.mc-transfer-add:active, .mc-transfer-remove:active {
   box-shadow: none !important; outline: 0 !important;
 }
 .fa-arrow-up::before, .fa-arrow-down::before {
   width: 20px !important; height: 20px !important; display: block; flex: 0 0 auto;
-  margin: 0 !important; position: static !important; background-color: $mc-on-accent !important;
+  margin: 0 !important; position: static !important;
+  background-color: var(--mc-tr-fg, #{$mc-on-accent}) !important;
 }
 
 // Membership workflows render a literal +/- label. Keep that single glyph and
@@ -3636,8 +3665,9 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
   border-radius: $mc-radius-pill !important;
 }
 
-// Buttons keep their existing dimensions and colors. Filled buttons receive
-// MD3 elevation; outlined/default buttons stay flat.
+// §2 One button radius: 8px controls; 6px for .btn-xs and pill in modal
+// footers, both through --mc-btn-radius, so this pre-existing !important rule
+// needs no second !important. Filled buttons keep their elevation.
 .btn,
 .btn-sm,
 .mc-hv-refresh,
@@ -3646,7 +3676,7 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
 .mc-lb-filter-apply,
 .page-header .mc-back-to-list,
 body.mc-ngdetail .page-header .breadcrumb a {
-  border-radius: $mc-radius-pill !important;
+  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) !important;
   transition: background-color .16s ease, border-color .16s ease,
               color .16s ease, box-shadow .16s ease;
 }
@@ -3682,23 +3712,24 @@ body.mc-ngdetail .page-header .breadcrumb a {
 .btn:focus-visible,
 .mc-hv-refresh:focus-visible,
 .mc-hv-icon-btn:focus-visible {
-  outline: 0;
-  box-shadow: 0 0 0 3px rgba($mc-accent, .14), $mc-elevation-1;
+  outline: $mc-focus-outline;
+  outline-offset: $mc-focus-offset;
+  box-shadow: $mc-elevation-1;
 }
 
-// Connected split actions keep one continuous pill instead of two capsules.
+// Connected split actions share one outline (no gap between the halves).
 .btn-group > .btn:first-child:not(:last-child):not(.dropdown-toggle) {
-  border-radius: $mc-radius-pill 0 0 $mc-radius-pill !important;
+  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) 0 0 var(--mc-btn-radius, #{$mc-radius-control}) !important;
 }
 .btn-group > .btn:not(:first-child):not(:last-child):not(.dropdown-toggle) {
   border-radius: 0 !important;
 }
 .btn-group > .btn:last-child:not(:first-child),
 .btn-group > .dropdown-toggle:not(:first-child) {
-  border-radius: 0 $mc-radius-pill $mc-radius-pill 0 !important;
+  border-radius: 0 var(--mc-btn-radius, #{$mc-radius-control}) var(--mc-btn-radius, #{$mc-radius-control}) 0 !important;
 }
 .btn-group > .btn:only-child {
-  border-radius: $mc-radius-pill !important;
+  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) !important;
 }
 
 // Image Visibility is a four-option single-select segmented button. Present it
@@ -3737,12 +3768,12 @@ body.mc-ngdetail .page-header .breadcrumb a {
 .modal .btn-group[name="visibility"] > .btn:first-child,
 .ng-wizard .btn-group[name="visibility"] > .btn:first-child {
   border-left: 1px solid $mc-border-ctl !important;
-  border-radius: $mc-radius-pill 0 0 $mc-radius-pill !important;
+  border-radius: $mc-radius-control 0 0 $mc-radius-control !important;
 }
 
 .modal .btn-group[name="visibility"] > .btn:last-child,
 .ng-wizard .btn-group[name="visibility"] > .btn:last-child {
-  border-radius: 0 $mc-radius-pill $mc-radius-pill 0 !important;
+  border-radius: 0 $mc-radius-control $mc-radius-control 0 !important;
 }
 
 .modal .btn-group[name="protected"] > .btn,
@@ -3751,24 +3782,24 @@ body.mc-ngdetail .page-header .breadcrumb a {
   min-height: 36px !important;
 }
 
-// Django and Angular table toolboxes: shape only, no geometry changes.
+// Django and Angular table toolboxes: 8px controls like every other field.
 .table_actions .table_search .form-control,
 #content_body .hz-dynamic-table-actions .btn,
 body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-field,
 body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-input,
 body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-apply,
 .mc-hv-filter input {
-  border-radius: $mc-radius-pill !important;
+  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) !important;
 }
 
 #content_body .hz-magic-search-bar .input-group > :first-child {
-  border-radius: $mc-radius-pill 0 0 $mc-radius-pill !important;
+  border-radius: $mc-radius-control 0 0 $mc-radius-control !important;
 }
 #content_body .hz-magic-search-bar .input-group > :last-child {
-  border-radius: 0 $mc-radius-pill $mc-radius-pill 0 !important;
+  border-radius: 0 $mc-radius-control $mc-radius-control 0 !important;
 }
 #content_body .hz-magic-search-bar .search-input {
-  border-radius: $mc-radius-pill 0 0 $mc-radius-pill !important;
+  border-radius: $mc-radius-control 0 0 $mc-radius-control !important;
 }
 
 .table_actions .table_search .form-control:focus,
@@ -3777,7 +3808,7 @@ body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-apply,
 body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-input:focus,
 .mc-hv-filter input:focus {
   border-color: $mc-accent;
-  box-shadow: 0 0 0 3px rgba($mc-accent, .14);
+  box-shadow: $mc-focus-ring-ctl;
 }
 
 // Icon scale: navigation icons are 16px; every icon rendered inside a button
@@ -3832,7 +3863,8 @@ body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-input:focus,
 }
 
 .ng-wizard .nav-pills > li.active > a:focus-visible {
-  box-shadow: 0 0 0 3px rgba($mc-accent, .14);
+  outline: $mc-focus-outline;
+  outline-offset: $mc-focus-offset;
 }
 
 // Transfer actions are icon-only controls. A stable box plus zero padding
@@ -3885,11 +3917,13 @@ body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-input:focus,
   height: 36px !important; min-height: 36px !important;
   padding: 0 !important; border-radius: $mc-radius-pill !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
-  background: $mc-err !important; border-color: transparent !important; color: $mc-on-accent !important;
+  background: var(--mc-tr-bg) !important; border-color: var(--mc-tr-border) !important;
+  color: var(--mc-tr-fg) !important;
+  --mc-tr-bg: #{$mc-surface}; --mc-tr-fg: #{$mc-err-strong}; --mc-tr-border: #{$mc-err-border};
 }
 .ng-wizard .metadata-tree .input-group-btn > .btn.btn-default:hover,
 .ng-wizard .metadata-tree .metadata-tree-item-button:hover {
-  background: $mc-err-strong !important;
+  --mc-tr-bg: #{$mc-err-soft}; --mc-tr-border: #{$mc-err};
 }
 
 // Overview uses .mc-launch-btn while tables use .btn-launch. Keep both on the
@@ -3902,12 +3936,12 @@ a.btn-launch,
   justify-content: center !important;
   gap: 7px !important;
   box-sizing: border-box;
-  height: 36px !important;
-  min-height: 36px !important;
+  height: auto !important;
+  min-height: $mc-btn-h !important;
   padding: 0 14px !important;
   border-width: 1px !important;
-  border-radius: $mc-radius-pill !important;
-  font-size: 14px !important;
+  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) !important;
+  font-size: $mc-fs-label !important;
   font-weight: 600 !important;
   line-height: 20px !important;
   white-space: nowrap;
@@ -3947,24 +3981,35 @@ a.btn-launch,
 
 .modal .modal-header {
   min-height: 56px;
-  padding: 16px 20px;
+  padding: 14px 20px;
   border-bottom-color: $mc-border;
 }
 
+// §2 icon button: round 32px close with a hairline border.
 .modal .modal-header .close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  margin: -8px -8px -8px 8px;
+  width: $mc-icon-btn;
+  height: $mc-icon-btn;
+  margin: -4px -4px -4px 8px;
   padding: 0;
+  border: 1px solid $mc-border;
   border-radius: 50%;
+  background: $mc-surface;
+  color: $mc-text-2;
+  opacity: 1;
+  text-shadow: none;
+
+  &:hover {
+    background: $mc-surface-2;
+    border-color: $mc-border-hover;
+  }
 }
 
 .modal .modal-header .close:focus-visible {
-  outline: 0;
-  box-shadow: 0 0 0 3px rgba($mc-accent, .14);
+  outline: $mc-focus-outline;
+  outline-offset: $mc-focus-offset;
 }
 
 .modal .modal-footer {
@@ -3987,10 +4032,10 @@ a.btn-launch,
 .modal select,
 .ng-wizard select,
 .workflow.static_page select {
-  min-height: 40px;
-  padding-left: 14px;
-  padding-right: 14px;
-  border-radius: $mc-radius-card;
+  min-height: $mc-input-h;
+  padding-left: 12px;
+  padding-right: 12px;
+  border-radius: $mc-radius-control;
 }
 
 // Keep Horizon's native/select-widget rendering intact. Only restore the full
@@ -4014,7 +4059,7 @@ a.btn-launch,
 .ng-wizard .form-group .themable-select.form-control {
   position: relative;
   border: 0 !important;
-  border-radius: $mc-radius-card !important;
+  border-radius: $mc-radius-control !important;
   box-shadow: none !important;
 }
 
@@ -4025,7 +4070,7 @@ a.btn-launch,
   z-index: 2;
   inset: 0;
   border: 1px solid $mc-border-ctl;
-  border-radius: $mc-radius-card;
+  border-radius: $mc-radius-control;
   pointer-events: none;
 }
 
@@ -4041,7 +4086,7 @@ a.btn-launch,
   position: relative;
   z-index: 1;
   border: 0 !important;
-  border-radius: $mc-radius-card !important;
+  border-radius: $mc-radius-control !important;
   outline: 0 !important;
   box-shadow: none !important;
 }
@@ -4075,11 +4120,11 @@ a.btn-launch,
 .ng-wizard filter-select .input-group-btn > .btn.dropdown-toggle,
 .modal .form-group filter-select .btn.dropdown-toggle,
 .ng-wizard .form-group filter-select .btn.dropdown-toggle {
-  height: 40px !important;
-  min-height: 40px !important;
+  height: $mc-input-h !important;
+  min-height: $mc-input-h !important;
   width: 44px;
   padding: 0;
-  border-radius: 0 $mc-radius-card $mc-radius-card 0 !important;
+  border-radius: 0 $mc-radius-control $mc-radius-control 0 !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4329,18 +4374,18 @@ a.btn-launch,
 
 #create_user_form .form-group:has(#id_project) .input-group > .input-group-btn {
   display: flex;
-  flex: 0 0 40px;
-  width: 40px;
+  flex: 0 0 $mc-input-h;
+  width: $mc-input-h;
 }
 
 #create_user_form .form-group:has(#id_project) .ajax-add {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  min-width: 40px;
-  height: 40px;
-  min-height: 40px !important;
+  width: $mc-input-h;
+  min-width: $mc-input-h;
+  height: $mc-input-h;
+  min-height: $mc-input-h !important;
   padding: 0;
   border: 0;
   border-radius: $mc-radius-pill !important;
@@ -4354,8 +4399,9 @@ a.btn-launch,
 }
 
 #create_user_form .form-group:has(#id_project) .ajax-add:focus-visible {
-  outline: 0;
-  box-shadow: 0 0 0 3px rgba($mc-accent, .18) !important;
+  outline: $mc-focus-outline;
+  outline-offset: $mc-focus-offset;
+  box-shadow: none !important;
 }
 
 #create_user_form .form-group:has(#id_project) .ajax-add .fa-plus::before {
@@ -4368,7 +4414,7 @@ a.btn-launch,
 .ng-wizard .themable-spinner {
   display: flex;
   align-items: stretch;
-  height: 40px;
+  height: $mc-input-h;
 }
 
 .modal .themable-spinner > .form-control,
@@ -4376,7 +4422,7 @@ a.btn-launch,
   flex: 1 1 auto;
   width: 1% !important;
   min-width: 0;
-  height: 40px !important;
+  height: $mc-input-h !important;
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
@@ -4386,7 +4432,7 @@ a.btn-launch,
   display: block;
   flex: 0 0 32px;
   width: 32px;
-  height: 40px;
+  height: $mc-input-h;
 }
 
 .modal .themable-spinner .input-group-btn-vertical-container,
@@ -4394,12 +4440,12 @@ a.btn-launch,
   display: flex;
   flex-direction: column;
   width: 32px;
-  height: 40px;
+  height: $mc-input-h;
 }
 
 .modal .themable-spinner .btn-container,
 .ng-wizard .themable-spinner .btn-container {
-  flex: 0 0 20px;
+  flex: 0 0 19px;
   width: 32px;
   height: 20px;
 }
@@ -4411,8 +4457,8 @@ a.btn-launch,
   justify-content: center;
   width: 32px !important;
   min-width: 32px !important;
-  height: 20px !important;
-  min-height: 20px !important;
+  height: 19px !important;
+  min-height: 19px !important;
   margin-left: -1px;
   padding: 0 !important;
   border-color: $mc-border-ctl;
@@ -4422,12 +4468,12 @@ a.btn-launch,
 
 .modal .themable-spinner .spinner-up,
 .ng-wizard .themable-spinner .spinner-up {
-  border-top-right-radius: $mc-radius-card !important;
+  border-top-right-radius: $mc-radius-control !important;
 }
 
 .modal .themable-spinner .spinner-down,
 .ng-wizard .themable-spinner .spinner-down {
-  border-bottom-right-radius: $mc-radius-card !important;
+  border-bottom-right-radius: $mc-radius-control !important;
 }
 
 .modal .themable-spinner .hz-spinner-icon-up,
@@ -4455,12 +4501,11 @@ a.btn-launch,
 .modal input[type="file"]::file-selector-button,
 .ng-wizard input[type="file"]::file-selector-button {
   box-sizing: border-box;
-  height: 40px;
-  min-height: 40px;
+  min-height: $mc-input-h;
   margin: 0 10px 0 0;
   padding: 0 14px;
   border: 1px solid $mc-border-ctl;
-  border-radius: $mc-radius-pill;
+  border-radius: $mc-radius-control;
   background: $mc-surface;
   color: $mc-text;
   font: inherit;
@@ -4475,25 +4520,25 @@ a.btn-launch,
 
 .modal .has-success .form-control,
 .ng-wizard .has-success .form-control {
-  border-color: $mc-border-ctl;
+  border-color: $mc-ok;
   box-shadow: none;
 }
 
 .modal .has-success .form-control:focus,
 .ng-wizard .has-success .form-control:focus {
-  border-color: $mc-accent;
-  box-shadow: 0 0 0 3px rgba($mc-accent, .14);
+  border-color: $mc-ok;
+  box-shadow: $mc-focus-ring-ctl;
 }
 
 .modal .has-error .form-control:focus,
 .ng-wizard .has-error .form-control:focus {
-  box-shadow: 0 0 0 3px rgba($mc-err, .14);
+  box-shadow: $mc-focus-ring-err;
 }
 
 .ng-wizard .help-toggle,
 .modal .help-toggle {
-  width: 40px;
-  height: 40px;
+  width: $mc-icon-btn;
+  height: $mc-icon-btn;
 }
 
 // Metadata and scheduler-hint trees still use Bootstrap's 34px feedback box
@@ -4510,13 +4555,13 @@ a.btn-launch,
   flex: 0 0 50%;
   float: none;
   width: 50%;
-  min-height: 40px;
+  min-height: $mc-input-h;
 }
 
 .ng-wizard .metadata-tree .panel-heading .v-align > strong {
   display: flex;
   align-items: center;
-  min-height: 40px;
+  min-height: $mc-input-h;
   line-height: 20px;
 }
 
@@ -4529,7 +4574,7 @@ a.btn-launch,
 }
 
 .ng-wizard .metadata-tree .has-feedback .form-control {
-  height: 40px !important;
+  height: $mc-input-h !important;
   padding-right: 44px !important;
 }
 
@@ -4539,12 +4584,12 @@ a.btn-launch,
   justify-content: center;
   top: 0 !important;
   right: 0 !important;
-  width: 40px !important;
-  height: 40px !important;
+  width: $mc-input-h !important;
+  height: $mc-input-h !important;
   margin: 0 !important;
   color: $mc-text-muted;
   font-size: 18px !important;
-  line-height: 40px !important;
+  line-height: $mc-input-h !important;
   pointer-events: none;
 }
 
@@ -4559,13 +4604,13 @@ a.btn-launch,
 .modal .membership .form-group.has-feedback,
 .ng-wizard .membership .form-group.has-feedback {
   position: relative;
-  min-height: 40px;
+  min-height: $mc-input-h;
   margin-bottom: 0;
 }
 
 .modal .membership .form-group.has-feedback > .form-control,
 .ng-wizard .membership .form-group.has-feedback > .form-control {
-  height: 40px !important;
+  height: $mc-input-h !important;
   padding-right: 40px !important;
 }
 
@@ -4576,8 +4621,8 @@ a.btn-launch,
   justify-content: center;
   top: 0 !important;
   right: 0 !important;
-  width: 40px !important;
-  height: 40px !important;
+  width: $mc-input-h !important;
+  height: $mc-input-h !important;
   margin: 0 !important;
   font-size: 18px !important;
   line-height: 1 !important;
@@ -4615,8 +4660,8 @@ a.btn-launch,
   flex: 0 0 auto;
   width: auto !important;
   max-width: none;
-  height: 40px;
-  min-height: 40px;
+  height: $mc-input-h;
+  min-height: $mc-input-h;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -4679,8 +4724,8 @@ a.btn-launch,
 }
 
 .ng-wizard .metadata-tree .metadata-tree-item > .input-group > .input-group-addon {
-  height: 40px;
-  min-height: 40px;
+  height: $mc-input-h;
+  min-height: $mc-input-h;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -4804,18 +4849,18 @@ a.btn-launch,
 .modal .hz-magic-search-bar .magic-search,
 .modal .hz-magic-search-bar .search-bar,
 .modal .hz-magic-search-bar .search-input {
-  height: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
+  height: $mc-search-h !important;
+  min-height: $mc-search-h !important;
+  max-height: $mc-search-h !important;
 }
 
 .modal .form-group.has-feedback > .form-control-feedback.fa-check,
 .modal .form-group.has-feedback > .form-control-feedback.fa-times,
 .ng-wizard .form-group.has-feedback > .form-control-feedback.fa-check,
 .ng-wizard .form-group.has-feedback > .form-control-feedback.fa-times {
-  width: 40px !important;
-  height: 40px !important;
-  line-height: 40px !important;
+  width: $mc-input-h !important;
+  height: $mc-input-h !important;
+  line-height: $mc-input-h !important;
 }
 
 .ng-wizard .nav-pills > li:not(.active) > a:hover {
@@ -4867,8 +4912,9 @@ a[role="button"]:not(.disabled):focus-visible,
 .nav-pills > li > a:focus-visible,
 #sidebar a.openstack-panel:focus-visible,
 .ng-wizard .nav-pills > li > a:focus-visible {
-  outline: 0 !important;
-  box-shadow: 0 0 0 2px $mc-surface, 0 0 0 4px $mc-accent !important;
+  outline: $mc-focus-outline !important;
+  outline-offset: $mc-focus-offset;
+  box-shadow: none !important;
 }
 
 // ThemableSelectWidget uses a button inside an outlined wrapper. Put the focus
@@ -4888,7 +4934,7 @@ a[role="button"]:not(.disabled):focus-visible,
 .modal .form-group .themable-select.form-control:has(> .btn:focus-visible),
 .ng-wizard .form-group .themable-select.form-control:has(> .btn:focus-visible),
 #content_body .themable-select.form-control:has(> .btn:focus-visible) {
-  box-shadow: 0 0 0 3px rgba($mc-accent, .14) !important;
+  box-shadow: $mc-focus-ring-ctl !important;
 }
 
 .themable-select.form-control > .btn:focus,
@@ -5069,7 +5115,7 @@ body {
 #content_body #tail_length input[type="text"]:focus {
   outline: 0;
   border-color: $mc-accent;
-  box-shadow: 0 0 0 3px rgba($mc-accent, .14);
+  box-shadow: $mc-focus-ring-ctl;
 }
 
 // Instance Console tab — card the pane ONLY once it's loaded, i.e. once it
@@ -6075,4 +6121,153 @@ body#splash {
   min-width: 32px !important;
   height: 32px !important;
   min-height: 32px !important;
+}
+
+// =====================================================================
+//  §2 Buttons & controls (visual spec r2 §2 + amendment B/H)
+//  Heights are min-height + padding so a long translated label is never
+//  clipped; colours derive from the Bootstrap mapping in _variables.scss.
+// =====================================================================
+
+// Modal / wizard footer buttons are pills; every other button keeps the 8px
+// control radius (read through --mc-btn-radius by the radius rule above).
+.modal .modal-footer,
+.workflow.static_page .modal-footer {
+  --mc-btn-radius: #{$mc-radius-pill};
+}
+
+// Toolbar Delete = outlined destructive button. Inside a toolbar dropdown the
+// item keeps the menu look (no border / fill). Confirm dialogs keep the solid
+// Bootstrap .btn-danger (see §7).
+#content_body .table_actions .btn-danger,
+#content_body .hz-dynamic-table-actions .btn-danger {
+  background-color: $mc-surface;
+  border-color: $mc-err-border;
+  color: $mc-err-strong;
+  box-shadow: none;
+
+  &:hover,
+  &:focus {
+    background-color: $mc-err-soft;
+    border-color: $mc-err;
+    color: $mc-err-strong;
+  }
+}
+#content_body .table_actions .dropdown-menu .btn-danger,
+#content_body .hz-dynamic-table-actions .dropdown-menu .btn-danger {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+// Disabled: a filled button fades; an outlined one turns into a quiet shell.
+.btn.disabled,
+.btn[disabled],
+fieldset[disabled] .btn {
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.btn-primary.disabled,
+.btn-primary[disabled],
+.btn-danger.disabled:not(.btn-default),
+.btn-danger[disabled]:not(.btn-default) {
+  opacity: .45;
+}
+.btn-default.disabled,
+.btn-default[disabled],
+fieldset[disabled] .btn-default,
+#content_body .table_actions .btn-danger.disabled,
+#content_body .table_actions .btn-danger[disabled],
+#content_body .hz-dynamic-table-actions .btn-danger[disabled] {
+  opacity: 1;
+  background-color: $mc-surface-2;
+  border-color: $mc-border;
+  color: $mc-text-muted;
+}
+
+// Keyboard focus on links: the same opaque outline as buttons.
+a:focus-visible {
+  outline: $mc-focus-outline;
+  outline-offset: $mc-focus-offset;
+}
+
+// Fields: 38px, 8px radius, control border; focus = accent border + halo.
+.form-control {
+  min-height: $mc-input-h;
+  color: $mc-text;
+
+  &::placeholder { color: $mc-text-muted; }
+
+  &[disabled],
+  &[readonly],
+  fieldset[disabled] & {
+    background-color: $mc-surface-2;
+    color: $mc-text-muted;
+  }
+  &[disabled] { cursor: not-allowed; }
+}
+// Bootstrap gives inputs a fixed height; multi-line controls size to content.
+textarea.form-control,
+select[multiple].form-control {
+  padding: 8px 12px;
+}
+.input-group-addon {
+  min-height: $mc-input-h;
+  background-color: $mc-surface-2;
+  border-color: $mc-border-ctl;
+  color: $mc-text-2;
+}
+
+.has-error .form-control,
+.has-error .themable-select.form-control::after {
+  border-color: $mc-err;
+}
+.has-error .form-control:focus { box-shadow: $mc-focus-ring-err; }
+.has-error .help-block,
+.has-error .control-label,
+.has-error .error { color: $mc-err-fg; }
+.has-success .form-control { border-color: $mc-ok; }
+
+// Native checkbox / radio take the accent; the themable checkbox draws its own
+// box, so give that box the control border and a keyboard focus outline.
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: $mc-accent;
+}
+.themable-checkbox input[type=checkbox]:focus-visible + label::before {
+  outline: $mc-focus-outline;
+  outline-offset: $mc-focus-offset;
+}
+.themable-checkbox input[type=checkbox][disabled] + label {
+  color: $mc-text-muted;
+  cursor: not-allowed;
+}
+
+// Themable select (Django ThemableSelectWidget) outside modals: same field
+// look as a .form-control; the value stays left, caret right.
+#content_body .themable-select > .btn.dropdown-toggle {
+  min-height: $mc-input-h;
+  background-color: $mc-surface;
+  border-color: $mc-border-ctl;
+  color: $mc-text;
+  font-weight: 400;
+}
+#content_body .table_search .themable-select > .btn.dropdown-toggle {
+  min-height: $mc-search-h;
+}
+
+// Windows high-contrast: let the system paint controls and keep focus visible.
+@media (forced-colors: active) {
+  .btn,
+  .form-control,
+  .mc-stat-badge,
+  .mc-transfer-add,
+  .mc-transfer-remove {
+    forced-color-adjust: auto;
+    border: 1px solid ButtonText;
+  }
+  .btn:focus-visible,
+  a:focus-visible,
+  .form-control:focus {
+    outline: 2px solid Highlight;
+  }
 }
