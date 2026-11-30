@@ -14,21 +14,35 @@ import os
 import unittest
 
 
+DASHBOARD_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__),
+                                              '..', '..'))
+MYCLOUD_ROOT = os.path.join(DASHBOARD_ROOT, 'themes', 'mycloud')
+
+
+def _read(*parts):
+    with open(os.path.join(*parts), encoding='utf-8') as f:
+        return f.read()
+
+
 class StaticAssetTests(unittest.TestCase):
     def test_fa_spin_animation_is_defined(self):
-        icons_scss = os.path.abspath(os.path.join(
-            os.path.dirname(__file__),
-            '..',
-            '..',
-            'static',
-            'dashboard',
-            'scss',
-            'components',
-            '_icons.scss'))
-
-        with open(icons_scss, encoding='utf-8') as scss:
-            content = scss.read()
+        content = _read(DASHBOARD_ROOT, 'static', 'dashboard', 'scss',
+                        'components', '_icons.scss')
 
         self.assertIn('.fa-spin {', content)
         self.assertIn('animation: fa-spin 2s infinite linear;', content)
         self.assertIn('@keyframes fa-spin', content)
+
+    def test_mycloud_sidebar_has_no_inline_script(self):
+        content = _read(MYCLOUD_ROOT, 'templates', 'horizon', 'common',
+                        '_sidebar.html')
+
+        self.assertNotIn('<script', content)
+        self.assertNotIn('<style', content)
+
+    def test_mycloud_js_is_static_and_bundled(self):
+        self.assertTrue(os.path.isfile(
+            os.path.join(MYCLOUD_ROOT, 'static', 'js', 'mycloud.js')))
+        scripts = _read(MYCLOUD_ROOT, 'templates', 'horizon', '_scripts.html')
+        self.assertIn('{% block custom_js_files %}', scripts)
+        self.assertIn('mycloud/js/mycloud.js', scripts)

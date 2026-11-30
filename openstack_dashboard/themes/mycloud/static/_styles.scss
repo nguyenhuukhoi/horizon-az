@@ -8,8 +8,7 @@
 // ----- Self-hosted fonts (Inter UI + JetBrains Mono data) -----
 // Bundled woff2 in static/fonts/ so the modern type works fully offline
 // (Kolla / air-gapped). Paths use Horizon's $static_url (same as $fa-font-path)
-// so they resolve wherever static is served. Mirrored in _sidebar.html's inline
-// <style> (via {{ STATIC_URL }}) as the offline-compress stale-safety net.
+// so they resolve wherever static is served.
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("../../themes/mycloud/fonts/inter-latin.woff2") format("woff2"),url($static_url + "themes/mycloud/fonts/inter-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("../../themes/mycloud/fonts/inter-latin-ext.woff2") format("woff2"),url($static_url + "themes/mycloud/fonts/inter-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("../../themes/mycloud/fonts/inter-vietnamese.woff2") format("woff2"),url($static_url + "themes/mycloud/fonts/inter-vietnamese.woff2") format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+1EA0-1EF1,U+20AB}
@@ -895,7 +894,6 @@ button.mc-create-btn {
   vertical-align: -3px;
   margin-right: 8px;
 }
-.mc-req-ic { width: 8px; height: 8px; vertical-align: 1px; }
 
 // Horizon has a high-specificity (0,6,4) rule that sets 'transparent' on the
 // data row immediately following a .detail-row (expanded content row):
@@ -2190,10 +2188,6 @@ form.actions_column .btn {
   a.openstack-panel {
     display: flex;
     align-items: center;
-  }
-
-  .mc-nav-hidden {
-    display: none !important;
   }
 
   .mc-nav-ic {
@@ -4104,48 +4098,6 @@ a.btn-launch,
 .ng-wizard .form-group select.form-control option:hover {
   background: rgba(37, 99, 235, .14);
   color: #1d4ed8;
-}
-
-// Theme-only overlay (mc-select script in _sidebar.html) replaces the OS-drawn
-// option list of native <select>s with this menu, so the open list matches the
-// theme's other dropdowns (pill rows + primary state-layer hover). The native
-// <select> stays in the DOM for Angular's ng-model; only its popup is replaced.
-.mc-sel-menu {
-  position: fixed;
-  z-index: 2050;
-  margin: 0;
-  padding: 5px;
-  list-style: none;
-  background: $mc-surface;
-  border: 1px solid $mc-border;
-  border-radius: 12px;
-  box-shadow: $mc-shadow;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.mc-sel-menu > li {
-  list-style: none;
-  margin: 0;
-}
-.mc-sel-menu > li > button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  background: transparent;
-  border-radius: 999px;
-  padding: 0 12px;
-  line-height: 34px;
-  font-weight: 400;
-  color: #333;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.mc-sel-menu > li > button:hover,
-.mc-sel-menu > li > button:focus-visible {
-  background-color: rgba(37, 99, 235, .08);
-  color: #1d4ed8;
-  outline: 0;
 }
 
 // A themable-select inside an .input-group (e.g. Create User's Primary Project,

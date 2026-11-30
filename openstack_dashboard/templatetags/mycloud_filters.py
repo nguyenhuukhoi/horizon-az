@@ -11,9 +11,29 @@
 # under the License.
 
 from django import template
+from django.utils import translation
+from django.utils.translation import gettext as _
 
 from horizon.utils.filters import parse_isotime
 
 
 register = template.Library()
 register.filter('parse_isotime', parse_isotime)
+
+
+@register.simple_tag
+def mycloud_i18n():
+    """Return the translated labels used by the MyCloud theme JavaScript.
+
+    The result is rendered with Django's ``json_script`` filter so the static
+    script reads plain data instead of template-generated JavaScript.
+    """
+    return {
+        'lang': translation.get_language() or '',
+        'actions': _("Actions"),
+        'back_to_list': _("Back to list"),
+        'details': _("Details"),
+        'filter': _("Filter"),
+        'lb_filter_field': _("Name ="),
+        'lb_filter_label': _("Filter load balancers"),
+    }
