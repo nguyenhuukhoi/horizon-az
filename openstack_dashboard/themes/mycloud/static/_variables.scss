@@ -82,7 +82,8 @@ $mc-radius-menu:         10px;
 $mc-radius-control:      8px;
 $mc-radius-sidebar-item: 8px;
 $mc-radius-sm:           6px;
-$mc-radius-pill:         999px;
+$mc-radius-pill:         999px;  // chips, badges, status only — never a .btn
+$mc-radius-btn:          $mc-radius-control;  // every .btn: page, modal, wizard, login
 
 // ----- Shadow / elevation -----
 $mc-shadow-sm:     0 1px 2px rgba($mc-text, .08);
@@ -119,10 +120,13 @@ $mc-btn-h:     36px;
 $mc-btn-h-sm:  30px;
 $mc-btn-h-xs:  28px;
 $mc-input-h:   38px;
-$mc-search-h:  34px;
+$mc-search-h:  $mc-btn-h;  // toolbar search row = button height (R7-11)
 $mc-icon-btn:  32px;   // round icon buttons (close, help)
+$mc-check-size: 16px;  // drawn checkbox / radio glyph
 $mc-touch-h:   44px;   // minimum touch target on phones
 $mc-name-max:  280px;  // widest name link in a table before it ellipsises
+$mc-name-min:  120px;  // narrowest name link cap (phones, narrow cards)
+$mc-name-vw:   14vw;   // preferred name link cap: ~200px at a 1440px viewport
 
 // ----- Layout -----
 $mc-section-gap:   16px;
