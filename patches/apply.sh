@@ -6,12 +6,14 @@
 #   ./apply.sh          /path/to/horizon    # apply
 #   ./apply.sh --revert /path/to/horizon    # undo what this script applied
 #
-# Every patch this script applies is recorded, in order, in
-# <horizon>/.mycloud-patches.applied. --revert only reverts the patches listed
-# there, in reverse order, so content that was already in the tree before
-# (for example an upstream fix) is never removed. Patches that are already
-# present are skipped. A partial result (some patches applied, some not) is
-# reported and exits with status 1. See README.md for each patch's content.
+# Every patch this script applies is recorded, in order and together with
+# its sha256, in <horizon>/.mycloud-patches.applied. The manifest is
+# rewritten atomically right after each patch is applied or reverted.
+# --revert only reverts the recorded patches, newest first, after checking
+# that the patch file still has the recorded sha256; content that was
+# already in the tree before (for example an upstream fix) is never
+# removed. A partial or unknown state is reported and exits with status 1.
+# See README.md for each patch's content.
 
 set -uo pipefail
 
@@ -31,7 +33,7 @@ warn(){ printf "  ${YEL}SKIP${RST}  %s\n" "$*"; }
 err(){  printf "  ${RED}FAIL${RST}  %s\n" "$*"; }
 head_(){ printf "\n${BLD}%s${RST}\n" "$*"; }
 
-usage(){ sed -n '3,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 1; }
+usage(){ sed -n '3,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 1; }
 
 for a in "$@"; do
   case "$a" in
@@ -43,6 +45,17 @@ for a in "$@"; do
   esac
 done
 [ -n "$TARGET" ] || usage
+
+# sha256 of a file, with whatever tool the host has.
+sha_of(){
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | cut -d' ' -f1
+  elif command -v shasum >/dev/null 2>&1; then
+    shasum -a 256 "$1" | cut -d' ' -f1
+  else
+    openssl dgst -sha256 "$1" | sed 's/^.*= *//'
+  fi
+}
 
 # ---------------------------------------------------------------- sanity
 head_ "Target"
@@ -57,6 +70,7 @@ if [ ! -f openstack_dashboard/defaults.py ] || [ ! -d horizon ]; then
   exit 1
 fi
 $GIT rev-parse --git-dir >/dev/null 2>&1 || { err "not a git repo (needed for git apply)"; exit 1; }
+[ -n "$(sha_of "${BASH_SOURCE[0]}" 2>/dev/null)" ] || { err "no sha256sum, shasum or openssl found"; exit 1; }
 
 VER="$(sed -n 's/^ *version *= *//p' setup.cfg 2>/dev/null | head -1)"
 BR="$($GIT rev-parse --abbrev-ref HEAD 2>/dev/null)"
@@ -70,20 +84,38 @@ fi
 PATCHES=("$PATCH_DIR"/0*.patch)
 [ -e "${PATCHES[0]}" ] || { err "no patches found in $PATCH_DIR"; exit 1; }
 
-# Patch names recorded as applied by this script (oldest first).
-RECORDED=()
+# Manifest: one "<sha256>  <patch name>" line per patch applied by this
+# script, oldest first.
+REC_NAMES=(); REC_SHAS=()
 if [ -f "$MANIFEST" ]; then
-  while IFS= read -r line; do
-    [ -n "$line" ] && RECORDED+=("$line")
+  while read -r sha name; do
+    [ -n "${sha:-}" ] || continue
+    if [ -z "${name:-}" ]; then   # line without checksum
+      name="$sha"; sha=""
+    fi
+    REC_NAMES+=("$name"); REC_SHAS+=("$sha")
   done < "$MANIFEST"
 fi
-is_recorded(){ local n; for n in "${RECORDED[@]:-}"; do [ "$n" = "$1" ] && return 0; done; return 1; }
+is_recorded(){ local n; for n in "${REC_NAMES[@]:-}"; do [ "$n" = "$1" ] && return 0; done; return 1; }
+
+# Rewrite the manifest atomically (temp file + rename in the same directory).
 write_manifest(){
-  if [ "${#RECORDED[@]}" -eq 0 ]; then
-    rm -f "$MANIFEST"
-  else
-    printf '%s\n' "${RECORDED[@]}" > "$MANIFEST"
+  local tmp="$MANIFEST.tmp.$$" i
+  if [ "${#REC_NAMES[@]}" -eq 0 ]; then
+    rm -f "$MANIFEST" || return 1
+    return 0
   fi
+  {
+    for (( i=0; i<${#REC_NAMES[@]}; i++ )); do
+      printf '%s  %s\n' "${REC_SHAS[$i]}" "${REC_NAMES[$i]}"
+    done
+  } > "$tmp" || { rm -f "$tmp"; return 1; }
+  mv -f "$tmp" "$MANIFEST" || { rm -f "$tmp"; return 1; }
+}
+manifest_failed(){
+  err "cannot write $MANIFEST"
+  err "state is UNKNOWN: $1 - check 'git status' before running again"
+  exit 1
 }
 
 applied=0; skipped=0; failed=0
@@ -92,35 +124,39 @@ FAILED_LIST=()
 # ---------------------------------------------------------------- revert
 if [ "$MODE" = "revert" ]; then
   head_ "Patches (revert)"
-  if [ "${#RECORDED[@]}" -eq 0 ]; then
+  if [ "${#REC_NAMES[@]}" -eq 0 ]; then
     err "no $MANIFEST_NAME in $TARGET: nothing was recorded as applied by this script"
     err "(patches already present before apply.sh ran are never reverted)"
     exit 1
   fi
-  KEEP=()
-  for (( i=${#RECORDED[@]}-1; i>=0; i-- )); do
-    name="${RECORDED[$i]}"
+  # Newest first; stop at the first problem so an older patch is never
+  # removed from under a newer one that is still applied.
+  while [ "${#REC_NAMES[@]}" -gt 0 ]; do
+    last=$(( ${#REC_NAMES[@]} - 1 ))
+    name="${REC_NAMES[$last]}"; sha="${REC_SHAS[$last]}"
     p="$PATCH_DIR/$name"
     if [ ! -f "$p" ]; then
-      err "patch file missing, cannot revert  $name"
-      failed=$((failed+1)); FAILED_LIST+=("$name"); KEEP=("$name" "${KEEP[@]:-}")
-      continue
+      err "patch file missing, cannot revert  $name"; failed=1; break
+    fi
+    cur="$(sha_of "$p")"
+    if [ -z "$sha" ] || [ "$cur" != "$sha" ]; then
+      err "sha256 of $name differs from the one recorded at apply time"
+      err "(the patch was regenerated; revert with the patch file that was applied)"
+      failed=1; break
     fi
     if $GIT apply --reverse --check "$p" 2>/dev/null && $GIT apply --reverse "$p"; then
+      unset 'REC_NAMES[$last]' 'REC_SHAS[$last]'
+      write_manifest || manifest_failed "$name was reverted but is still listed"
       ok "reverted  $name"; applied=$((applied+1))
     else
-      err "revert failed (tree changed since apply?)  $name"
-      failed=$((failed+1)); FAILED_LIST+=("$name"); KEEP=("$name" "${KEEP[@]:-}")
+      err "revert failed (tree changed since apply?)  $name"; failed=1; break
     fi
   done
-  RECORDED=()
-  for name in "${KEEP[@]:-}"; do [ -n "$name" ] && RECORDED+=("$name"); done
-  write_manifest
   head_ "Summary"
   printf "  reverted: %d   failed: %d\n" "$applied" "$failed"
   if [ "$failed" -gt 0 ]; then
-    err "partial state: still applied: ${RECORDED[*]:-}"
-    echo "  Fix the listed files (see 'git status') and run --revert again."
+    err "partial state: still applied (per manifest): ${REC_NAMES[*]:-}"
+    echo "  Fix the cause above and run --revert again."
     exit 1
   fi
   exit 0
@@ -141,39 +177,45 @@ for p in "${PATCHES[@]}"; do
     skipped=$((skipped+1)); continue
   fi
 
+  how=""
   if $GIT apply --check "$p" 2>/dev/null; then
-    if [ "$MODE" = "check" ]; then
-      ok "would apply cleanly  $name"; applied=$((applied+1))
-    elif $GIT apply "$p"; then
-      ok "applied  $name"; applied=$((applied+1))
-      is_recorded "$name" || RECORDED+=("$name")
-    else
-      err "apply failed  $name"; failed=$((failed+1)); FAILED_LIST+=("$name")
-    fi
+    how="plain"
+  elif $GIT apply --3way --check "$p" 2>/dev/null; then
+    how="3way"
+  fi
+
+  if [ -z "$how" ]; then
+    err "cannot apply  $name"
+    failed=$((failed+1)); FAILED_LIST+=("$name")
+    [ "$MODE" = "apply" ] && printf "        -> rejects: %s apply --reject %s\n" "git" "$p"
     continue
   fi
 
-  # Plain apply won't go. Try a 3-way merge before giving up.
-  if $GIT apply --3way --check "$p" 2>/dev/null; then
-    if [ "$MODE" = "check" ]; then
-      warn "needs 3-way merge  $name"; applied=$((applied+1))
-    elif $GIT apply --3way "$p"; then
-      warn "applied via 3-way (check for <<<< markers)  $name"; applied=$((applied+1))
-      is_recorded "$name" || RECORDED+=("$name")
-    else
-      err "3-way failed  $name"; failed=$((failed+1)); FAILED_LIST+=("$name")
-    fi
-    continue
+  if [ "$MODE" = "check" ]; then
+    if [ "$how" = "plain" ]; then ok "would apply cleanly  $name"; else warn "needs 3-way merge  $name"; fi
+    applied=$((applied+1)); continue
   fi
 
-  err "cannot apply  $name"
-  failed=$((failed+1)); FAILED_LIST+=("$name")
-  if [ "$MODE" = "apply" ]; then
-    printf "        -> rejects: %s apply --reject %s\n" "git" "$p"
+  sha="$(sha_of "$p")"
+  if [ "$how" = "plain" ]; then
+    $GIT apply "$p"
+  else
+    $GIT apply --3way "$p"
   fi
+  if [ $? -ne 0 ]; then
+    err "apply failed  $name"; failed=$((failed+1)); FAILED_LIST+=("$name"); continue
+  fi
+  if ! is_recorded "$name"; then
+    REC_NAMES+=("$name"); REC_SHAS+=("$sha")
+    write_manifest || manifest_failed "$name was applied but is not recorded"
+  fi
+  if [ "$how" = "plain" ]; then
+    ok "applied  $name"
+  else
+    warn "applied via 3-way (check for <<<< markers)  $name"
+  fi
+  applied=$((applied+1))
 done
-
-[ "$MODE" = "apply" ] && write_manifest
 
 # ---------------------------------------------------------------- verify
 if [ "$MODE" = "apply" ] && [ "$failed" -eq 0 ]; then
@@ -216,12 +258,12 @@ fi
 # ---------------------------------------------------------------- summary
 head_ "Summary"
 printf "  applied/ok: %d   skipped: %d   failed: %d\n" "$applied" "$skipped" "$failed"
-if [ "$MODE" = "apply" ] && [ "${#RECORDED[@]}" -gt 0 ]; then
-  printf "  recorded in %s: %s\n" "$MANIFEST_NAME" "${RECORDED[*]}"
+if [ "$MODE" = "apply" ] && [ "${#REC_NAMES[@]}" -gt 0 ]; then
+  printf "  recorded in %s: %s\n" "$MANIFEST_NAME" "${REC_NAMES[*]}"
 fi
 if [ "$failed" -gt 0 ]; then
   for f in "${FAILED_LIST[@]:-}"; do [ -n "$f" ] && err "$f"; done
-  if [ "$MODE" = "apply" ] && [ "${#RECORDED[@]}" -gt 0 ]; then
+  if [ "$MODE" = "apply" ] && [ "${#REC_NAMES[@]}" -gt 0 ]; then
     echo
     echo "  Partial state: the patches recorded above are applied, the failed ones"
     echo "  are not. Fix the conflict and run apply.sh again, or undo with --revert."

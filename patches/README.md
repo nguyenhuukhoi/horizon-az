@@ -45,14 +45,18 @@ Script tự lo:
 - **`core.longpaths`** — Horizon có path vượt 260 ký tự của Windows; thiếu nó thì
   `git apply` lỗi `Filename too long`. Script luôn bật sẵn.
 - **Chặn nhầm thư mục** — kiểm tra đúng là cây Horizon + repo git rồi mới chạy.
-- **Manifest** — mỗi patch do script áp thành công được ghi (theo thứ tự) vào
-  `<cây horizon>/.mycloud-patches.applied`.
+- **Manifest** — mỗi patch do script áp thành công được ghi (theo thứ tự, kèm sha256
+  của file patch) vào `<cây horizon>/.mycloud-patches.applied`, **ngay sau từng
+  patch**, ghi atomic (file tạm + đổi tên). Không ghi được manifest thì dừng, báo
+  trạng thái không xác định, thoát `1`.
 - **Idempotent** — patch nào đã có trong cây thì `SKIP`, chạy lại nhiều lần vô hại.
   (Phát hiện bằng reverse-apply thử: gỡ ngược được nghĩa là nội dung đã nằm trong cây.)
   Patch đã có sẵn từ trước mà script không áp thì **không** ghi vào manifest.
 - **Revert an toàn** — `--revert` chỉ gỡ các patch có trong manifest, theo **thứ tự
-  ngược**; không đụng tới nội dung đã có trong cây trước khi chạy script. Không có
-  manifest thì báo lỗi và không làm gì.
+  ngược**, cập nhật manifest sau từng patch gỡ xong; không đụng tới nội dung đã có
+  trong cây trước khi chạy script. Trước khi gỡ, sha256 của file patch phải khớp với
+  lúc áp (patch đã sinh lại thì dừng, thoát `1`). Gặp lỗi đầu tiên là dừng, các patch
+  còn lại vẫn nằm trong manifest. Không có manifest thì báo lỗi và không làm gì.
 - **Fallback 3-way** — plain apply trượt thì tự thử `--3way`, và nhắc tìm marker `<<<<`.
 - **Verify sau apply** — file chính của theme có mặt, `mycloud` đã vào
   `AVAILABLE_THEMES`, `py_compile` các file Python bị chạm, **quét marker xung đột**.
