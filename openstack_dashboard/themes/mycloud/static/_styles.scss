@@ -6361,6 +6361,24 @@ input[type="radio"] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+// R9-03: Column(link=...) puts .anchor on EVERY linked column
+// (horizon/tables/base.py), e.g. Volumes Group / Encrypted. Only the first
+// linked column of a row is the name column; later ones (th/td siblings in
+// the same header row / data row, _data_table.html + _data_table_cell.html)
+// size and wrap like ordinary cells again.
+#content_body .table_wrapper table.datatable tr > th.anchor ~ th.anchor {
+  width: auto;
+}
+#content_body .table_wrapper table.datatable tr > td.anchor ~ td.anchor {
+  min-width: 0;
+  max-width: none;
+}
+#content_body .table_wrapper table.datatable tr > td.anchor ~ td.anchor > a {
+  display: inline;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
 #content_body .table_wrapper table.datatable td.anchor .btn,
 #content_body .table_wrapper table.datatable td.actions_column .btn-group {
   flex-shrink: 0;
