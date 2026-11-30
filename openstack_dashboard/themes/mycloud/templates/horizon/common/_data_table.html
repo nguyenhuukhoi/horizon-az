@@ -1,0 +1,23 @@
+{% extends "horizon/common/_data_table.html" %}
+
+{% comment %}
+  MyCloud: same header row as Horizon, plus data-mc-col="<column name>" on
+  every <th>. The theme JavaScript (static/js/mycloud.js) finds columns by
+  this stable Python column name instead of the translated header text.
+{% endcomment %}
+{% block table_columns %}
+      {% if not table.is_browser_table %}
+      <tr class="table_column_header">
+        {% for column in columns %}
+          <th {{ column.attr_string|safe }} data-mc-col="{{ column.name }}">
+            {{ column }}
+            {% if column.help_text %}
+              <span class="help-icon" data-toggle="tooltip" title="{{ column.help_text }}">
+                <span class="fa fa-question-circle"></span>
+              </span>
+            {% endif %}
+          </th>
+        {% endfor %}
+      </tr>
+      {% endif %}
+{% endblock table_columns %}

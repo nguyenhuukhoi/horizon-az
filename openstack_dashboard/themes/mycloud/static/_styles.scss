@@ -1853,8 +1853,9 @@ form.actions_column .btn {
 .mc-hv-stats {
   margin-bottom: $mc-section-gap;
 
+  // Hypervisors, vCPU, RAM, Local Disk, (pCPU,) Running instances.
   .mc-stat-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

@@ -714,316 +714,371 @@ window.addEventListener('beforeunload', function () {
 
 // MyCloud: Admin Hypervisors page layout. Keep Horizon's real tables/actions,
 // but combine capacity columns into the compact meter cells used by the mockup.
+// Columns are found by their Horizon column name (th[data-mc-col], set by the
+// theme's horizon/common/_data_table.html) and rows by data-object-id; every
+// number comes from the typed JSON blocks of admin/hypervisors/index.html,
+// never from the localized cell text.
 (function () {
-  if (location.pathname.indexOf('/admin/hypervisors') === -1) return;
-  if (!window._mcUtil) return;
+  var u = window._mcUtil;
+  if (!u || !document.getElementById('mc-hv-phys')) return;
+  var esc = u.esc;
+  var t = u.t;
+  var PHYS = u.readJson('mc-hv-phys') || {};
+  var PROV = u.readJson('mc-hv-prov') || [];
+  var HV = {};
+  (u.readJson('mc-hv-list') || []).forEach(function (h) { HV[h.id] = h; });
+  var PROV_BY_UUID = {};
+  PROV.forEach(function (p) { PROV_BY_UUID[p.uuid] = p; });
+  var NONE = '–';
 
-  function text(el) {
-    return (el && el.textContent || '').replace(/\s+/g, ' ').trim();
-  }
-  var esc = window._mcUtil.esc;
-  function headers(table) {
-    return Array.prototype.slice.call(table.querySelectorAll('thead tr.table_column_header th, thead tr:last-child th'));
-  }
-  function findHeader(hs, exact) {
-    exact = exact.toLowerCase();
-    for (var i = 0; i < hs.length; i++) {
-      if (text(hs[i]).toLowerCase() === exact) return i;
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
+  function fmtNum(v, digits) {
+    if (!isNum(v)) return NONE;
+    try {
+      return v.toLocaleString(u.lang(), { maximumFractionDigits: digits || 0 });
+    } catch (e) {
+      return String(Math.round(v));
     }
-    return -1;
   }
-  function parseCap(raw) {
-    var s = String(raw || '').replace(/,/g, '').trim().toLowerCase();
-    var m = s.match(/-?\d+(?:\.\d+)?/);
-    if (!m) return 0;
-    var v = parseFloat(m[0]);
-    if (/tib|tb/.test(s)) return v * 1024 * 1024;
-    if (/gib|gb/.test(s)) return v * 1024;
-    if (/kib|kb/.test(s)) return v / 1024;
-    return v;
+  function fmtMB(mb) {
+    if (!isNum(mb)) return NONE;
+    var gb = mb / 1024;
+    if (gb >= 1024) return fmtNum(gb / 1024, 1) + 'TB';
+    if (gb >= 100) return fmtNum(gb, 0) + 'GB';
+    return fmtNum(gb, 1) + 'GB';
   }
-  // Resource Provider tab ONLY: Placement schedules against the COMMITTED
-  // capacity (total x allocation_ratio), not the raw physical total. Multiply
-  // in place and keep whatever unit Horizon already formatted ("31.3GB", "32").
-  // A missing/unparsable total or ratio (e.g. pCPUs "-") is left untouched.
-  function committedText(totalText, ratioText) {
-    var t = String(totalText || '').trim();
-    var r = parseFloat(String(ratioText || '').replace(/,/g, ''));
-    var m = t.match(/^([\d,]+(?:\.\d+)?)\s*([A-Za-z]*)$/);
-    if (!m || !isFinite(r) || r <= 0) return t;
-    var n = parseFloat(m[1].replace(/,/g, ''));
-    if (!isFinite(n)) return t;
-    var v = n * r;
-    var out = Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1);
-    return out + (m[2] || '');
+  function fmtGB(gb) {
+    if (!isNum(gb)) return NONE;
+    if (gb >= 1024) return fmtNum(gb / 1024, 1) + 'TB';
+    return fmtNum(gb, 0) + 'GB';
   }
   function pct(used, total) {
-    var u = parseCap(used), t = parseCap(total);
-    if (!t || t <= 0) return 0;
-    return Math.max(0, Math.min(100, Math.round((u / t) * 100)));
+    if (!isNum(used) || !isNum(total) || total <= 0) return null;
+    return Math.max(0, Math.min(100, Math.round((used / total) * 100)));
   }
   function meterClass(value) {
     if (value >= 90) return 'is-danger';
     if (value >= 75) return 'is-warn';
     return 'is-ok';
   }
-  function meterHtml(used, total, extraClass) {
-    var value = pct(used, total);
-    return '<div class="mc-hv-meter ' + (extraClass || '') + '">' +
-      '<div class="mc-hv-meter-line"><span>' + esc(used) + ' / ' + esc(total) + '</span><span class="mc-hv-pct">' + value + '%</span></div>' +
-      '<div class="mc-meter"><i class="' + meterClass(value) + '" style="transform:scaleX(' + (value / 100) + ')"></i></div>' +
+  function meterBar(value) {
+    if (value === null) return '';
+    return '<div class="mc-meter"><i class="' + meterClass(value) +
+      '" style="transform:scaleX(' + (value / 100) + ')"></i></div>';
+  }
+  function meterHtml(usedText, totalText, value, cls, meta) {
+    return '<div class="' + cls + '">' +
+      '<div class="mc-hv-meter-line"><span>' + esc(usedText) + ' / ' + esc(totalText) + '</span>' +
+      '<span class="mc-hv-pct">' + (value === null ? NONE : value + '%') + '</span></div>' +
+      meterBar(value) +
+      (meta ? '<div class="mc-hv-provider-meta">' + esc(meta) + '</div>' : '') +
       '</div>';
   }
-  function tableRows(table) {
+
+  // th[data-mc-col] -> column index, for one table.
+  function columns(table) {
+    var map = {};
+    var hs = table.querySelectorAll('thead tr.table_column_header > th');
+    for (var i = 0; i < hs.length; i++) {
+      var name = hs[i].getAttribute('data-mc-col');
+      if (name) map[name] = i;
+    }
+    return map;
+  }
+  function headerCell(table, idx) {
+    return table.querySelectorAll('thead tr.table_column_header > th')[idx] || null;
+  }
+  function dataRows(table) {
     return Array.prototype.slice.call(table.querySelectorAll('tbody > tr')).filter(function (tr) {
-      return tr.children && tr.children.length;
+      return tr.children && tr.children.length && !tr.classList.contains('empty');
     });
   }
   function hideColumn(table, idx) {
-    if (idx < 0) return;
-    var hs = headers(table);
-    if (hs[idx]) hs[idx].classList.add('mc-hv-col-hide');
-    var rows = tableRows(table);
+    if (idx === undefined) return;
+    var th = headerCell(table, idx);
+    if (th) th.classList.add('mc-hv-col-hide');
+    var rows = dataRows(table);
     for (var r = 0; r < rows.length; r++) {
       if (rows[r].children[idx]) rows[r].children[idx].classList.add('mc-hv-col-hide');
     }
   }
   function setHeader(table, idx, label) {
-    var hs = headers(table);
-    if (hs[idx]) hs[idx].textContent = label;
+    var th = headerCell(table, idx);
+    if (th) th.textContent = label;
+  }
+  function text(el) {
+    return (el && el.textContent || '').replace(/\s+/g, ' ').trim();
   }
   function applyClientFilter(table, query) {
     query = (query || '').toLowerCase();
-    var rows = tableRows(table);
+    var rows = dataRows(table);
     for (var i = 0; i < rows.length; i++) {
-      if (/no items to display/i.test(text(rows[i]))) continue;
       rows[i].style.display = !query || text(rows[i]).toLowerCase().indexOf(query) !== -1 ? '' : 'none';
     }
   }
-  function headerActions(table) {
+  function headerActions() {
     var uid = 'mc-hv-filter-' + Math.random().toString(36).slice(2);
     return '<div class="mc-hv-table-actions">' +
-      '<label class="mc-hv-filter" for="' + uid + '"><input id="' + uid + '" type="search" placeholder="Filter..." data-mc-hv-filter></label>' +
+      '<label class="mc-hv-filter" for="' + uid + '"><input id="' + uid + '" type="search" placeholder="' +
+      esc(t('filter', 'Filter')) + '" aria-label="' + esc(t('filter', 'Filter')) + '" data-mc-hv-filter></label>' +
       '</div>';
   }
-  function bindPanelHead(wrapper, table) {
-    var input = wrapper && wrapper.querySelector('[data-mc-hv-filter]');
-    if (!input || input.getAttribute('data-mc-bound') === 'true') return;
-    input.setAttribute('data-mc-bound', 'true');
-    input.addEventListener('input', function () { applyClientFilter(table, input.value); });
-  }
-  function insertPanelHead(wrapper, title, countText, withActions, table) {
+  function insertPanelHead(table, title, countText, withActions) {
+    var wrapper = table.closest('.table_wrapper');
     if (!wrapper || wrapper.querySelector(':scope > .mc-hv-table-head')) return;
     wrapper.insertAdjacentHTML('afterbegin',
       '<div class="mc-hv-table-head"><div class="mc-hv-table-title">' + esc(title) + '</div>' +
       (countText ? '<span class="mc-hv-count">' + esc(countText) + '</span>' : '') +
-      (withActions ? headerActions(table) : '') + '</div>');
-    if (withActions) bindPanelHead(wrapper, table);
-  }
-  function rowCount(table) {
-    var rows = tableRows(table);
-    var n = 0;
-    for (var i = 0; i < rows.length; i++) {
-      if (!/no items to display/i.test(text(rows[i]))) n++;
+      (withActions ? headerActions() : '') + '</div>');
+    var input = withActions && wrapper.querySelector('[data-mc-hv-filter]');
+    if (input) {
+      input.addEventListener('input', function () { applyClientFilter(table, input.value); });
     }
-    return n;
   }
+
+  // Placement provider for a hypervisor hostname: exact (case-insensitive)
+  // name first; the short host name only when exactly one provider has it.
   function providerForHost(host) {
-    var providers = window.MC_HV_PROV || [];
     var target = String(host || '').trim().toLowerCase();
+    if (!target) return null;
     var shortTarget = target.split('.')[0];
-    for (var i = 0; i < providers.length; i++) {
-      var name = String(providers[i].n || '').trim().toLowerCase();
-      if (name === target || name.split('.')[0] === shortTarget) {
-        return providers[i];
-      }
+    var shortMatches = [];
+    for (var i = 0; i < PROV.length; i++) {
+      var name = String(PROV[i].name || '').trim().toLowerCase();
+      if (name === target) return PROV[i];
+      if (name.split('.')[0] === shortTarget) shortMatches.push(PROV[i]);
     }
-    return null;
+    return shortMatches.length === 1 ? shortMatches[0] : null;
   }
-  function ensureHypervisorVcpuColumn(table) {
-    if (!table || table.getAttribute('data-mc-vcpu') === '1') return;
-    var hs = headers(table);
-    if (findHeader(hs, 'vCPU') >= 0) {
-      table.setAttribute('data-mc-vcpu', '1');
-      return;
-    }
-    var hostname = findHeader(hs, 'Hostname');
-    var ram = findHeader(hs, 'RAM (used)');
-    if (ram < 0) ram = findHeader(hs, 'RAM');
-    if (hostname < 0 || ram < 0) return;
 
+  function ensureHypervisorVcpuColumn(table, cols) {
+    if (table.getAttribute('data-mc-vcpu') === '1') return;
+    if (cols.hostname === undefined || cols.memory_used === undefined) return;
+    var ramTh = headerCell(table, cols.memory_used);
     var th = document.createElement('th');
-    th.className = hs[ram].className;
-    th.textContent = 'vCPU';
-    hs[ram].parentNode.insertBefore(th, hs[ram]);
+    th.className = ramTh.className;
+    th.setAttribute('data-mc-col', 'mc_vcpu');
+    th.textContent = t('hv_vcpu', 'vCPU');
+    ramTh.parentNode.insertBefore(th, ramTh);
 
-    var rows = tableRows(table);
+    var rows = dataRows(table);
     for (var r = 0; r < rows.length; r++) {
       var cells = rows[r].children;
-      if (!cells[hostname] || !cells[ram] || /no items to display/i.test(text(rows[r]))) continue;
-      var provider = providerForHost(text(cells[hostname]));
+      if (!cells[cols.hostname] || !cells[cols.memory_used]) continue;
+      var hv = HV[rows[r].getAttribute('data-object-id')];
+      var provider = providerForHost(hv ? hv.host : text(cells[cols.hostname]));
       var td = document.createElement('td');
       td.setAttribute('data-mc-vcpu', '1');
-      if (provider && +provider.vt > 0) {
-        td.innerHTML = meterHtml(String(+provider.vu || 0), String(+provider.vt), '');
+      if (provider && isNum(provider.vcpus) && provider.vcpus > 0) {
+        td.innerHTML = meterHtml(fmtNum(provider.vcpus_used || 0), fmtNum(provider.vcpus),
+                                 pct(provider.vcpus_used || 0, provider.vcpus), 'mc-hv-meter');
       } else {
-        td.textContent = '-';
+        td.textContent = NONE;
       }
-      cells[ram].parentNode.insertBefore(td, cells[ram]);
+      cells[cols.memory_used].parentNode.insertBefore(td, cells[cols.memory_used]);
     }
     table.setAttribute('data-mc-vcpu', '1');
   }
+
   function decorateHypervisors(table) {
-    if (!table) return;
-    ensureHypervisorVcpuColumn(table);
     if (table.classList.contains('mc-hv-enhanced')) return;
-    var hs = headers(table);
-    var hostname = findHeader(hs, 'Hostname');
-    var type = findHeader(hs, 'Type');
-    var memUsed = findHeader(hs, 'RAM (used)');
-    var memTotal = findHeader(hs, 'RAM (total)');
-    var diskUsed = findHeader(hs, 'Local Storage (used)');
-    var diskTotal = findHeader(hs, 'Local Storage (total)');
-    var instances = findHeader(hs, 'Instances');
-    if (hostname < 0 || memUsed < 0 || memTotal < 0 || diskUsed < 0 || diskTotal < 0) return;
-
+    var cols = columns(table);
+    if (cols.hostname === undefined || cols.memory_used === undefined ||
+        cols.memory === undefined || cols.local_used === undefined ||
+        cols.local === undefined) return;
+    // Resolve every index before the vCPU column shifts the cells.
+    var memUsed = cols.memory_used, memTotal = cols.memory;
+    var diskUsed = cols.local_used, diskTotal = cols.local;
+    var hostname = cols.hostname, type = cols.hypervisor_type, instances = cols.running_vms;
+    var rows = dataRows(table);
     table.classList.add('mc-hv-enhanced');
-    setHeader(table, memUsed, 'RAM');
-    setHeader(table, diskUsed, 'Local Storage');
-    hideColumn(table, memTotal);
-    hideColumn(table, diskTotal);
-    insertPanelHead(table.closest('.table_wrapper'), 'Hosts', rowCount(table) + ' hosts', false, table);
-
-    var rows = tableRows(table);
     for (var r = 0; r < rows.length; r++) {
       var cells = rows[r].children;
-      if (!cells[hostname] || /no items to display/i.test(text(rows[r]))) continue;
-      if (!cells[hostname].querySelector('.mc-hv-host')) {
+      var hv = HV[rows[r].getAttribute('data-object-id')];
+      if (cells[hostname] && !cells[hostname].querySelector('.mc-hv-host')) {
         var hvWrap = document.createElement('span'); hvWrap.className = 'mc-hv-host';
-        var hvDot  = document.createElement('span'); hvDot.className  = 'mc-hv-dot';
+        var hvDot = document.createElement('span'); hvDot.className = 'mc-hv-dot';
         var hvInner = document.createElement('span');
         while (cells[hostname].firstChild) hvInner.appendChild(cells[hostname].firstChild);
         hvWrap.appendChild(hvDot); hvWrap.appendChild(hvInner);
         cells[hostname].appendChild(hvWrap);
       }
-      if (cells[type] && !cells[type].querySelector('.mc-hv-tag')) {
-        cells[type].innerHTML = '<span class="mc-hv-tag">' + esc(text(cells[type])) + '</span>';
+      if (type !== undefined && cells[type] && !cells[type].querySelector('.mc-hv-tag')) {
+        var tag = document.createElement('span');
+        tag.className = 'mc-hv-tag';
+        tag.textContent = text(cells[type]);
+        cells[type].textContent = '';
+        cells[type].appendChild(tag);
       }
-      if (cells[memUsed] && cells[memTotal]) {
-        cells[memUsed].innerHTML = meterHtml(text(cells[memUsed]), text(cells[memTotal]), '');
+      // Without raw numbers for this row the localized text stays as is.
+      if (hv && cells[memUsed]) {
+        cells[memUsed].innerHTML = meterHtml(fmtMB(hv.memory_mb_used), fmtMB(hv.memory_mb),
+                                             pct(hv.memory_mb_used, hv.memory_mb), 'mc-hv-meter');
       }
-      if (cells[diskUsed] && cells[diskTotal]) {
-        cells[diskUsed].innerHTML = meterHtml(text(cells[diskUsed]), text(cells[diskTotal]), '');
+      if (hv && cells[diskUsed]) {
+        cells[diskUsed].innerHTML = meterHtml(fmtGB(hv.local_gb_used), fmtGB(hv.local_gb),
+                                              pct(hv.local_gb_used, hv.local_gb), 'mc-hv-meter');
       }
-      if (cells[instances]) cells[instances].classList.add('mc-hv-instances');
+      if (instances !== undefined && cells[instances]) cells[instances].classList.add('mc-hv-instances');
     }
+    setHeader(table, memUsed, t('hv_ram', 'RAM'));
+    setHeader(table, diskUsed, t('hv_local_storage', 'Local Storage'));
+    hideColumn(table, memTotal);
+    hideColumn(table, diskTotal);
+    insertPanelHead(table, t('hv_hosts', 'Hosts'),
+                    u.fmt(t('hv_hosts_count', '%(count)s hosts'), { count: rows.length }), false);
+    ensureHypervisorVcpuColumn(table, columns(table));
   }
+
+  var PROVIDER_GROUPS = [
+    { key: 'vcpus', cols: ['vcpus_used', 'vcpus_reserved', 'vcpus', 'vcpus_ar'],
+      label: ['hv_vcpus_group', 'vCPUs (used / committed · reserved · ratio)'], fmt: fmtNum },
+    { key: 'pcpus', cols: ['pcpus_used', 'pcpus_reserved', 'pcpus', 'pcpus_ar'],
+      label: ['hv_pcpus_group', 'pCPUs (used / committed · reserved · ratio)'], fmt: fmtNum },
+    { key: 'memory_mb', cols: ['memory_used', 'memory_reserved', 'memory', 'memory_ar'],
+      label: ['hv_memory_group', 'RAM (used / committed · reserved · ratio)'], fmt: fmtMB },
+    { key: 'disk_gb', cols: ['disk_used', 'disk_reserved', 'disk', 'disk_ar'],
+      label: ['hv_disk_group', 'Storage (used / committed · reserved · ratio)'], fmt: fmtGB }
+  ];
+
   function decorateProviders(table) {
-    if (!table || table.classList.contains('mc-hv-provider-enhanced')) return;
-    var hs = headers(table);
-    if (findHeader(hs, 'Resource Provider Name') < 0) return;
-    var groups = [
-      ['vCPUs', 'VCPUs (used / committed \u00b7 reserved \u00b7 ratio)', 'vcpus used', 'vcpus reserved', 'vcpus total', 'vcpus allocation ratio'],
-      ['pCPUs', 'PCPUs (used / committed \u00b7 reserved \u00b7 ratio)', 'pcpus used', 'pcpus reserved', 'pcpus total', 'pcpus allocation ratio'],
-      ['RAM', 'RAM (used / committed \u00b7 reserved \u00b7 ratio)', 'ram used', 'ram reserved', 'ram total', 'ram allocation ratio'],
-      ['Storage', 'Storage (used / committed \u00b7 reserved \u00b7 ratio)', 'storage used', 'storage reserved', 'storage total', 'storage allocation ratio']
-    ];
-    var indexes = [];
-    for (var g = 0; g < groups.length; g++) {
-      indexes.push({
-        label: groups[g][1],
-        used: findHeader(hs, groups[g][2]),
-        reserved: findHeader(hs, groups[g][3]),
-        total: findHeader(hs, groups[g][4]),
-        ratio: findHeader(hs, groups[g][5])
-      });
-    }
-    if (indexes.some(function (x) { return x.used < 0 || x.total < 0; })) return;
-
+    if (table.classList.contains('mc-hv-provider-enhanced')) return;
+    var cols = columns(table);
+    if (cols.name === undefined) return;
     table.classList.add('mc-hv-provider-enhanced');
-    insertPanelHead(table.closest('.table_wrapper'), 'Resource Providers', '', true, table);
+    insertPanelHead(table, t('hv_resource_providers', 'Resource Providers'), '', true);
 
-    for (var i = 0; i < indexes.length; i++) {
-      setHeader(table, indexes[i].used, indexes[i].label);
-      hideColumn(table, indexes[i].reserved);
-      hideColumn(table, indexes[i].total);
-      hideColumn(table, indexes[i].ratio);
-    }
-
-    var rows = tableRows(table);
-    for (var r = 0; r < rows.length; r++) {
-      var cells = rows[r].children;
-      if (/no items to display/i.test(text(rows[r]))) continue;
-      for (var j = 0; j < indexes.length; j++) {
-        var x = indexes[j];
-        if (!cells[x.used] || !cells[x.total]) continue;
-        var meta = 'reserved ' + text(cells[x.reserved]) + ' \u00b7 ratio ' + text(cells[x.ratio]);
-        var committed = committedText(text(cells[x.total]), text(cells[x.ratio]));
-        var value = pct(text(cells[x.used]), committed);
-        cells[x.used].innerHTML =
-          '<div class="mc-hv-provider-meter">' +
-            '<div class="mc-hv-meter-line"><span>' + esc(text(cells[x.used])) + ' / ' + esc(committed) + '</span><span class="mc-hv-pct">' + value + '%</span></div>' +
-            '<div class="mc-meter"><i class="' + meterClass(value) + '" style="transform:scaleX(' + (value / 100) + ')"></i></div>' +
-            '<div class="mc-hv-provider-meta">' + esc(meta) + '</div>' +
-          '</div>';
+    var rows = dataRows(table);
+    for (var g = 0; g < PROVIDER_GROUPS.length; g++) {
+      var grp = PROVIDER_GROUPS[g];
+      var usedIdx = cols[grp.cols[0]];
+      if (usedIdx === undefined) continue;
+      setHeader(table, usedIdx, t(grp.label[0], grp.label[1]));
+      for (var r = 0; r < rows.length; r++) {
+        var cell = rows[r].children[usedIdx];
+        if (!cell) continue;
+        var p = PROV_BY_UUID[rows[r].getAttribute('data-object-id')];
+        if (!p) { cell.textContent = NONE; continue; }
+        var used = p[grp.key + '_used'];
+        var capacity = p[grp.key + '_capacity'];
+        if (!isNum(capacity)) { cell.textContent = NONE; continue; }
+        // Placement schedules against the committed capacity
+        // (total x allocation ratio), not the raw physical total.
+        var meta = u.fmt(t('hv_reserved_ratio', 'reserved %(reserved)s · ratio %(ratio)s'), {
+          reserved: grp.fmt(p[grp.key + '_reserved']),
+          ratio: fmtNum(p[grp.key + '_ar'], 2)
+        });
+        cell.innerHTML = meterHtml(grp.fmt(isNum(used) ? used : 0), grp.fmt(capacity),
+                                   pct(isNum(used) ? used : 0, capacity),
+                                   'mc-hv-provider-meter', meta);
       }
+      hideColumn(table, cols[grp.cols[1]]);
+      hideColumn(table, cols[grp.cols[2]]);
+      hideColumn(table, cols[grp.cols[3]]);
     }
   }
-  function hvStatusBadge(t) { return /disabl/i.test(t) ? 'muted' : 'info'; } // Enabled->blue, Disabled->grey
-  function hvStateBadge(t) { return /down/i.test(t) ? 'err' : 'ok'; }        // Up->green, Down->red
-  function updateHvCardBadge(up, down) {
-    var labels = document.querySelectorAll('#content_body .mc-hv-stats .mc-stat-label');
-    for (var i = 0; i < labels.length; i++) {
-      if (text(labels[i]) === 'Hypervisors') {
-        var card = labels[i].closest('.mc-stat');
-        var trend = card && card.querySelector('.mc-trend');
-        if (trend) trend.textContent = up + ' up · ' + down + ' down';
-        return;
-      }
+
+  // Horizon marks status=True cells with status_up / status_down.
+  function setBadge(cell, kind) {
+    var holder = cell.querySelector('.table_cell_data_wrapper') || cell;
+    var badge = holder.querySelector('.mc-stat-badge');
+    if (!badge) {
+      var label = text(holder);
+      if (!label) return;
+      badge = document.createElement('span');
+      badge.textContent = label;
+      holder.textContent = '';
+      holder.appendChild(badge);
     }
+    badge.className = 'mc-stat-badge ' + kind;
   }
   function decorateComputeHosts(table) {
-    if (!table || table.classList.contains('mc-hv-compute-enhanced')) return;
-    var hs = headers(table);
-    if (findHeader(hs, 'Host') < 0 || findHeader(hs, 'Availability Zone') < 0) return;
+    if (table.classList.contains('mc-hv-compute-enhanced')) return;
+    var cols = columns(table);
+    if (cols.host === undefined) return;
     table.classList.add('mc-hv-compute-enhanced');
-    insertPanelHead(table.closest('.table_wrapper'), 'Compute Hosts', '', true, table);
+    insertPanelHead(table, t('hv_compute_hosts', 'Compute Hosts'), '', true);
 
-    // Colour the Status (Enabled/Disabled) and State (Up/Down) cells as pills,
-    // and roll the State up/down counts into the Hypervisors stat card badge.
-    var statusIdx = findHeader(hs, 'Status');
-    var stateIdx = findHeader(hs, 'State');
     var up = 0, down = 0;
-    var rows = tableRows(table);
+    var rows = dataRows(table);
     for (var r = 0; r < rows.length; r++) {
       var cells = rows[r].children;
-      if (/no items to display/i.test(text(rows[r]))) continue;
-      if (statusIdx >= 0 && cells[statusIdx] && !cells[statusIdx].querySelector('.mc-stat-badge')) {
-        var st = text(cells[statusIdx]);
-        if (st) cells[statusIdx].innerHTML = '<span class="mc-stat-badge ' + hvStatusBadge(st) + '">' + esc(st) + '</span>';
-      }
-      if (stateIdx >= 0 && cells[stateIdx] && !cells[stateIdx].querySelector('.mc-stat-badge')) {
-        var sv = text(cells[stateIdx]);
-        if (sv) {
-          cells[stateIdx].innerHTML = '<span class="mc-stat-badge ' + hvStateBadge(sv) + '">' + esc(sv) + '</span>';
-          if (/down/i.test(sv)) down++; else up++;
-        }
+      var st = cols.status !== undefined ? cells[cols.status] : null;
+      if (st) setBadge(st, st.classList.contains('status_down') ? 'muted' : 'info');
+      var sv = cols.state !== undefined ? cells[cols.state] : null;
+      if (sv) {
+        var isDown = sv.classList.contains('status_down');
+        setBadge(sv, isDown ? 'err' : 'ok');
+        if (isDown) down++; else up++;
       }
     }
-    if (up || down) updateHvCardBadge(up, down);
+    var trend = document.getElementById('mc-hv-host-trend');
+    if (trend && (up || down)) {
+      trend.textContent = u.fmt(t('hv_up_down', '%(up)s up · %(down)s down'), { up: up, down: down });
+    }
   }
-  function run() {
-    var tables = document.querySelectorAll('#content_body .mc-hv-tabs-shell table.datatable');
-    for (var i = 0; i < tables.length; i++) {
-      decorateHypervisors(tables[i]);
-      decorateProviders(tables[i]);
-      decorateComputeHosts(tables[i]);
+
+  // Summary cards: physical totals on the Hypervisor / Compute Host tabs,
+  // Placement committed capacity on the Resource Provider tab. Without
+  // Placement data the Resource Provider tab says so instead of falling back
+  // to the physical numbers.
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+  function renderCapacity(d) {
+    var vp = pct(d.vu, d.vt), mp = pct(d.mu, d.mt);
+    setText('mc-hv-vcpu-used', fmtNum(d.vu));
+    setText('mc-hv-vcpu-total', fmtNum(d.vt));
+    setText('mc-hv-vcpu-pct', d.vpct !== undefined ? d.vpct : (vp === null ? NONE : vp + '%'));
+    setText('mc-hv-ram-used', fmtMB(d.mu));
+    setText('mc-hv-ram-total', fmtMB(d.mt));
+    setText('mc-hv-ram-pct', d.mpct !== undefined ? d.mpct : (mp === null ? NONE : mp + '%'));
+  }
+  function sum(key) {
+    var s = null;
+    for (var i = 0; i < PROV.length; i++) {
+      if (isNum(PROV[i][key])) s = (s || 0) + PROV[i][key];
     }
+    return s;
+  }
+  function syncCapacity() {
+    var active = document.querySelector('.mc-hv-tabs-shell .nav-tabs li.active a');
+    var target = active ? (active.getAttribute('data-target') || active.getAttribute('href') || '') : '';
+    if (target.indexOf('__provider') === -1) {
+      renderCapacity({ vu: PHYS.vcpus_used, vt: PHYS.vcpus, mu: PHYS.memory_mb_used, mt: PHYS.memory_mb });
+      return;
+    }
+    var vc = sum('vcpus_capacity'), mc = sum('memory_mb_capacity');
+    if (isNum(vc) && vc > 0 && isNum(mc) && mc > 0) {
+      renderCapacity({ vu: sum('vcpus_used') || 0, vt: vc, mu: sum('memory_mb_used') || 0, mt: mc });
+    } else {
+      var na = t('hv_placement_unavailable', 'Placement data unavailable');
+      renderCapacity({ vu: null, vt: null, mu: null, mt: null, vpct: na, mpct: na });
+    }
+  }
+
+  function run() {
+    var shell = '#content_body .mc-hv-tabs-shell ';
+    var hv = document.querySelector(shell + 'table#hypervisors');
+    if (hv) decorateHypervisors(hv);
+    var prov = document.querySelector(shell + 'table#providers');
+    if (prov) decorateProviders(prov);
+    var hosts = document.querySelector(shell + 'table#compute_host');
+    if (hosts) decorateComputeHosts(hosts);
   }
   function init() {
     run();
+    syncCapacity();
+    document.addEventListener('click', function (event) {
+      var tab = event.target.closest && event.target.closest('.mc-hv-tabs-shell .nav-tabs a[data-toggle="tab"]');
+      if (tab) setTimeout(syncCapacity, 0);
+    });
+    if (window.jQuery) {
+      window.jQuery(document).on('shown.bs.tab', '.mc-hv-tabs-shell .nav-tabs a[data-toggle="tab"]', syncCapacity);
+    }
     var pending = false;
-    window._mcUtil.onMutate(function () {
+    u.onMutate(function () {
       if (pending) return;
       pending = true;
       setTimeout(function () { pending = false; run(); }, 150);
