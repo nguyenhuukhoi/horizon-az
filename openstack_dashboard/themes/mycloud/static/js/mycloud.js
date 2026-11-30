@@ -1,12 +1,20 @@
 /*
  * MyCloud theme behaviour.
  *
- * Loaded only by the MyCloud theme's horizon/_scripts.html override (inside
- * Horizon's {% compress js %} bundle), so other themes never run it.
- * User-visible strings come from the "mc-i18n" JSON block rendered by the
- * theme's _sidebar.html (see the mycloud_i18n template tag); nothing here
- * matches translated text to decide behaviour.
+ * Added to Horizon's common compressed JS bundle by
+ * openstack_dashboard/enabled/_9030_mycloud_theme.py (ADD_JS_FILES), so it
+ * is loaded with every theme. It does nothing unless the page was rendered
+ * by the MyCloud theme: the theme's _sidebar.html renders the "mc-i18n" JSON
+ * block, and its auth/_login_form.html renders #loginBtn with data-mc-*
+ * labels on the login page (which has no sidebar).
+ * User-visible strings come from that JSON block (see the mycloud_i18n
+ * template tag); nothing here matches translated text to decide behaviour.
  */
+(function () {
+var MC_PAGE = !!document.getElementById('mc-i18n');
+var MC_LOGIN = !!document.querySelector('#splash #loginBtn[data-mc-busy-label]');
+if (!MC_PAGE && !MC_LOGIN) { return; }
+
 // Shared utilities — used by multiple IIFEs below to avoid duplication.
 window._mcUtil = window._mcUtil || {
   esc: function (s) {
@@ -156,6 +164,9 @@ window._mcUtil = window._mcUtil || {
 window.addEventListener('beforeunload', function () {
   (window._mcUtil._obs || []).forEach(function (o) { try { o.disconnect(); } catch (e) {} });
 }, { once: true });
+
+// Everything up to the login module only runs on MyCloud dashboard pages.
+if (MC_PAGE) {
 
 // MyCloud: replace Font Awesome sidebar icons with inline stroke SVG
 // (matches horizon_redesign_interactive.html — all-SVG icon system).
@@ -1462,6 +1473,8 @@ window.addEventListener('beforeunload', function () {
   });
 })();
 
+} // MC_PAGE
+
 // MyCloud: login page (body#splash, Horizon's auth/_login_page.html with the
 // theme's _login_form.html blocks). Blocks a second submit and shows a
 // spinner on the button, and adds a keyboard-accessible show/hide password
@@ -1558,4 +1571,5 @@ window.addEventListener('beforeunload', function () {
   }
   if (document.readyState !== 'loading') init();
   else document.addEventListener('DOMContentLoaded', init);
+})();
 })();

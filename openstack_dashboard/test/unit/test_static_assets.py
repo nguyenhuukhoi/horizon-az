@@ -43,9 +43,28 @@ class StaticAssetTests(unittest.TestCase):
     def test_mycloud_js_is_static_and_bundled(self):
         self.assertTrue(os.path.isfile(
             os.path.join(MYCLOUD_ROOT, 'static', 'js', 'mycloud.js')))
-        scripts = _read(MYCLOUD_ROOT, 'templates', 'horizon', '_scripts.html')
-        self.assertIn('{% block custom_js_files %}', scripts)
-        self.assertIn('mycloud/js/mycloud.js', scripts)
+        enabled = _read(DASHBOARD_ROOT, 'enabled', '_9030_mycloud_theme.py')
+        self.assertIn("ADD_JS_FILES = ['themes/mycloud/js/mycloud.js']",
+                      enabled)
+        # The script ships with every theme, so it must check that the page
+        # was rendered by MyCloud before doing anything.
+        script = _read(MYCLOUD_ROOT, 'static', 'js', 'mycloud.js')
+        self.assertIn("getElementById('mc-i18n')", script)
+
+    def test_mycloud_has_no_compress_template_override(self):
+        # Offline compression generates each {% compress %} block once per
+        # template name; a theme override of such a template leaves the
+        # other themes without their bundle (HTTP 500 after a theme switch).
+        templates = os.path.join(MYCLOUD_ROOT, 'templates')
+        self.assertFalse(os.path.exists(
+            os.path.join(templates, 'horizon', '_scripts.html')))
+        self.assertFalse(os.path.exists(
+            os.path.join(templates, '_stylesheets.html')))
+        for root, _dirs, files in os.walk(templates):
+            for name in files:
+                content = _read(root, name)
+                self.assertNotIn('{% compress', content,
+                                 os.path.join(root, name))
 
     def test_hypervisor_row_data_is_built_after_tab_render(self):
         # The per-row JSON needs the Hypervisor table data, which is only

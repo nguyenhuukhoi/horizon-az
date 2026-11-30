@@ -223,7 +223,7 @@ if [ "$MODE" = "apply" ] && [ "$failed" -eq 0 ]; then
   vfail=0
   for f in openstack_dashboard/themes/mycloud/static/_styles.scss \
            openstack_dashboard/themes/mycloud/static/js/mycloud.js \
-           openstack_dashboard/themes/mycloud/templates/horizon/_scripts.html; do
+           openstack_dashboard/enabled/_9030_mycloud_theme.py; do
     [ -f "$f" ] && ok "present  $f" || { err "missing  $f"; vfail=1; }
   done
 
