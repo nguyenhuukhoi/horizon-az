@@ -2224,61 +2224,66 @@ body.modal-open {
 // Wizards opened with the modal-dialog-wizard window class size themselves
 // (see the wizard rules below; Launch Instance has no such class); loading
 // dialogs also keep their native geometry.
+// R9-01: the flex chain applies at EVERY width (it used to start at 768px,
+// so on a phone Launch Instance grew past the viewport and its footer fell
+// below the fold). Only the dialog margins differ: 24px top/bottom from
+// 768px, the 12px phone margin of the max-width 767px block further down,
+// which also sets the phone max-height (100vh − 2 × 12px).
 @media (min-width: 768px) {
   .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard) .modal-dialog {
     margin-top: 24px;
     margin-bottom: 24px;
   }
+}
 
-  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard) .modal-content {
-    display: flex;
-    flex-direction: column;
-    max-height: calc(100vh - 48px);
-    overflow: hidden;
-  }
+.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard) .modal-content {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 48px);
+  overflow: hidden;
+}
 
-  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
-    .modal-content > .modal-header,
-  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
-    .modal-content > .modal-footer {
-    flex: 0 0 auto;
-  }
+.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
+  .modal-content > .modal-header,
+.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
+  .modal-content > .modal-footer {
+  flex: 0 0 auto;
+}
 
-  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
-    .modal-content > .modal-body {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-  }
+.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
+  .modal-content > .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
 
-  // Django ModalFormView places body/footer inside a form. Make that wrapper
-  // participate in the same fixed-header/footer flex layout.
-  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
-    .modal-content > form {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-  }
+// Django ModalFormView places body/footer inside a form. Make that wrapper
+// participate in the same fixed-header/footer flex layout.
+.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
+  .modal-content > form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
 
-  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
-    .modal-content > form > .modal-body {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-  }
+.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
+  .modal-content > form > .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
 
-  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
-    .modal-content > form > .modal-footer {
-    flex: 0 0 auto;
-  }
+.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
+  .modal-content > form > .modal-footer {
+  flex: 0 0 auto;
 }
 
 // Create Application Credential has a long explanatory column. Keep the
@@ -4932,6 +4937,12 @@ a[role="button"]:not(.disabled):focus-visible,
 
 @media (max-width: 767px) {
   .modal .modal-dialog { margin: 12px; }
+  // R9-01: phone cap for the modal flex chain above (12px dialog margin top
+  // and bottom); dvh follows the visible viewport when browser bars move.
+  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard) .modal-content {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+  }
   .modal .modal-content { border-radius: 20px !important; }
   .modal .modal-footer {
     border-bottom-left-radius: 20px;
