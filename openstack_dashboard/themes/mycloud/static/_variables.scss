@@ -1,22 +1,133 @@
 //
-// MyCloud theme — variable overrides
-// Style: "Clean Corporate + Dark Sidebar", emerald accent.
+// MyCloud theme — design tokens + Bootstrap variable overrides
+// Style: "Clean Corporate + Dark Sidebar", blue accent.
 //
 // IMPORTANT: these assignments run BEFORE `themes/default/variables`
 // (which declares every Bootstrap variable with `!default`). Because we set
 // our primitives first, all DERIVED Bootstrap variables (links, buttons,
 // pagination, progress bars, labels...) are computed from OUR palette.
-// Keep this ordering: overrides first, default import last.
+// Keep this ordering: tokens first, Bootstrap mapping next, default import last.
+//
+// Every colour, radius, shadow and control size used by _styles.scss comes
+// from the `$mc-*` tokens below (visual spec r2 §1). _styles.scss must not
+// carry literal hex colours (data-URI SVG excepted).
 //
 
-// ===================== Brand / palette =====================
-$brand-primary:   #2563eb;   // blue-600  (primary accent)
-$brand-success:   #16a34a;   // active / healthy
-$brand-info:      #2563eb;   // building / info
-$brand-warning:   #d97706;   // busy / rebooting
-$brand-danger:    #dc2626;   // error / full
+// =====================================================================
+//  §1 Design tokens
+// =====================================================================
 
-// ===================== Typography =====================
+// ----- Accent -----
+$brand-primary:   #2563eb;   // blue-600  (primary accent)
+$mc-accent:       $brand-primary;
+$mc-accent-hover: darken($mc-accent, 8%);
+$mc-accent-soft:  #eff6ff;
+$mc-on-accent:    #fff;      // text / icons on a filled accent or status colour
+
+// ----- Text -----
+$mc-text:         #0f172a;
+$mc-text-2:       #334155;
+$mc-text-muted:   #64748b;
+$mc-text-faint:   #94a3b8;   // only for text >= 14px (contrast)
+
+// ----- Surfaces / borders -----
+$mc-bg:           #f1f5f9;
+$mc-bg-deep:      #e8eef7;   // login backdrop gradient end
+$mc-surface:      #fff;
+$mc-surface-2:    #f8fafc;
+$mc-row-alt:      #fafbfc;   // even table rows
+$mc-border:       #e2e8f0;
+$mc-border-ctl:   #cbd5e1;   // form controls, outline buttons
+$mc-border-hover: #94a3b8;
+$mc-divider:      #eef2f7;   // low-emphasis row divider, meter track
+
+// ----- Sidebar -----
+$mc-sidebar:         #0f172a;
+$mc-sidebar-hover:   #1e293b;
+$mc-sidebar-fg:      #cbd5e1;
+$mc-sidebar-muted:   #64748b;
+$mc-sidebar-caption: #94a3b8;  // ~5.9:1 on $mc-sidebar
+$mc-sidebar-scroll:  #334155;
+
+// ----- Code / log -----
+$mc-code-bg: #0f172a;
+$mc-code-fg: #cbd5e1;
+
+// ----- Status: strong / pill background / pill text -----
+$mc-ok:         #16a34a;  $mc-ok-bg:      #dcfce7;  $mc-ok-fg:      #166534;
+$mc-info:       #2563eb;  $mc-info-bg:    #dbeafe;  $mc-info-fg:    #1e40af;
+$mc-warn:       #d97706;  $mc-warn-bg:    #fef3c7;  $mc-warn-fg:    #92400e;
+$mc-err:        #dc2626;  $mc-err-bg:     #fee2e2;  $mc-err-fg:     #991b1b;
+$mc-neutral:    #94a3b8;  $mc-neutral-bg: #f1f5f9;  $mc-neutral-fg: #475569;
+
+// Destructive outline button (toolbar Delete) and its hover.
+$mc-err-strong: #b91c1c;
+$mc-err-border: #fecaca;
+$mc-err-soft:   #fef2f2;
+
+// Decorative KPI icon tints.
+$mc-teal:      #0d9488;  $mc-teal-bg:   #ccfbf1;
+$mc-violet:    #7c3aed;  $mc-violet-bg: #ede9fe;
+
+// ----- Radius -----
+$mc-radius-card:         12px;
+$mc-radius-card-inner:   11px;  // card radius minus its 1px border
+$mc-radius-menu:         10px;
+$mc-radius-control:      8px;
+$mc-radius-sidebar-item: 8px;
+$mc-radius-sm:           6px;
+$mc-radius-pill:         999px;
+
+// ----- Shadow / elevation -----
+$mc-shadow-sm:     0 1px 2px rgba($mc-text, .08);
+$mc-shadow-card:   0 1px 2px rgba($mc-text, .06), 0 4px 12px rgba($mc-text, .06);
+$mc-shadow-menu:   0 2px 6px rgba($mc-text, .08), 0 12px 28px rgba($mc-text, .12);
+$mc-shadow-modal:  0 24px 64px rgba($mc-text, .28);
+$mc-elevation-1:   0 1px 2px rgba($mc-text, .08), 0 1px 3px rgba($mc-text, .06);
+$mc-elevation-2:   0 2px 6px rgba($mc-text, .10), 0 1px 2px rgba($mc-text, .08);
+$mc-scrim:         rgba($mc-text, .46);
+
+// ----- Focus -----
+$mc-focus-ring:     0 0 0 3px $mc-surface, 0 0 0 5px $mc-accent;
+$mc-focus-ring-ctl: 0 0 0 3px rgba($mc-accent, .18);
+$mc-focus-ring-err: 0 0 0 3px rgba($mc-err, .18);
+
+// ----- Typography (size / weight) -----
+$mc-fs-page:     22px;   // 700  page title
+$mc-fs-modal:    17px;   // 700  modal title
+$mc-fs-section:  15px;   // 700  panel / card / section title
+$mc-fs-label:    13px;   // 600  labels, buttons
+$mc-fs-body:     13px;   // 400  body, table cells
+$mc-fs-caption:  12px;   //      captions, counts, help text
+$mc-fs-overline: 11px;   // 700  uppercase overlines, column labels
+$mc-fs-lead:     14px;   //      empty-state message, sidebar links
+$mc-fw-bold:     700;
+$mc-fw-semi:     600;
+
+// ----- Control sizes -----
+$mc-btn-h:     36px;
+$mc-btn-h-sm:  30px;
+$mc-btn-h-xs:  28px;
+$mc-input-h:   38px;
+$mc-search-h:  34px;
+$mc-icon-btn:  32px;   // round icon buttons (close, help)
+$mc-touch-h:   44px;   // minimum touch target on phones
+
+// ----- Layout -----
+$mc-section-gap:   16px;
+$mc-content-pad-x: 26px;
+$mc-content-pad-y: 22px;
+
+// =====================================================================
+//  Bootstrap mapping — .btn-*, .label, .alert, .form-control, .table,
+//  .panel, .modal derive from the tokens above.
+// =====================================================================
+$brand-success: $mc-ok;
+$brand-info:    $mc-info;
+$brand-warning: $mc-warn;
+$brand-danger:  $mc-err;
+
+// ----- Typography -----
 // Inter (UI) + JetBrains Mono (data) self-hosted in static/fonts/ via @font-face
 // in _styles.scss — modern, provider-grade, and fully offline (Kolla-safe).
 // System stack stays as fallback if the woff2 ever fail to load.
@@ -24,42 +135,136 @@ $font-family-sans-serif: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
                          Roboto, "Helvetica Neue", Arial, sans-serif;
 $font-family-monospace: "JetBrains Mono", ui-monospace, "Cascadia Code",
                         "Consolas", monospace;
-$font-size-base:       14px;
-$headings-font-weight: 600;
+$font-size-base:       $mc-fs-body;
+$font-size-h1:         $mc-fs-page;
+$font-size-h2:         $mc-fs-modal;
+$font-size-h3:         $mc-fs-section;
+$font-size-h4:         $mc-fs-section;
+$font-size-h5:         $mc-fs-label;
+$font-size-h6:         $mc-fs-caption;
+$headings-font-weight: $mc-fw-bold;
 
-// ===================== Scaffolding =====================
-$body-bg:          #f1f5f9;   // nền trang xám-xanh nhạt
-$text-color:       #0f172a;   // chữ chính
-$link-color:       $brand-primary;
-$link-hover-color: darken($brand-primary, 8%);
+// ----- Scaffolding -----
+$body-bg:          $mc-bg;
+$text-color:       $mc-text;
+$link-color:       $mc-accent;
+$link-hover-color: $mc-accent-hover;
 
-// ===================== Shape (bo góc) =====================
-$border-radius-base:  8px;
-$border-radius-large: 10px;
-$border-radius-small: 6px;
+// ----- Shape -----
+$border-radius-base:  $mc-radius-control;
+$border-radius-large: $mc-radius-card;
+$border-radius-small: $mc-radius-sm;
 
-// ===================== Sidebar width =====================
+// ----- Buttons -----
+$btn-font-weight:      $mc-fw-semi;
+$btn-default-color:    $mc-text-2;
+$btn-default-bg:       $mc-surface;
+$btn-default-border:   $mc-border-ctl;
+$btn-primary-color:    $mc-on-accent;
+$btn-primary-bg:       $mc-accent;
+$btn-primary-border:   $mc-accent;
+$btn-success-color:    $mc-on-accent;
+$btn-success-bg:       $mc-ok;
+$btn-success-border:   $mc-ok;
+$btn-info-color:       $mc-on-accent;
+$btn-info-bg:          $mc-info;
+$btn-info-border:      $mc-info;
+$btn-warning-color:    $mc-on-accent;
+$btn-warning-bg:       $mc-warn;
+$btn-warning-border:   $mc-warn;
+$btn-danger-color:     $mc-on-accent;
+$btn-danger-bg:        $mc-err;
+$btn-danger-border:    $mc-err;
+$btn-link-disabled-color: $mc-text-faint;
+
+// ----- Forms -----
+$input-bg:                $mc-surface;
+$input-bg-disabled:       $mc-surface-2;
+$input-color:             $mc-text;
+$input-border:            $mc-border-ctl;
+$input-border-radius:     $mc-radius-control;
+$input-border-focus:      $mc-accent;
+$input-color-placeholder: $mc-text-faint;
+$input-height-base:       $mc-input-h;
+$input-group-addon-bg:    $mc-surface-2;
+
+// ----- Form states + alerts -----
+$state-success-text:   $mc-ok-fg;
+$state-success-bg:     $mc-ok-bg;
+$state-success-border: $mc-ok;
+$state-info-text:      $mc-info-fg;
+$state-info-bg:        $mc-info-bg;
+$state-info-border:    $mc-info;
+$state-warning-text:   $mc-warn-fg;
+$state-warning-bg:     $mc-warn-bg;
+$state-warning-border: $mc-warn;
+$state-danger-text:    $mc-err-fg;
+$state-danger-bg:      $mc-err-bg;
+$state-danger-border:  $mc-err;
+$alert-border-radius:  $mc-radius-menu;
+
+// ----- Labels (solid chips: dark shades keep white text >= 4.5:1) -----
+$label-default-bg: $mc-neutral-fg;
+$label-primary-bg: $mc-accent;
+$label-success-bg: $mc-ok-fg;
+$label-info-bg:    $mc-info-fg;
+$label-warning-bg: $mc-warn-fg;
+$label-danger-bg:  $mc-err-fg;
+$label-color:      $mc-on-accent;
+
+// ----- Tables -----
+$table-cell-padding: 9px;
+$table-bg-accent:    $mc-row-alt;
+$table-bg-hover:     $mc-bg;
+$table-border-color: $mc-border;
+
+// ----- Panels -----
+$panel-bg:                 $mc-surface;
+$panel-border-radius:      $mc-radius-card;
+$panel-default-text:       $mc-text;
+$panel-default-border:     $mc-border;
+$panel-default-heading-bg: $mc-surface-2;
+$panel-inner-border:       $mc-border;
+
+// ----- Modals -----
+$modal-content-bg:           $mc-surface;
+$modal-content-border-color: $mc-border;
+$modal-header-border-color:  $mc-border;
+$modal-backdrop-bg:          $mc-text;
+
+// ----- Dropdowns -----
+$dropdown-bg:               $mc-surface;
+$dropdown-border:           $mc-border;
+$dropdown-divider-bg:       $mc-border;
+$dropdown-link-color:       $mc-text-2;
+$dropdown-link-hover-color: $mc-text;
+$dropdown-link-hover-bg:    $mc-bg;
+$dropdown-header-color:     $mc-text-muted;
+
+// ----- Pagination -----
+$pagination-color:           $mc-text-2;
+$pagination-bg:              $mc-surface;
+$pagination-border:          $mc-border;
+$pagination-hover-color:     $mc-accent;
+$pagination-hover-bg:        $mc-bg;
+$pagination-hover-border:    $mc-border;
+$pagination-disabled-color:  $mc-text-faint;
+$pagination-disabled-bg:     $mc-surface;
+$pagination-disabled-border: $mc-border;
+
+// ----- Sidebar width -----
 $sidebar-width: 265px;
 
-// ===================== Navbar / topbar (sáng) =====================
+// ----- Navbar / topbar (light) -----
 $navbar-height:                    60px;
-$navbar-default-bg:                #ffffff;
-$navbar-default-border:            #e2e8f0;
-$navbar-default-color:             #334155;
-$navbar-default-link-color:        #334155;
-$navbar-default-link-hover-bg:     #f1f5f9;
-$navbar-default-link-hover-color:  $brand-primary;
-$navbar-default-link-active-bg:    #f1f5f9;
-$navbar-default-link-active-color: $brand-primary;
-
-// ===================== Panels / tables / forms =====================
-$panel-border-radius:  10px;
-$panel-default-border: #e2e8f0;
-$panel-inner-border:   #e2e8f0;
-$table-border-color:   #e2e8f0;
-$table-bg-hover:       #f8fafc;
-$input-border-radius:  $border-radius-base;
-$input-border-focus:   $brand-primary;
+$navbar-default-bg:                $mc-surface;
+$navbar-default-border:            $mc-border;
+$navbar-default-color:             $mc-text-2;
+$navbar-default-link-color:        $mc-text-2;
+$navbar-default-link-hover-bg:     $mc-bg;
+$navbar-default-link-hover-color:  $mc-accent;
+$navbar-default-link-active-bg:    $mc-bg;
+$navbar-default-link-active-color: $mc-accent;
 
 // ===================== Inherit the rest of Bootstrap defaults =====================
 @import "themes/default/variables";
