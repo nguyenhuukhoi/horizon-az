@@ -1040,6 +1040,48 @@
       }
     })();
 
+// MyCloud: name links of Django tables are cut with an ellipsis by the theme
+// CSS (td.anchor > a); expose the full name as the link's tooltip. Only adds a
+// title where none exists, never changes the text or the DOM structure, and
+// leaves Angular tables alone (their names wrap). Attribute writes do not wake
+// the shared observer (it watches childList/characterData only).
+    (function () {
+      var u = window._mcUtil;
+      if (!u) {
+        return;
+      }
+      var LINKS = '#content_body .table_wrapper table.datatable td.anchor > a';
+      function run() {
+        var links = document.querySelectorAll(LINKS);
+        for (var i = 0; i < links.length; i++) {
+          var a = links[i];
+          if (a.hasAttribute('title')) {
+            continue;
+          }
+          var txt = (a.textContent || '').replace(/\s+/g, ' ').trim();
+          if (txt) {
+            a.setAttribute('title', txt);
+          }
+        }
+      }
+      function init() {
+        run();
+        var pending = false;
+        u.onMutate(function () {
+          if (pending) {
+            return;
+          }
+          pending = true;
+          window.setTimeout(function () { pending = false; run(); }, 150);
+        });
+      }
+      if (document.readyState !== 'loading') {
+        init();
+      } else {
+        document.addEventListener('DOMContentLoaded', init);
+      }
+    })();
+
 // MyCloud: Image detail — Image + Security side by side (2 cards), then
 // Custom Properties full width below, like the default theme. The CSS >
 // combinator is unreliable through Angular's custom-element wrappers, so

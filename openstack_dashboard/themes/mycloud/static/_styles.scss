@@ -456,14 +456,15 @@ dl.dl-horizontal dt {
 //  Tables
 // =====================================================================
 .table {
+  // §3 column labels: 11px / 700 uppercase overline, muted on surface-2.
   thead > tr > th {
     background: $mc-surface-2;
     color: $mc-text-muted;
-    font-size: 12px;
+    font-size: $mc-fs-overline;
     text-transform: uppercase;
-    letter-spacing: .4px;
+    letter-spacing: .04em;
     border-bottom: 1px solid $mc-border;
-    font-weight: 600;
+    font-weight: $mc-fw-bold;
     padding: 11px 18px;
   }
 
@@ -475,13 +476,13 @@ dl.dl-horizontal dt {
   }
 
   > tbody > tr:hover > td {
-    background: $mc-surface-2;
+    background: $mc-bg;
   }
 
   // flatten striped rows — Django stripes via tr.odd/even classes, Angular via
   // Bootstrap :nth-of-type; this covers both, keeping selection/warning + hover
   &.table-striped > tbody > tr:not(.st-selected):not(.warning) > td { background-color: $mc-surface; }
-  &.table-striped > tbody > tr:hover > td { background-color: $mc-surface-2; }
+  &.table-striped > tbody > tr:hover > td { background-color: $mc-bg; }
 
   // instance name (and other linked first column) a touch bolder
   > tbody > tr > td a { font-weight: 600; }
@@ -701,8 +702,8 @@ dl.dl-horizontal dt {
 // span), so e.g. Admin Instances matches the Images page exactly.
 #content_body .table_count,
 #content_body [hz-table-footer] td > span:first-child {
-  color: $mc-text;
-  font-size: 13px;
+  color: $mc-text-muted;
+  font-size: $mc-fs-caption;
   font-weight: 400;
   text-transform: none;
   letter-spacing: normal;
@@ -2391,12 +2392,12 @@ body.mc-spinner-modal-open .modal-backdrop {
   margin-bottom: 36px;
 }
 
-// ── MD3 Dialog title — Title Large: 22sp / 28sp / weight 400 / tracking 0 ──
+// §3 modal title: 17px / 700.
 .modal .modal-header .modal-title,
 .modal .modal-header .h4 {
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 400;
+  font-size: $mc-fs-modal;
+  line-height: 24px;
+  font-weight: $mc-fw-bold;
   letter-spacing: 0;
 }
 
@@ -4965,16 +4966,18 @@ a[role="button"]:not(.disabled):focus-visible,
 // =====================================================================
 //  MD3 typography + dense data-table rhythm
 // =====================================================================
+// §3 type scale from the tokens (page 22, section 15, body 13, caption 12,
+// overline 11).
 :root {
-  --mc-type-page-size: 22px;
+  --mc-type-page-size: #{$mc-fs-page};
   --mc-type-page-line: 28px;
-  --mc-type-title-size: 16px;
-  --mc-type-title-line: 24px;
-  --mc-type-body-size: 14px;
+  --mc-type-title-size: #{$mc-fs-section};
+  --mc-type-title-line: 22px;
+  --mc-type-body-size: #{$mc-fs-body};
   --mc-type-body-line: 20px;
-  --mc-type-label-size: 12px;
+  --mc-type-label-size: #{$mc-fs-caption};
   --mc-type-label-line: 16px;
-  --mc-type-caption-size: 11px;
+  --mc-type-caption-size: #{$mc-fs-overline};
   --mc-type-caption-line: 16px;
   --mc-type-metric-size: 28px;
   --mc-type-metric-line: 36px;
@@ -5054,9 +5057,9 @@ body {
 
 #content_body .table > thead > tr > th {
   padding: 10px;
-  font-size: var(--mc-type-label-size);
+  font-size: var(--mc-type-caption-size);
   line-height: var(--mc-type-label-line);
-  letter-spacing: 0;
+  letter-spacing: .04em;
   white-space: nowrap;
 }
 
@@ -5242,15 +5245,15 @@ body.mc-project-instances-page #instances > tbody > tr > td:last-child {
 // ============================================================================
 #content_body .table_wrapper table > tbody > tr > td,
 #content_body table.table-rsp > tbody > tr > td {
-  padding-top: 14px;
-  padding-bottom: 14px;
+  padding-top: $table-cell-padding;
+  padding-bottom: $table-cell-padding;
   border-bottom: 1px solid $mc-divider;      // low-emphasis divider (outline-variant)
   transition: background-color .12s ease;
 }
-// MD3 state layer: hover washes the row with a faint primary tint, not grey.
+// §3 hover = $mc-bg (above the stripes, below selection / warning).
 #content_body .table_wrapper table > tbody > tr:hover > td,
 #content_body table.table-rsp > tbody > tr:hover > td {
-  background-color: rgba($mc-accent, .06) !important;
+  background-color: $mc-bg !important;
 }
 // MD3 selected container: a checked (or Angular .st-selected) row tints primary.
 #content_body .table_wrapper table > tbody > tr:has(td.multi_select_column input:checked) > td,
@@ -6270,4 +6273,86 @@ input[type="radio"] {
   .form-control:focus {
     outline: 2px solid Highlight;
   }
+}
+
+// =====================================================================
+//  §3 Typography, cards and tables (visual spec r2 §3 + amendment C, C45)
+// =====================================================================
+#content_body .page-header h1,
+#content_body .mc-page-title {
+  overflow-wrap: anywhere;
+}
+
+// Numbers line up in every table cell and KPI.
+#content_body .table,
+#content_body .mc-stat-num,
+#content_body .mc-quota-val {
+  font-variant-numeric: tabular-nums;
+}
+
+// Django stripes: even rows $mc-row-alt (= $table-bg-even). Selection,
+// transitional (.warning) and failed (.status_down) rows keep their own
+// colour; hover (above) sits on top of the stripe.
+#content_body .table_wrapper table.datatable > tbody >
+  tr:nth-of-type(even):not(.warning):not(.status_down):not(.empty) > td {
+  background-color: $table-bg-even;
+}
+
+// Name links: one line with an ellipsis; the full text stays in the DOM and
+// the theme JS copies it into title (Django tables only — Angular names wrap).
+#content_body .table_wrapper table.datatable td.anchor {
+  min-width: 0;
+}
+#content_body .table_wrapper table.datatable td.anchor > a {
+  display: inline-block;
+  max-width: $mc-name-max;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+#content_body .table_wrapper table.datatable td.anchor .btn,
+#content_body .table_wrapper table.datatable td.actions_column .btn-group {
+  flex-shrink: 0;
+}
+
+// Magic-search facet chips: info pill, like the mockup filter chips.
+#content_body .hz-magic-search-bar .item-list .item,
+.modal .hz-magic-search-bar .item-list .item {
+  border-radius: $mc-radius-pill;
+  background-color: $mc-info-bg;
+  color: $mc-info-fg;
+  font-weight: $mc-fw-semi;
+}
+
+// C45 — upstream density for EVERY Django table, not just project Instances:
+// 8px side padding, headers wrap between words, cells never break inside a
+// word (an IP list still wraps at its spaces), names / pills stay on one line.
+// Measured offenders at 1440px: admin #instances, #networks, #metadata_defs.
+#content_body .table_wrapper table.datatable > thead > tr.table_column_header > th,
+#content_body .mc-hv-tabs-shell table.datatable > thead > tr.table_column_header > th {
+  padding-left: 8px;
+  padding-right: 8px;
+  white-space: normal;
+}
+#content_body .table_wrapper table.datatable > tbody > tr > td,
+#content_body .mc-hv-tabs-shell table.datatable > tbody > tr > td {
+  padding-left: 8px;
+  padding-right: 8px;
+  font-size: $mc-fs-body;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+#content_body .table_wrapper table.datatable .mc-stat-badge {
+  white-space: nowrap;
+}
+
+// C45 — tables wider than any card and WITHOUT a multi-item row dropdown
+// scroll inside their card instead of widening the page: the Placement
+// Resource Provider tab (no row actions) and Application Credentials (one
+// Delete button per row, no dropdown to clip). Every other wrapper keeps
+// overflow: visible so row-action menus escape the card (C31).
+#content_body .table_wrapper:has(table#providers),
+#content_body .table_wrapper:has(table#application_credentials) {
+  overflow-x: auto;
 }
