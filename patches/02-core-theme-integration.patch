@@ -35,6 +35,40 @@ index d12559ac3..5eb760cd0 100644
  # Projects and users can have extra attributes as defined by keystone v3.
  # Horizon has the ability to display these extra attributes via this setting.
  # If you'd like to display extra data in the project or user tables, set the
+diff --git a/openstack_dashboard/enabled/_9030_mycloud_theme.py b/openstack_dashboard/enabled/_9030_mycloud_theme.py
+new file mode 100644
+index 000000000..1a91a7279
+--- /dev/null
++++ b/openstack_dashboard/enabled/_9030_mycloud_theme.py
+@@ -0,0 +1,28 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at
++#
++#      http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
++# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
++# License for the specific language governing permissions and limitations
++# under the License.
++
++# Behaviour script of the MyCloud theme (openstack_dashboard/themes/mycloud).
++#
++# It is added to Horizon's common compressed JS bundle with ADD_JS_FILES,
++# the only way for a theme to add JavaScript that is safe with offline
++# compression: django-compressor generates each {% compress %} block once
++# per template name, so a theme override of horizon/_scripts.html (or of any
++# template holding a {% compress %} block) leaves the other themes without
++# their bundle. The script is loaded with every theme and returns at once
++# unless the page was rendered by the MyCloud theme.
++#
++# The path is relative to STATIC_URL: theme static files are collected under
++# THEME_COLLECTION_DIR ('themes' by default) only while 'mycloud' is listed
++# in AVAILABLE_THEMES. If the theme is removed from AVAILABLE_THEMES, or
++# THEME_COLLECTION_DIR is changed, disable or adapt this file as well
++# (e.g. a copy in openstack_dashboard/local/enabled/ with DISABLED = True).
++ADD_JS_FILES = ['themes/mycloud/js/mycloud.js']
 diff --git a/openstack_dashboard/static/dashboard/scss/components/_icons.scss b/openstack_dashboard/static/dashboard/scss/components/_icons.scss
 index 441659ea3..a85896125 100644
 --- a/openstack_dashboard/static/dashboard/scss/components/_icons.scss
@@ -324,10 +358,10 @@ index 000000000..0d47c06b2
 +        self.assertIsNone(entry['memory_mb_capacity'])
 diff --git a/openstack_dashboard/test/unit/test_static_assets.py b/openstack_dashboard/test/unit/test_static_assets.py
 new file mode 100644
-index 000000000..e1438f53b
+index 000000000..f9876a497
 --- /dev/null
 +++ b/openstack_dashboard/test/unit/test_static_assets.py
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,78 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -373,9 +407,28 @@ index 000000000..e1438f53b
 +    def test_mycloud_js_is_static_and_bundled(self):
 +        self.assertTrue(os.path.isfile(
 +            os.path.join(MYCLOUD_ROOT, 'static', 'js', 'mycloud.js')))
-+        scripts = _read(MYCLOUD_ROOT, 'templates', 'horizon', '_scripts.html')
-+        self.assertIn('{% block custom_js_files %}', scripts)
-+        self.assertIn('mycloud/js/mycloud.js', scripts)
++        enabled = _read(DASHBOARD_ROOT, 'enabled', '_9030_mycloud_theme.py')
++        self.assertIn("ADD_JS_FILES = ['themes/mycloud/js/mycloud.js']",
++                      enabled)
++        # The script ships with every theme, so it must check that the page
++        # was rendered by MyCloud before doing anything.
++        script = _read(MYCLOUD_ROOT, 'static', 'js', 'mycloud.js')
++        self.assertIn("getElementById('mc-i18n')", script)
++
++    def test_mycloud_has_no_compress_template_override(self):
++        # Offline compression generates each {% compress %} block once per
++        # template name; a theme override of such a template leaves the
++        # other themes without their bundle (HTTP 500 after a theme switch).
++        templates = os.path.join(MYCLOUD_ROOT, 'templates')
++        self.assertFalse(os.path.exists(
++            os.path.join(templates, 'horizon', '_scripts.html')))
++        self.assertFalse(os.path.exists(
++            os.path.join(templates, '_stylesheets.html')))
++        for root, _dirs, files in os.walk(templates):
++            for name in files:
++                content = _read(root, name)
++                self.assertNotIn('{% compress', content,
++                                 os.path.join(root, name))
 +
 +    def test_hypervisor_row_data_is_built_after_tab_render(self):
 +        # The per-row JSON needs the Hypervisor table data, which is only

@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..df76d1336
+index 000000000..5e97cde69
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,6005 @@
+@@ -0,0 +1,6060 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -732,7 +732,7 @@ index 000000000..df76d1336
 +  font-size: 12px;
 +  font-weight: 600;
 +  line-height: 1.4;
-+  padding: 3px 8px;
++  padding: 2px 8px;
 +  border-radius: 20px;
 +  white-space: nowrap;
 +
@@ -5254,11 +5254,30 @@ index 000000000..df76d1336
 +    white-space: nowrap;
 +  }
 +
-+  // Instance names and addresses are not broken inside a word (a name
-+  // split over two lines left a dead click area between the lines).
-+  body.mc-project-instances-page #instances td.anchor a,
-+  body.mc-project-instances-page #instances td:nth-child(4) {
++  // Upstream density (13px text, 8px cell padding, as Horizon's default
++  // theme), so the table fits its card at 1440 px.
++  body.mc-project-instances-page #instances > thead > tr.table_column_header > th,
++  body.mc-project-instances-page #instances > tbody > tr > td {
++    padding-left: 8px;
++    padding-right: 8px;
++  }
++
++  body.mc-project-instances-page #instances > tbody > tr > td {
++    font-size: 13px;
++  }
++
++  // Instance names are not broken inside a word (a name split over two
++  // lines left a dead click area between the lines). The IP column wraps
++  // like upstream, only at spaces ("network-name 10.0.0.5"), never inside
++  // an address.
++  body.mc-project-instances-page #instances td.anchor a {
 +    white-space: nowrap;
++  }
++
++  body.mc-project-instances-page #instances td:nth-child(4) {
++    white-space: normal;
++    overflow-wrap: normal;
++    word-break: normal;
 +  }
 +
 +  body.mc-project-instances-page #instances td:nth-child(3),
@@ -6008,6 +6027,42 @@ index 000000000..df76d1336
 +  #splash .login .panel {
 +    animation: none;
 +  }
++}
++
++// Launch Instance transfer tables (Flavor, Source, Networks, ...): compact
++// rows and a table that never gets wider than the wizard body. With 16px
++// cell padding and 52px rows the Flavor table was 22 px wider than the body
++// (allocate button clipped) and showed fewer rows than the default theme.
++// The action column only takes the width of its button.
++.ng-wizard .transfer-table {
++  .table {
++    width: 100%;
++    min-width: 0;
++    table-layout: auto;
++  }
++
++  .table > thead > tr:first-child > td,
++  .table > thead > tr:last-child > th,
++  .table > tbody > tr > td,
++  .table > tfoot > tr > td {
++    height: auto;
++    padding: 6px 8px;
++  }
++
++  .table .multi_select_column,
++  .table .actions_column {
++    width: 1%;
++    min-width: 0;
++    white-space: nowrap;
++  }
++}
++
++.ng-wizard .transfer-table .table .btn.fa-arrow-up,
++.ng-wizard .transfer-table .table .btn.fa-arrow-down {
++  width: 32px !important;
++  min-width: 32px !important;
++  height: 32px !important;
++  min-height: 32px !important;
 +}
 diff --git a/openstack_dashboard/themes/mycloud/static/_variables.scss b/openstack_dashboard/themes/mycloud/static/_variables.scss
 new file mode 100644
@@ -9972,19 +10027,27 @@ index 000000000..6fc03853d
 +</svg>
 diff --git a/openstack_dashboard/themes/mycloud/static/js/mycloud.js b/openstack_dashboard/themes/mycloud/static/js/mycloud.js
 new file mode 100644
-index 000000000..41f5ffa9e
+index 000000000..51b8474b0
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/js/mycloud.js
-@@ -0,0 +1,1561 @@
+@@ -0,0 +1,1575 @@
 +/*
 + * MyCloud theme behaviour.
 + *
-+ * Loaded only by the MyCloud theme's horizon/_scripts.html override (inside
-+ * Horizon's {% compress js %} bundle), so other themes never run it.
-+ * User-visible strings come from the "mc-i18n" JSON block rendered by the
-+ * theme's _sidebar.html (see the mycloud_i18n template tag); nothing here
-+ * matches translated text to decide behaviour.
++ * Added to Horizon's common compressed JS bundle by
++ * openstack_dashboard/enabled/_9030_mycloud_theme.py (ADD_JS_FILES), so it
++ * is loaded with every theme. It does nothing unless the page was rendered
++ * by the MyCloud theme: the theme's _sidebar.html renders the "mc-i18n" JSON
++ * block, and its auth/_login_form.html renders #loginBtn with data-mc-*
++ * labels on the login page (which has no sidebar).
++ * User-visible strings come from that JSON block (see the mycloud_i18n
++ * template tag); nothing here matches translated text to decide behaviour.
 + */
++(function () {
++var MC_PAGE = !!document.getElementById('mc-i18n');
++var MC_LOGIN = !!document.querySelector('#splash #loginBtn[data-mc-busy-label]');
++if (!MC_PAGE && !MC_LOGIN) { return; }
++
 +// Shared utilities — used by multiple IIFEs below to avoid duplication.
 +window._mcUtil = window._mcUtil || {
 +  esc: function (s) {
@@ -10134,6 +10197,9 @@ index 000000000..41f5ffa9e
 +window.addEventListener('beforeunload', function () {
 +  (window._mcUtil._obs || []).forEach(function (o) { try { o.disconnect(); } catch (e) {} });
 +}, { once: true });
++
++// Everything up to the login module only runs on MyCloud dashboard pages.
++if (MC_PAGE) {
 +
 +// MyCloud: replace Font Awesome sidebar icons with inline stroke SVG
 +// (matches horizon_redesign_interactive.html — all-SVG icon system).
@@ -11440,6 +11506,8 @@ index 000000000..41f5ffa9e
 +  });
 +})();
 +
++} // MC_PAGE
++
 +// MyCloud: login page (body#splash, Horizon's auth/_login_page.html with the
 +// theme's _login_form.html blocks). Blocks a second submit and shows a
 +// spinner on the button, and adds a keyboard-accessible show/hide password
@@ -11536,6 +11604,7 @@ index 000000000..41f5ffa9e
 +  }
 +  if (document.readyState !== 'loading') init();
 +  else document.addEventListener('DOMContentLoaded', init);
++})();
 +})();
 diff --git a/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html b/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html
 new file mode 100644
@@ -11888,23 +11957,6 @@ index 000000000..057e29b39
 +    </li>
 +  </ul>
 +</li>
-diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/_scripts.html b/openstack_dashboard/themes/mycloud/templates/horizon/_scripts.html
-new file mode 100644
-index 000000000..f3a0ad626
---- /dev/null
-+++ b/openstack_dashboard/themes/mycloud/templates/horizon/_scripts.html
-@@ -0,0 +1,11 @@
-+{% extends "horizon/_scripts.html" %}
-+{% load themes %}
-+
-+{% comment %}
-+  Add the MyCloud theme behaviour to Horizon's compressed JS bundle. Only this
-+  theme overrides _scripts.html, so other themes never load mycloud.js.
-+{% endcomment %}
-+{% block custom_js_files %}
-+  {{ block.super }}
-+  <script src="{{ STATIC_URL }}{% theme_dir %}/mycloud/js/mycloud.js"></script>
-+{% endblock %}
 diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_az_limit_summary.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_az_limit_summary.html
 new file mode 100644
 index 000000000..89e6a8b08
