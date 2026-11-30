@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..16074de88
+index 000000000..9ab8bab7a
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,6090 @@
+@@ -0,0 +1,7090 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -33,25 +33,16 @@ index 000000000..16074de88
 +}
 +table { font-variant-numeric: tabular-nums; }
 +
-+// ----- Local palette helpers -----
-+$mc-side-bg:     #0f172a;   // slate-900 navy (sidebar)
-+$mc-side-bg-2:   #1e293b;   // hover
-+$mc-side-fg:     #cbd5e1;   // sidebar text
-+$mc-side-fg-mut: #64748b;   // sidebar muted / group headers
-+$mc-side-active: $brand-primary;
-+$mc-border:      #e2e8f0;
-+$mc-surface:     #ffffff;
-+$mc-shadow:      0 1px 2px rgba(15, 23, 42, .06), 0 4px 12px rgba(15, 23, 42, .06);
-+$mc-shadow-sm:   0 1px 2px rgba(15, 23, 42, .08);
-+$mc-section-gap: 16px;
-+$mc-content-pad-x: 26px;
-+$mc-content-pad-y: 22px;
++// ----- §1 Tokens -----
++// Colours, radii, shadows and control sizes are the `$mc-*` tokens declared in
++// _variables.scss (visual spec r2 §1). No literal hex colours below this line
++// except inside data-URI SVG.
 +
 +// =====================================================================
 +//  Base
 +// =====================================================================
 +body {
-+  background: $body-bg;
++  background: $mc-bg;
 +  -webkit-font-smoothing: antialiased;
 +  -moz-osx-font-smoothing: grayscale;
 +}
@@ -71,7 +62,7 @@ index 000000000..16074de88
 +
 +  .navbar-nav > li > a {
 +    font-weight: 500;
-+    border-radius: 8px;
++    border-radius: $mc-radius-control;
 +    margin: 8px 2px;
 +    padding-top: 8px;
 +    padding-bottom: 8px;
@@ -80,13 +71,13 @@ index 000000000..16074de88
 +
 +  .navbar-nav > .open > a,
 +  .navbar-nav > .active > a {
-+    border-radius: 8px;
++    border-radius: $mc-radius-control;
 +  }
 +}
 +
 +// =====================================================================
 +//  Topbar — project + region pill selectors (matching demo)
-+//  Demo spec: border-radius 8px, bg=#f1f5f9, padding 7px 14px,
++//  Demo spec: border-radius 8px, bg=$mc-bg, padding 7px 14px,
 +//             font-weight 500, muted icon color
 +// =====================================================================
 +.mc-topbar-pills {
@@ -103,21 +94,21 @@ index 000000000..16074de88
 +    padding: 7px 14px !important;
 +    margin: 0 !important;
 +    border: 1px solid $mc-border;
-+    border-radius: 8px;
-+    background: $body-bg;
-+    color: $text-color;
++    border-radius: $mc-radius-control;
++    background: $mc-bg;
++    color: $mc-text;
 +    font-size: 14px;
 +    font-weight: 500;
 +    line-height: 1.5;
 +    white-space: nowrap;
 +    transition: border-color .12s, background .12s;
 +
-+    .fa, .mc-pill-icon { color: #94a3b8 !important; font-size: 14px; }
++    .fa, .mc-pill-icon { color: $mc-text-faint !important; font-size: 14px; }
 +
 +    &:hover {
 +      border-color: darken($mc-border, 10%);
-+      background: darken($body-bg, 2%);
-+      color: $text-color;
++      background: darken($mc-bg, 2%);
++      color: $mc-text;
 +    }
 +  }
 +
@@ -144,7 +135,7 @@ index 000000000..16074de88
 +    max-width: 16px;
 +    min-height: 16px;
 +    max-height: 16px;
-+    color: #64748b;
++    color: $mc-text-muted;
 +    flex: 0 0 16px;
 +  }
 +  .mc-pill-cv {
@@ -154,7 +145,7 @@ index 000000000..16074de88
 +    max-width: 14px;
 +    min-height: 14px;
 +    max-height: 14px;
-+    color: #94a3b8;
++    color: $mc-text-faint;
 +    flex: 0 0 14px;
 +  }
 +
@@ -172,7 +163,7 @@ index 000000000..16074de88
 +  }
 +
 +  .context-delimiter {
-+    color: #94a3b8;
++    color: $mc-text-faint;
 +    padding: 0 2px;
 +  }
 +}
@@ -187,9 +178,9 @@ index 000000000..16074de88
 +//  Sidebar — dark
 +// =====================================================================
 +#sidebar {
-+  background: $mc-side-bg;
++  background: $mc-sidebar;
 +  border-right: 0;
-+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, .04);
++  box-shadow: inset -1px 0 0 rgba($mc-surface, .04);
 +
 +  // the accordion <ul> — every container transparent over the navy base
 +  // so an open dashboard panel never looks a different shade
@@ -232,9 +223,9 @@ index 000000000..16074de88
 +  .list-group .list-group-item,
 +  .list-group > a.list-group-item {
 +    background: transparent;
-+    color: $mc-side-fg;
++    color: $mc-sidebar-fg;
 +    border: 0 !important;
-+    border-radius: 999px !important;
++    border-radius: $mc-radius-pill !important;
 +    margin: 2px 0 !important;
 +    padding: 8px 12px !important;
 +    font-size: 14px;
@@ -248,8 +239,8 @@ index 000000000..16074de88
 +  .panel > a:focus,
 +  .list-group .list-group-item:hover,
 +  .list-group > a.list-group-item:hover {
-+    background: $mc-side-bg-2;
-+    color: #fff;
++    background: $mc-sidebar-hover;
++    color: $mc-on-accent;
 +  }
 +
 +  // dashboard group headers (Project / Admin / Identity)
@@ -257,7 +248,7 @@ index 000000000..16074de88
 +    display: flex !important;
 +    align-items: center;
 +    justify-content: space-between;
-+    color: #94a3b8;            // ~5.9:1 on #0f172a — passes WCAG AA
++    color: $mc-sidebar-caption;            // ~5.9:1 on $mc-sidebar — passes WCAG AA
 +    text-transform: uppercase;
 +    font-size: 11px;
 +    font-weight: 700;
@@ -267,7 +258,7 @@ index 000000000..16074de88
 +
 +    &:hover,
 +    &:focus {
-+      color: #cbd5e1;
++      color: $mc-sidebar-fg;
 +      background: transparent;
 +    }
 +  }
@@ -301,7 +292,7 @@ index 000000000..16074de88
 +    display: flex !important;
 +    align-items: center;
 +    justify-content: space-between;
-+    color: #94a3b8 !important;
++    color: $mc-sidebar-caption !important;
 +    font-size: 14px;
 +    font-weight: 600;
 +    margin-top: 4px !important;
@@ -310,21 +301,21 @@ index 000000000..16074de88
 +  .openstack-panel-group > a.collapsed,
 +  .openstack-panel-group > a[aria-expanded="true"],
 +  .openstack-panel-group > a[aria-expanded="false"] {
-+    color: #94a3b8 !important;
++    color: $mc-sidebar-caption !important;
 +  }
 +
 +  // active panel link
 +  .list-group > a.list-group-item.active,
 +  a.list-group-item.openstack-panel.active,
 +  .openstack-panel.active > a {
-+    background: $mc-side-active !important;
-+    color: #fff !important;
-+    box-shadow: 0 2px 8px rgba(37, 99, 235, .40);
++    background: $mc-accent !important;
++    color: $mc-on-accent !important;
++    box-shadow: 0 2px 8px rgba($mc-accent, .40);
 +
 +    &:hover,
 +    &:focus {
-+      background: darken($mc-side-active, 4%) !important;
-+      color: #fff !important;
++      background: darken($mc-accent, 4%) !important;
++      color: $mc-on-accent !important;
 +    }
 +  }
 +
@@ -333,7 +324,7 @@ index 000000000..16074de88
 +  .openstack-toggle.fa {
 +    float: none !important;
 +    margin-left: auto;
-+    color: #94a3b8;
++    color: $mc-sidebar-caption;
 +    opacity: .7;
 +    transform: none !important;
 +
@@ -358,8 +349,8 @@ index 000000000..16074de88
 +  .list-group-item .badge {
 +    margin-left: auto;
 +    float: right;
-+    background: rgba(255, 255, 255, .14);
-+    color: #fff;
++    background: rgba($mc-surface, .14);
++    color: $mc-on-accent;
 +    font-size: 11px;
 +    padding: 1px 7px;
 +    border-radius: 20px;
@@ -376,7 +367,7 @@ index 000000000..16074de88
 +.modal-content {
 +  border: 1px solid $mc-border;
 +  border-radius: 10px;
-+  box-shadow: $mc-shadow;
++  box-shadow: $mc-shadow-card;
 +}
 +
 +.panel-heading {
@@ -391,13 +382,13 @@ index 000000000..16074de88
 +#content_body .table_wrapper > .mc-hv-table-head:first-child,
 +#content_body .mc-card > *:first-child,
 +#content_body [class*="mc-"][class*="-card"] > *:first-child {
-+  border-top-left-radius: 12px;
-+  border-top-right-radius: 12px;
++  border-top-left-radius: $mc-radius-card;
++  border-top-right-radius: $mc-radius-card;
 +}
 +
 +// "info rows" / dl summaries on detail pages
 +dl.dl-horizontal dt {
-+  color: #64748b;
++  color: $mc-text-muted;
 +  font-weight: 600;
 +}
 +
@@ -410,8 +401,8 @@ index 000000000..16074de88
 +    min-width: 0;
 +    background: $mc-surface;
 +    border: 1px solid $mc-border;
-+    border-radius: 12px;
-+    box-shadow: $mc-shadow;
++    border-radius: $mc-radius-card;
++    box-shadow: $mc-shadow-card;
 +    padding: 18px 20px;
 +
 +    &--wide {
@@ -422,7 +413,7 @@ index 000000000..16074de88
 +      margin: 0 0 14px;
 +      padding-bottom: 12px;
 +      border-bottom: 1px solid $mc-border;
-+      color: $text-color;
++      color: $mc-text;
 +      font-size: 16px;
 +      font-weight: 700;
 +      line-height: 1.25;
@@ -433,16 +424,16 @@ index 000000000..16074de88
 +    }
 +
 +    .dl-horizontal dt {
-+      width: 160px;
-+      color: #64748b;
++      width: 120px;
++      color: $mc-text-muted;
 +      font-weight: 600;
 +      text-align: right;
 +    }
 +
 +    .dl-horizontal dd {
-+      margin-left: 178px;
++      margin-left: 136px;
 +      min-height: 20px;
-+      color: #0f172a;
++      color: $mc-text;
 +      overflow-wrap: anywhere;
 +    }
 +  }
@@ -471,14 +462,15 @@ index 000000000..16074de88
 +//  Tables
 +// =====================================================================
 +.table {
++  // §3 column labels: 11px / 700 uppercase overline, muted on surface-2.
 +  thead > tr > th {
-+    background: #f8fafc;
-+    color: #64748b;
-+    font-size: 12px;
++    background: $mc-surface-2;
++    color: $mc-text-muted;
++    font-size: $mc-fs-overline;
 +    text-transform: uppercase;
-+    letter-spacing: .4px;
++    letter-spacing: .04em;
 +    border-bottom: 1px solid $mc-border;
-+    font-weight: 600;
++    font-weight: $mc-fw-bold;
 +    padding: 11px 18px;
 +  }
 +
@@ -490,13 +482,13 @@ index 000000000..16074de88
 +  }
 +
 +  > tbody > tr:hover > td {
-+    background: #f8fafc;
++    background: $mc-bg;
 +  }
 +
 +  // flatten striped rows — Django stripes via tr.odd/even classes, Angular via
 +  // Bootstrap :nth-of-type; this covers both, keeping selection/warning + hover
-+  &.table-striped > tbody > tr:not(.st-selected):not(.warning) > td { background-color: #fff; }
-+  &.table-striped > tbody > tr:hover > td { background-color: #f8fafc; }
++  &.table-striped > tbody > tr:not(.st-selected):not(.warning) > td { background-color: $mc-surface; }
++  &.table-striped > tbody > tr:hover > td { background-color: $mc-bg; }
 +
 +  // instance name (and other linked first column) a touch bolder
 +  > tbody > tr > td a { font-weight: 600; }
@@ -513,8 +505,8 @@ index 000000000..16074de88
 +.table_wrapper {
 +  background: $mc-surface;
 +  border: 1px solid $mc-border;
-+  border-radius: 12px;
-+  box-shadow: $mc-shadow;
++  border-radius: $mc-radius-card;
++  box-shadow: $mc-shadow-card;
 +  margin-bottom: $mc-section-gap;
 +
 +  > form,
@@ -531,23 +523,23 @@ index 000000000..16074de88
 +.table_wrapper table > tbody > tr:last-child > td:first-child,
 +.table_wrapper table > tbody > tr:last-child > th:first-child,
 +.table_wrapper table > tfoot > tr:last-child > td:first-child {
-+  border-bottom-left-radius: 11px;
++  border-bottom-left-radius: $mc-radius-card-inner;
 +}
 +
 +.table_wrapper table > tbody > tr:last-child > td:last-child,
 +.table_wrapper table > tbody > tr:last-child > th:last-child,
 +.table_wrapper table > tfoot > tr:last-child > td:last-child {
-+  border-bottom-right-radius: 11px;
++  border-bottom-right-radius: $mc-radius-card-inner;
 +}
 +
 +// Angular tables (Load Balancers, Roles, Images, …) card the <table> itself and
 +// end with a "Displaying N items" <tfoot> row, so round that footer to keep the
 +// card's rounded bottom — most visible on an empty table.
 +#content_body table.table-rsp > tfoot > tr:last-child > td:first-child {
-+  border-bottom-left-radius: 11px;
++  border-bottom-left-radius: $mc-radius-card-inner;
 +}
 +#content_body table.table-rsp > tfoot > tr:last-child > td:last-child {
-+  border-bottom-right-radius: 11px;
++  border-bottom-right-radius: $mc-radius-card-inner;
 +}
 +
 +// Angular tables ARE the card. When EMPTY the "Displaying 0 items" count row is
@@ -560,10 +552,10 @@ index 000000000..16074de88
 +#content_body table:has(td.no-rows-help) > thead > tr > th:first-child,
 +#content_body table:has(td.no-rows-help) > thead > tr > th.expander + th,
 +#content_body table:has(td.no-rows-help) > thead > tr > th.multi_select_column + th {
-+  border-top-left-radius: 11px;
++  border-top-left-radius: $mc-radius-card-inner;
 +}
 +#content_body table:has(td.no-rows-help) > thead > tr > th:last-child {
-+  border-top-right-radius: 11px;
++  border-top-right-radius: $mc-radius-card-inner;
 +}
 +
 +// Empty tables keep their column headers; we only tidy the "No items to
@@ -583,20 +575,21 @@ index 000000000..16074de88
 +#content_body table:has(td.no-rows-help) > tbody > tr > td.no-rows-help {
 +  text-align: center;
 +  padding: 44px 16px;
-+  color: #64748b;
++  color: $mc-text-muted;
 +  font-style: normal;
 +  font-size: 14px;
 +}
 +#content_body .table_wrapper table:has(tbody tr.empty) > tbody > tr.empty > td::before,
 +#content_body table:has(td.no-rows-help) > tbody > tr > td.no-rows-help::before {
-+  content: "\f01c";                 // Font Awesome 6 solid "inbox"
-+  font-family: "Font Awesome 6 Free";
-+  font-weight: 900;
++  // §7 Lucide "inbox" drawn with a CSS mask (no icon-font dependency).
++  content: "";
 +  display: block;
-+  font-size: 34px;
-+  line-height: 1;
-+  color: #cbd5e1;
-+  margin-bottom: 14px;
++  width: 34px;
++  height: 34px;
++  margin: 0 auto 14px;
++  background-color: $mc-text-faint;
++  -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M22 12h-6l-2 3h-4l-2-3H2'/><path d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/></svg>") center/contain no-repeat;
++  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M22 12h-6l-2 3h-4l-2-3H2'/><path d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/></svg>") center/contain no-repeat;
 +}
 +
 +// Empty Angular tables render the "Displaying 0 items" count both as a thead row
@@ -608,8 +601,8 @@ index 000000000..16074de88
 +  display: none;
 +}
 +#content_body table:has(td.no-rows-help) td.no-rows-help {
-+  border-bottom-left-radius: 11px;
-+  border-bottom-right-radius: 11px;
++  border-bottom-left-radius: $mc-radius-card-inner;
++  border-bottom-right-radius: $mc-radius-card-inner;
 +}
 +
 +// Empty Django tables hide their select-all checkbox, so the header's first
@@ -626,7 +619,7 @@ index 000000000..16074de88
 +  padding-right: 10px;
 +}
 +
-+.table-responsive { border-radius: 12px; }
++.table-responsive { border-radius: $mc-radius-card; }
 +
 +// Keep every row action visible near the viewport bottom. The placement
 +// script toggles this class before Bootstrap opens the dropdown.
@@ -660,11 +653,11 @@ index 000000000..16074de88
 +#content_body action-list .dropdown-menu > li > button {
 +  display: block;
 +  border: 0;
-+  border-radius: 999px;
-+  padding: 0 14px;
++  border-radius: $mc-radius-sm;
++  padding: 7px 10px;
 +  margin: 0;
 +  font-weight: 400;
-+  line-height: 37px;                 // line-height ≈ pill height → text centred top/bottom
++  line-height: 20px;                 // §7 item = 7px x 10px padding
 +  text-align: left;
 +}
 +// keep any leading action icon centred on the tall line
@@ -690,8 +683,8 @@ index 000000000..16074de88
 +#content_body action-list .dropdown-menu > li > a:focus,
 +#content_body action-list .dropdown-menu > li > button:hover,
 +#content_body action-list .dropdown-menu > li > button:focus {
-+  background-color: rgba(37, 99, 235, .08) !important;
-+  color: #1d4ed8 !important;
++  background-color: $mc-bg !important;
++  color: $mc-text !important;
 +}
 +// Destructive items (Django .btn-danger, Angular .text-danger): the pill turns a
 +// matching light-red so the red action reads clearly on hover.
@@ -707,8 +700,8 @@ index 000000000..16074de88
 +#content_body action-list .dropdown-menu > li > .btn-danger:focus,
 +#content_body action-list .dropdown-menu > li > .text-danger:hover,
 +#content_body action-list .dropdown-menu > li > .text-danger:focus {
-+  background-color: rgba(220, 38, 38, .10) !important;
-+  color: #dc2626 !important;
++  background-color: $mc-err-soft !important;
++  color: $mc-err-strong !important;
 +}
 +
 +// "Displaying N items" count: one identical style on Django (.table_count,
@@ -716,8 +709,8 @@ index 000000000..16074de88
 +// span), so e.g. Admin Instances matches the Images page exactly.
 +#content_body .table_count,
 +#content_body [hz-table-footer] td > span:first-child {
-+  color: #0f172a;
-+  font-size: 13px;
++  color: $mc-text-muted;
++  font-size: $mc-fs-caption;
 +  font-weight: 400;
 +  text-transform: none;
 +  letter-spacing: normal;
@@ -746,11 +739,11 @@ index 000000000..16074de88
 +  }
 +
 +  // Text colours keep >= 4.5:1 contrast on their tinted background.
-+  &.ok    { background: #dcfce7; color: #166534; }
-+  &.info  { background: #dbeafe; color: #1d4ed8; }
-+  &.warn  { background: #fef3c7; color: #92400e; }
-+  &.err   { background: #fee2e2; color: #b91c1c; }
-+  &.muted { background: #f1f5f9; color: #475569; }
++  &.ok    { background: $mc-ok-bg; color: $mc-ok-fg; }
++  &.info  { background: $mc-info-bg; color: $mc-info-fg; }
++  &.warn  { background: $mc-warn-bg; color: $mc-warn-fg; }
++  &.err   { background: $mc-err-bg; color: $mc-err-fg; }
++  &.muted { background: $mc-neutral-bg; color: $mc-neutral-fg; }
 +}
 +.table > thead .breadcrumb_td .table_count { display: none; }
 +
@@ -765,7 +758,7 @@ index 000000000..16074de88
 +  caption-side: top;
 +  padding: 16px 18px 14px;   // breathing room around the toolbar cluster
 +  text-align: left;
-+  color: $text-color;
++  color: $mc-text;
 +  border-bottom: 1px solid $mc-border;
 +
 +  .table-title { display: none; }
@@ -794,10 +787,10 @@ index 000000000..16074de88
 +  }
 +  .table_search .form-group { margin: 0; }
 +  .table_search .form-control {
-+    height: 40px;
++    height: $mc-search-h;
 +    padding-left: 14px;
 +    padding-right: 14px;
-+    border-radius: 8px;
++    border-radius: $mc-radius-control;
 +    border: 1px solid $mc-border;
 +    min-width: 200px;
 +    box-shadow: none;
@@ -809,9 +802,9 @@ index 000000000..16074de88
 +  .btn,
 +  .table_search .btn,
 +  .table_actions_menu > .btn {
-+    height: 36px;
++    min-height: $mc-btn-h;
 +    padding: 0 14px;
-+    border-radius: 8px;
++    border-radius: $mc-radius-control;
 +    display: inline-flex;
 +    align-items: center;
 +    gap: 7px;
@@ -824,16 +817,16 @@ index 000000000..16074de88
 +// active "Instances" item in the sidebar.
 +.btn-launch,
 +a.btn-launch {
-+  background: $brand-primary !important;
-+  border-color: $brand-primary !important;
-+  color: #fff !important;
++  background: $mc-accent !important;
++  border-color: $mc-accent !important;
++  color: $mc-on-accent !important;
 +  box-shadow: $mc-shadow-sm;
 +
 +  &:hover,
 +  &:focus,
 +  &:active {
-+    background: darken($brand-primary, 6%) !important;
-+    color: #fff !important;
++    background: $mc-accent-hover !important;
++    color: $mc-on-accent !important;
 +  }
 +
 +  // Launch button icon: SVG via CSS mask (no Font Awesome glyph)
@@ -858,16 +851,16 @@ index 000000000..16074de88
 +.mc-create-btn,
 +a.mc-create-btn,
 +button.mc-create-btn {
-+  background: $brand-primary !important;
-+  border-color: $brand-primary !important;
-+  color: #fff !important;
-+  box-shadow: 0 1px 2px rgba(37, 99, 235, .25);
++  background: $mc-accent !important;
++  border-color: $mc-accent !important;
++  color: $mc-on-accent !important;
++  box-shadow: 0 1px 2px rgba($mc-accent, .25);
 +
 +  &:hover,
 +  &:focus {
-+    background: darken($brand-primary, 6%) !important;
-+    border-color: darken($brand-primary, 6%) !important;
-+    color: #fff !important;
++    background: $mc-accent-hover !important;
++    border-color: $mc-accent-hover !important;
++    color: $mc-on-accent !important;
 +  }
 +}
 +
@@ -875,9 +868,9 @@ index 000000000..16074de88
 +// create glyph) so it doesn't flash white before JS adds .mc-create-btn.
 +#content_body .hz-dynamic-table-actions .btn:has(.fa-plus),
 +#content_body .table_actions .btn:has(.fa-plus) {
-+  background: $brand-primary;
-+  border-color: $brand-primary;
-+  color: #fff;
++  background: $mc-accent;
++  border-color: $mc-accent;
++  color: $mc-on-accent;
 +}
 +
 +// Semantic SVG icon added to Create / toolbar buttons (static/dashboard/js/mycloud-theme.js).
@@ -932,12 +925,12 @@ index 000000000..16074de88
 +// transparent. Beat it with an ID-anchored rule (1,7,4) that covers all normal
 +// data rows (not selected, not warning, not detail/spacer rows).
 +#content_body hz-resource-table .table-rsp.table-detail.table-striped > tbody > tr:not(.st-selected):not(.warning):not(.detail-row):not(.spacer-row) > td {
-+  background-color: #fff;
++  background-color: $mc-surface;
 +}
 +
 +// Also cover .warning rows (transiently added by ng-class during data-load).
 +#content_body hz-resource-table .table.table-striped > tbody > tr.warning > td {
-+  background-color: #fff;
++  background-color: $mc-surface;
 +}
 +
 +// Angular dynamic-table toolbar (magic-search pages e.g. Images): keep the
@@ -979,8 +972,8 @@ index 000000000..16074de88
 +#content_body hz-resource-table .hz-magic-search-context > table {
 +  background: $mc-surface;
 +  border: 1px solid $mc-border;
-+  border-radius: 12px;
-+  box-shadow: $mc-shadow;
++  border-radius: $mc-radius-card;
++  box-shadow: $mc-shadow-card;
 +  border-collapse: separate;
 +  border-spacing: 0;
 +}
@@ -1009,7 +1002,7 @@ index 000000000..16074de88
 +#content_body .hz-dynamic-table-actions { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; }
 +// neutralise Horizon's per-action padding so every gap is exactly 10px
 +#content_body .hz-dynamic-table-actions action-list { padding-left: 0 !important; }
-+#content_body .hz-dynamic-table-actions .btn { height: 36px; padding: 0 14px; border-radius: 8px; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
++#content_body .hz-dynamic-table-actions .btn { min-height: $mc-btn-h; padding: 0 14px; border-radius: $mc-radius-control; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
 +// Cold-load: batch actions render ~1-2s after the magic-search bar, so the bar
 +// briefly spans the whole row and "swallows" the buttons. Fade the toolbar in
 +// only once the buttons exist (1.8s fallback for tables without batch actions).
@@ -1033,9 +1026,9 @@ index 000000000..16074de88
 +@keyframes mc-skel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 +#content_body .hz-magic-search-context td.actions_column:not(:has(.btn)) { text-align: right; }
 +#content_body .hz-magic-search-context td.actions_column:not(:has(.btn))::after {
-+  content: ""; display: inline-block; width: 92px; height: 30px; border-radius: 8px;
++  content: ""; display: inline-block; width: 92px; height: 30px; border-radius: $mc-radius-control;
 +  vertical-align: middle;
-+  background: linear-gradient(90deg, #eef2f7 25%, #e2e8f0 50%, #eef2f7 75%);
++  background: linear-gradient(90deg, $mc-divider 25%, $mc-border 50%, $mc-divider 75%);
 +  background-size: 200% 100%; animation: mc-skel 1.2s ease-in-out infinite;
 +}
 +@media (prefers-reduced-motion: reduce) {
@@ -1074,10 +1067,10 @@ index 000000000..16074de88
 +  .input-group-btn > button,
 +  .form-control,
 +  .magic-search,
-+  .search-bar { height: 40px !important; min-height: 40px !important; max-height: 40px !important; }
++  .search-bar { height: $mc-search-h !important; min-height: $mc-search-h !important; max-height: $mc-search-h !important; }
 +  // round the outer ends only (handles both with/without the settings cog)
-+  .input-group > :first-child { border-radius: 8px 0 0 8px; }
-+  .input-group > :last-child { border-radius: 0 8px 8px 0; }
++  .input-group > :first-child { border-radius: $mc-radius-control 0 0 $mc-radius-control; }
++  .input-group > :last-child { border-radius: 0 $mc-radius-control $mc-radius-control 0; }
 +  .form-control,
 +  .magic-search,
 +  .search-bar { display: flex; align-items: center; }
@@ -1090,8 +1083,8 @@ index 000000000..16074de88
 +  // search-input is not a .form-control and sits inside .search-entry (not a
 +  // direct .input-group child), so Bootstrap's group-radius rule never reaches
 +  // it. Apply the left-rounded corner explicitly.
-+  .search-input { height: 40px; line-height: 40px; width: 100%; min-width: 0;
-+                  padding-left: 14px; border-radius: 8px 0 0 8px !important; }
++  .search-input { height: $mc-search-h; line-height: $mc-search-h; width: 100%; min-width: 0;
++                  padding-left: 14px; border-radius: $mc-radius-control 0 0 $mc-radius-control !important; }
 +}
 +
 +// Octavia Load Balancers are shipped as an Angular dashboard plugin. Keep the
@@ -1133,8 +1126,8 @@ index 000000000..16074de88
 +  #content_body hz-resource-table .hz-magic-search-context > table {
 +    background: $mc-surface;
 +    border: 1px solid $mc-border;
-+    border-radius: 12px;
-+    box-shadow: $mc-shadow;
++    border-radius: $mc-radius-card;
++    box-shadow: $mc-shadow-card;
 +    border-collapse: separate;
 +    border-spacing: 0;
 +  }
@@ -1175,8 +1168,8 @@ index 000000000..16074de88
 +
 +  #content_body hz-resource-table .mc-lb-filter-field,
 +  #content_body hz-resource-table .mc-lb-filter-apply {
-+    height: 36px;
-+    border-radius: 8px;
++    min-height: $mc-search-h;
++    border-radius: $mc-radius-control;
 +    display: inline-flex;
 +    align-items: center;
 +    gap: 7px;
@@ -1191,15 +1184,15 @@ index 000000000..16074de88
 +
 +  #content_body hz-resource-table .mc-lb-filter-input {
 +    width: 270px;
-+    height: 36px;
-+    border: 1px solid #dbe3ee;
-+    border-radius: 8px;
++    height: $mc-search-h;
++    border: 1px solid $mc-border-ctl;
++    border-radius: $mc-radius-control;
 +    box-shadow: none;
 +  }
 +
 +  #content_body hz-resource-table .mc-lb-filter-input:focus {
-+    border-color: $brand-primary;
-+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
++    border-color: $mc-accent;
++    box-shadow: $mc-focus-ring-ctl;
 +  }
 +
 +  @media (max-width: 900px) {
@@ -1224,7 +1217,7 @@ index 000000000..16074de88
 +  }
 +
 +  #content_body hz-resource-table table.table > tfoot {
-+    background: #fff;
++    background: $mc-surface;
 +  }
 +}
 +
@@ -1232,8 +1225,11 @@ index 000000000..16074de88
 +//  Buttons
 +// =====================================================================
 +.btn {
-+  border-radius: 8px;
-+  font-weight: 600;
++  min-height: $mc-btn-h;
++  border-radius: $mc-radius-control;
++  font-size: $mc-fs-label;
++  font-weight: $mc-fw-semi;
++  line-height: 1.4;
 +  padding-left: 14px;
 +  padding-right: 14px;
 +  transition: background .12s ease, box-shadow .12s ease, border-color .12s ease;
@@ -1259,22 +1255,23 @@ index 000000000..16074de88
 +//    (justify-content:center above would otherwise centre them).
 +.themable-select > .btn { width: 100%; justify-content: space-between; }
 +// Django server-filter row ("Field = | input | Filter"): the themable-select
-+// toggle and the Filter submit button keep Bootstrap's ~38px height because the
-+// .table_actions height rule doesn't always reach them. Force the 34px toolbar
-+// height directly on both so they line up with every other action button.
++// toggle and the Filter submit button keep Bootstrap's input height because the
++// .table_actions rule doesn't always reach them. Give both the 34px search
++// height (min-height, so a long translated label is never clipped).
 +.table_search .themable-select > .btn,
 +.table_search > .btn,
-+.table_search button[type="submit"] { height: 36px !important; min-height: 36px !important; max-height: 36px !important; }
++.table_search button[type="submit"] { height: auto !important; min-height: $mc-search-h !important; max-height: none !important; padding-top: 0; padding-bottom: 0; }
 +// Split buttons: the inline-flex .btn above sizes each button to its content,
 +// so a caret-only toggle ends up shorter than its text sibling. Make the group
 +// flex with stretch so both buttons share the tallest height.
 +.btn-group:not(.btn-group-vertical) { display: inline-flex; align-items: stretch; vertical-align: middle; }
 +
-+// Row-level action buttons (inside td.actions_column): match toolbar height.
++// Row-level action buttons (inside td.actions_column) are .btn-sm: 30px. The
++// detail-page header actions (form.actions_column) keep the 36px button.
 +td.actions_column .btn,
 +form.actions_column .btn {
-+  height: 36px !important;
-+  min-height: 36px !important;
++  height: auto !important;
++  min-height: var(--mc-row-btn-h, #{$mc-btn-h-sm}) !important;
 +  padding-left: 10px !important;
 +  padding-right: 10px !important;
 +}
@@ -1284,27 +1281,41 @@ index 000000000..16074de88
 +
 +// Bootstrap's .btn-sm defaults to 3px radius — override to match theme 8px
 +.btn-sm {
-+  border-radius: 8px !important;
++  min-height: $mc-btn-h-sm;
++  border-radius: $mc-radius-control !important;
 +}
++.btn-xs {
++  min-height: $mc-btn-h-xs;
++  --mc-btn-radius: #{$mc-radius-sm};
++}
++form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
 +
 +.btn-primary {
-+  box-shadow: 0 1px 2px rgba(37, 99, 235, .25);
++  box-shadow: 0 1px 2px rgba($mc-accent, .25);
++
++  &:hover,
++  &:focus,
++  &:active,
++  &.active {
++    background-color: $mc-accent-hover;
++    border-color: $mc-accent-hover;
++  }
 +}
 +
 +.btn-default {
-+  background: #fff;
-+  border-color: #cbd5e1;
-+  color: #334155;
++  background: $mc-surface;
++  border-color: $mc-border-ctl;
++  color: $mc-text-2;
 +
 +  // Pin the text colour on hover/focus too. Horizon gives some buttons BOTH
 +  // .btn-default and .btn-primary (e.g. the console-log "Go" submit); without
-+  // this, Bootstrap's `.btn-primary:hover { color:#fff }` leaks through and the
++  // this, Bootstrap's `.btn-primary:hover { color:$mc-on-accent }` leaks through and the
 +  // label turns white on the light hover background — effectively invisible.
 +  &:hover,
 +  &:focus {
-+    background: #f1f5f9;
-+    border-color: #94a3b8;
-+    color: #334155;
++    background: $mc-surface-2;
++    border-color: $mc-border-hover;
++    color: $mc-text-2;
 +  }
 +}
 +
@@ -1312,15 +1323,15 @@ index 000000000..16074de88
 +//  Forms
 +// =====================================================================
 +.form-control {
-+  border-radius: 8px;
-+  border-color: #cbd5e1;
++  border-radius: $mc-radius-control;
++  border-color: $mc-border-ctl;
 +  box-shadow: none;
 +  padding-left: 14px;
 +  padding-right: 14px;
 +
 +  &:focus {
-+    border-color: $brand-primary;
-+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
++    border-color: $mc-accent;
++    box-shadow: $mc-focus-ring-ctl;
 +  }
 +}
 +
@@ -1361,12 +1372,12 @@ index 000000000..16074de88
 +  padding: 0;
 +  font-size: 14px;
 +  line-height: 1.4;
-+  color: #94a3b8;
++  color: $mc-text-2;
 +
-+  > li + li::before { content: "/"; color: #cbd5e1; padding: 0 7px; }
-+  a { color: #64748b; font-weight: 600; }
-+  a:hover { color: $brand-primary; }
-+  > .active { color: #94a3b8; }
++  > li + li::before { content: "/"; color: $mc-border-ctl; padding: 0 7px; }
++  a { color: $mc-text-2; font-weight: 600; }
++  a:hover { color: $mc-accent; }
++  > .active { color: $mc-text-2; }
 +}
 +
 +.alert {
@@ -1493,7 +1504,7 @@ index 000000000..16074de88
 +    font-weight: 700;
 +    line-height: 1.2;
 +    margin: 0;
-+    color: $text-color;
++    color: $mc-text;
 +  }
 +
 +  h2 { font-weight: 700; }
@@ -1538,7 +1549,7 @@ index 000000000..16074de88
 +  .mc-section-title {
 +    font-size: 22px;
 +    font-weight: 700;
-+    color: $text-color;
++    color: $mc-text;
 +    margin: 6px 0 16px;
 +  }
 +
@@ -1548,7 +1559,7 @@ index 000000000..16074de88
 +    font-weight: 700;
 +    text-transform: uppercase;
 +    letter-spacing: .5px;
-+    color: #64748b;
++    color: $mc-text-2;
 +    margin: 22px 0 12px;
 +  }
 +}
@@ -1575,8 +1586,8 @@ index 000000000..16074de88
 +.mc-stat {
 +  background: $mc-surface;
 +  border: 1px solid $mc-border;
-+  border-radius: 12px;
-+  box-shadow: $mc-shadow;
++  border-radius: $mc-radius-card;
++  box-shadow: $mc-shadow-card;
 +  padding: 16px 18px;
 +  min-height: 148px;
 +  display: flex;
@@ -1589,7 +1600,7 @@ index 000000000..16074de88
 +  &:focus,
 +  &:active {
 +    border-color: $mc-border;
-+    box-shadow: $mc-shadow;
++    box-shadow: $mc-shadow-card;
 +    transform: none;
 +  }
 +
@@ -1602,7 +1613,7 @@ index 000000000..16074de88
 +  .mc-stat-ic {
 +    width: 42px;
 +    height: 42px;
-+    border-radius: 12px;
++    border-radius: $mc-radius-card;
 +    display: inline-flex;
 +    align-items: center;
 +    justify-content: center;
@@ -1610,12 +1621,12 @@ index 000000000..16074de88
 +    svg { width: 22px; height: 22px; }
 +
 +    // colour variants cycle per section
-+    &.mc-ic-1 { background: #dbeafe; color: #2563eb; }
-+    &.mc-ic-2 { background: #ccfbf1; color: #0d9488; }
-+    &.mc-ic-3 { background: #ede9fe; color: #7c3aed; }
++    &.mc-ic-1 { background: $mc-info-bg; color: $mc-accent; }
++    &.mc-ic-2 { background: $mc-teal-bg; color: $mc-teal; }
++    &.mc-ic-3 { background: $mc-violet-bg; color: $mc-violet; }
 +    &.mc-ic-4,
 +    &.mc-ic-5,
-+    &.mc-ic-6 { background: #fef3c7; color: #d97706; }
++    &.mc-ic-6 { background: $mc-warn-bg; color: $mc-warn; }
 +  }
 +
 +  .mc-trend {
@@ -1628,13 +1639,13 @@ index 000000000..16074de88
 +    font-weight: 700;
 +    padding: 3px 10px;
 +    border-radius: 20px;
-+    background: #f1f5f9;
-+    color: #64748b;
++    background: $mc-neutral-bg;
++    color: $mc-neutral-fg;
 +
-+    &.is-ok     { background: #dcfce7; color: #16a34a; }
-+    &.is-warn   { background: #fef3c7; color: #d97706; }
-+    &.is-danger { background: #fee2e2; color: #dc2626; }
-+    &.mc-trend--nolimit { background: #f1f5f9; color: #94a3b8; font-weight: 600; }
++    &.is-ok     { background: $mc-ok-bg; color: $mc-ok-fg; }
++    &.is-warn   { background: $mc-warn-bg; color: $mc-warn-fg; }
++    &.is-danger { background: $mc-err-bg; color: $mc-err-fg; }
++    &.mc-trend--nolimit { background: $mc-neutral-bg; color: $mc-neutral-fg; font-weight: 600; }
 +  }
 +
 +  .mc-stat-num {
@@ -1642,14 +1653,14 @@ index 000000000..16074de88
 +    font-weight: 700;
 +    line-height: 1;
 +    letter-spacing: 0;
-+    color: $text-color;
++    color: $mc-text;
 +    margin-top: 20px;
 +  }
 +
 +  .mc-stat-label {
 +    font-size: 14px;
 +    font-weight: 600;
-+    color: #64748b;
++    color: $mc-text-muted;
 +    margin-top: 8px;
 +    line-height: 1.35;
 +    white-space: nowrap;
@@ -1659,7 +1670,7 @@ index 000000000..16074de88
 +
 +  .mc-stat-sub {
 +    font-size: 12px;
-+    color: #94a3b8;
++    color: $mc-text-muted;
 +    margin-top: 2px;
 +  }
 +}
@@ -1669,8 +1680,8 @@ index 000000000..16074de88
 +  margin-bottom: $mc-section-gap;
 +  background: $mc-surface;
 +  border: 1px solid $mc-border;
-+  border-radius: 12px;
-+  box-shadow: $mc-shadow;
++  border-radius: $mc-radius-card;
++  box-shadow: $mc-shadow-card;
 +  overflow: hidden;
 +
 +  .mc-panel-head {
@@ -1685,12 +1696,12 @@ index 000000000..16074de88
 +    font-size: 16px;
 +    font-weight: 700;
 +    margin: 0;
-+    color: $text-color;
++    color: $mc-text;
 +  }
 +
 +  .mc-panel-sub {
 +    font-size: 12px;
-+    color: #94a3b8;
++    color: $mc-text-muted;
 +    margin-top: 2px;
 +  }
 +
@@ -1718,7 +1729,7 @@ index 000000000..16074de88
 +
 +.mc-az-card {
 +  border: 1px solid $mc-border;
-+  border-radius: 12px;
++  border-radius: $mc-radius-card;
 +  padding: 16px 16px 18px;
 +
 +  .mc-az-h {
@@ -1734,7 +1745,7 @@ index 000000000..16074de88
 +    gap: 8px;
 +    font-weight: 700;
 +    font-size: 14px;
-+    color: $text-color;
++    color: $mc-text;
 +  }
 +
 +  .mc-az-group {
@@ -1742,7 +1753,7 @@ index 000000000..16074de88
 +    font-weight: 700;
 +    text-transform: uppercase;
 +    letter-spacing: .5px;
-+    color: #94a3b8;
++    color: $mc-text-muted;
 +    margin: 12px 0 8px;
 +  }
 +}
@@ -1759,20 +1770,20 @@ index 000000000..16074de88
 +  }
 +
 +  .mc-meter-name {
-+    color: #334155;
++    color: $mc-text-2;
 +    font-weight: 500;
 +    white-space: nowrap;
 +    overflow: hidden;
 +    text-overflow: ellipsis;
 +  }
 +
-+  .mc-meter-val { color: #94a3b8; white-space: nowrap; }
++  .mc-meter-val { color: $mc-text-muted; white-space: nowrap; }
 +}
 +
 +// shared meter bar (AZ rows)
 +.mc-meter {
 +  height: 7px;
-+  background: #eef2f6;
++  background: $mc-divider;
 +  border-radius: 20px;
 +  overflow: hidden;
 +
@@ -1784,16 +1795,16 @@ index 000000000..16074de88
 +    transform-origin: left center;
 +    transition: transform .4s ease;
 +
-+    &.is-ok     { background: $brand-primary; }
-+    &.is-warn   { background: $brand-warning; }
-+    &.is-danger { background: $brand-danger; }
-+    &.is-neutral { background: #94a3b8; }
++    &.is-ok     { background: $mc-accent; }
++    &.is-warn   { background: $mc-warn; }
++    &.is-danger { background: $mc-err; }
++    &.is-neutral { background: $mc-neutral; }
 +  }
 +}
 +
 +// Unlimited quota: no meter (a percentage of "no limit" means nothing).
 +.mc-meter-nolimit {
-+  color: #64748b;
++  color: $mc-text-muted;
 +  font-size: 12px;
 +  line-height: 7px;
 +}
@@ -1818,13 +1829,13 @@ index 000000000..16074de88
 +.mc-quota-group {
 +  background: $mc-surface;
 +  border: 1px solid $mc-border;
-+  border-radius: 12px;
++  border-radius: $mc-radius-card;
 +  padding: 2px 18px 10px;
 +  height: 100%;
 +}
 +
 +.mc-quota-head {
-+  color: #64748b;
++  color: $mc-text-muted;
 +  font-size: 11px;
 +  font-weight: 700;
 +  letter-spacing: .05em;
@@ -1843,7 +1854,7 @@ index 000000000..16074de88
 +  align-items: center;
 +  gap: 14px;
 +  padding: 10px 0;
-+  border-bottom: 1px solid #f8fafc;
++  border-bottom: 1px solid $mc-surface-2;
 +
 +  &:last-child { border-bottom: 0; }
 +
@@ -1861,13 +1872,13 @@ index 000000000..16074de88
 +  overflow: hidden;
 +  text-overflow: ellipsis;
 +  white-space: nowrap;
-+  color: $text-color;
++  color: $mc-text;
 +  font-size: 14px;
 +  font-weight: 600;
 +}
 +
 +.mc-quota-val {
-+  color: #64748b;
++  color: $mc-text-muted;
 +  font-size: 12px;
 +  font-weight: 600;
 +  text-align: right;
@@ -1875,7 +1886,7 @@ index 000000000..16074de88
 +}
 +
 +.mc-quota-den {
-+  color: #94a3b8;
++  color: $mc-text-muted;
 +}
 +
 +// =====================================================================
@@ -1886,8 +1897,8 @@ index 000000000..16074de88
 +}
 +
 +.mc-hv-refresh {
-+  height: 36px;
-+  border-radius: 8px;
++  min-height: $mc-btn-h;
++  border-radius: $mc-radius-control;
 +  display: inline-flex;
 +  align-items: center;
 +  gap: 7px;
@@ -1920,7 +1931,7 @@ index 000000000..16074de88
 +    border-bottom: 2px solid transparent !important;
 +    border-radius: 0;
 +    background: transparent !important;
-+    color: #64748b;
++    color: $mc-text-muted;
 +    font-size: 14px;
 +    font-weight: 600;
 +    padding: 10px 14px;
@@ -1930,15 +1941,15 @@ index 000000000..16074de88
 +
 +    &:hover,
 +    &:focus {
-+      color: $brand-primary;
++      color: $mc-accent;
 +    }
 +  }
 +
 +  .nav-tabs > li.active > a,
 +  .nav-tabs > li.active > a:hover,
 +  .nav-tabs > li.active > a:focus {
-+    color: $brand-primary;
-+    border-bottom-color: $brand-primary !important;
++    color: $mc-accent;
++    border-bottom-color: $mc-accent !important;
 +  }
 +
 +  .tab-content {
@@ -1994,7 +2005,7 @@ index 000000000..16074de88
 +  .table.datatable.table-striped > tbody > tr:nth-of-type(even) > td,
 +  .table.datatable > tbody > tr:hover > td,
 +  .table.datatable.table-striped > tbody > tr:hover > td {
-+    background: #fff !important;
++    background: $mc-surface !important;
 +  }
 +}
 +
@@ -2033,7 +2044,7 @@ index 000000000..16074de88
 +    width: 14px;
 +    height: 14px;
 +    transform: translateY(-50%);
-+    background: #94a3b8;
++    background: $mc-text-faint;
 +    -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m21 21-4.34-4.34'/> <circle cx='11' cy='11' r='8'/></svg>") center/contain no-repeat;
 +    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m21 21-4.34-4.34'/> <circle cx='11' cy='11' r='8'/></svg>") center/contain no-repeat;
 +  }
@@ -2041,21 +2052,21 @@ index 000000000..16074de88
 +
 +.mc-hv-filter input {
 +  width: 100%;
-+  height: 36px;
++  height: $mc-search-h;
 +  border: 1px solid $mc-border;
-+  border-radius: 8px;
-+  background: #f8fafc;
-+  color: $text-color;
++  border-radius: $mc-radius-control;
++  background: $mc-surface-2;
++  color: $mc-text;
 +  font-size: 14px;
 +  padding: 0 14px 0 36px;
 +  outline: 0;
 +  box-shadow: none;
 +  box-sizing: border-box;
 +
-+  &::placeholder { color: #94a3b8; }
++  &::placeholder { color: $mc-text-muted; }
 +  &:focus {
-+    border-color: #bfdbfe;
-+    background: #fff;
++    border-color: $mc-accent;
++    background: $mc-surface;
 +  }
 +}
 +
@@ -2076,9 +2087,9 @@ index 000000000..16074de88
 +  width: 36px;
 +  height: 36px;
 +  border: 1px solid $mc-border;
-+  border-radius: 8px;
-+  background: #fff;
-+  color: #334155;
++  border-radius: $mc-radius-control;
++  background: $mc-surface;
++  color: $mc-text-2;
 +  display: inline-flex;
 +  align-items: center;
 +  justify-content: center;
@@ -2087,7 +2098,7 @@ index 000000000..16074de88
 +}
 +
 +.mc-hv-table-title {
-+  color: $text-color;
++  color: $mc-text;
 +  font-size: 16px;
 +  font-weight: 700;
 +  line-height: 1.3;
@@ -2100,8 +2111,8 @@ index 000000000..16074de88
 +  min-height: 24px;
 +  border-radius: 20px;
 +  padding: 3px 10px;
-+  background: #f1f5f9;
-+  color: #64748b;
++  background: $mc-neutral-bg;
++  color: $mc-neutral-fg;
 +  font-size: 12px;
 +  font-weight: 700;
 +  white-space: nowrap;
@@ -2118,15 +2129,15 @@ index 000000000..16074de88
 +  width: 9px;
 +  height: 9px;
 +  border-radius: 50%;
-+  background: #16a34a;
++  background: $mc-ok;
 +  flex: 0 0 auto;
 +}
 +
 +.mc-hv-tag {
 +  display: inline-block;
-+  border-radius: 6px;
-+  background: #f1f5f9;
-+  color: #64748b;
++  border-radius: $mc-radius-sm;
++  background: $mc-neutral-bg;
++  color: $mc-neutral-fg;
 +  font-size: 11px;
 +  font-weight: 700;
 +  padding: 2px 9px;
@@ -2141,7 +2152,7 @@ index 000000000..16074de88
 +  align-items: center;
 +  justify-content: space-between;
 +  gap: 12px;
-+  color: #64748b;
++  color: $mc-text-muted;
 +  font-size: 13px;
 +  font-weight: 600;
 +  margin-bottom: 5px;
@@ -2149,11 +2160,11 @@ index 000000000..16074de88
 +}
 +
 +.mc-hv-meter-line .mc-hv-pct {
-+  color: #94a3b8;
++  color: $mc-text-muted;
 +}
 +
 +.mc-hv-instances {
-+  color: $text-color;
++  color: $mc-text;
 +  font-weight: 700;
 +}
 +
@@ -2170,7 +2181,7 @@ index 000000000..16074de88
 +}
 +
 +.mc-hv-provider-meta {
-+  color: #94a3b8;
++  color: $mc-text-muted;
 +  font-size: 11px;
 +  font-weight: 600;
 +  margin-top: 4px;
@@ -2243,29 +2254,29 @@ index 000000000..16074de88
 +// =====================================================================
 +.topbar .navbar-nav.navbar-right > li > a,
 +.navbar-default .navbar-nav > li > .dropdown-toggle {
-+  border-radius: 8px;
++  border-radius: $mc-radius-control;
 +}
 +#context_selection > li > a,
 +.context-selection > li > a {
 +  margin: 8px 4px;
 +  border: 1px solid $mc-border;
-+  border-radius: 8px;
-+  background: $body-bg;
++  border-radius: $mc-radius-control;
++  background: $mc-bg;
 +}
 +
 +// =====================================================================
 +//  Modals & Launch Instance wizard (Angular ng-wizard)
 +// =====================================================================
 +.modal-content {
-+  border-radius: 12px;  // match the card radius across the theme
-+  box-shadow: 0 24px 60px rgba(15, 23, 42, .25);
++  border-radius: $mc-radius-card;  // match the card radius across the theme
++  box-shadow: $mc-shadow-modal;
 +}
 +.modal-header { border-bottom: 1px solid $mc-border; }
 +.modal-footer {
 +  border-top: 1px solid $mc-border;
-+  background: #f8fafc;
-+  border-bottom-left-radius: 12px;
-+  border-bottom-right-radius: 12px;
++  background: $mc-surface-2;
++  border-bottom-left-radius: $mc-radius-card;
++  border-bottom-right-radius: $mc-radius-card;
 +}
 +
 +body.modal-open {
@@ -2357,7 +2368,7 @@ index 000000000..16074de88
 +// MD3 modal scrim: keep the dialog sharp while softening the page beneath it.
 +// The translucent color remains a usable fallback when backdrop-filter is absent.
 +.modal-backdrop {
-+  background-color: rgba(15, 23, 42, .46) !important;
++  background-color: $mc-scrim !important;
 +  -webkit-backdrop-filter: blur(6px);
 +  backdrop-filter: blur(6px);
 +}
@@ -2388,12 +2399,12 @@ index 000000000..16074de88
 +  margin-bottom: 36px;
 +}
 +
-+// ── MD3 Dialog title — Title Large: 22sp / 28sp / weight 400 / tracking 0 ──
++// §3 modal title: 17px / 700.
 +.modal .modal-header .modal-title,
 +.modal .modal-header .h4 {
-+  font-size: 22px;
-+  line-height: 28px;
-+  font-weight: 400;
++  font-size: $mc-fs-modal;
++  line-height: 24px;
++  font-weight: $mc-fw-bold;
 +  letter-spacing: 0;
 +}
 +
@@ -2401,18 +2412,18 @@ index 000000000..16074de88
 +// Scoped to modal footer only; does NOT affect table action / toolbar buttons.
 +.modal .modal-footer .btn,
 +.workflow.static_page .modal-footer .btn {
-+  height: 36px;
-+  min-height: 36px;
++  height: auto;
++  min-height: $mc-btn-h;
 +  padding: 0 14px;
-+  border-radius: 9999px;  // MD3 button shape = corner-full (pill)
-+  font-size: 14px;        // Label Large
-+  font-weight: 500;       // Label Large weight (MD3 spec)
++  border-radius: $mc-radius-pill;  // footer buttons are pills (§2)
++  font-size: $mc-fs-label;
++  font-weight: $mc-fw-semi;
 +  line-height: 20px;
-+  letter-spacing: 0.1px;  // MD3 label-large tracking
++  letter-spacing: 0;
 +
 +  &[disabled],
 +  &.disabled {
-+    opacity: 0.38;         // MD3 disabled state
++    opacity: .45;
 +    pointer-events: none;
 +    box-shadow: none;
 +  }
@@ -2421,21 +2432,21 @@ index 000000000..16074de88
 +// Angular wizard Cancel: outlined pill matching the established MyCloud
 +// secondary-action treatment. The X icon is injected by decorateCancel().
 +.ng-wizard .modal-footer .btn.pull-left {
-+  height: 36px !important;
-+  min-height: 36px !important;
++  height: auto !important;
++  min-height: $mc-btn-h !important;
 +  padding: 0 14px !important;
 +  gap: 8px;
-+  background: #fff !important;
-+  border: 1px solid #cbd5e1 !important;
-+  border-radius: 9999px !important;
-+  color: #334155 !important;
++  background: $mc-surface !important;
++  border: 1px solid $mc-border-ctl !important;
++  border-radius: $mc-radius-pill !important;
++  color: $mc-text-2 !important;
 +  box-shadow: none !important;
 +
 +  &:hover,
 +  &:focus {
-+    background: #f8fafc !important;
-+    border-color: #94a3b8 !important;
-+    color: #0f172a !important;
++    background: $mc-surface-2 !important;
++    border-color: $mc-border-hover !important;
++    color: $mc-text !important;
 +  }
 +}
 +
@@ -2455,20 +2466,20 @@ index 000000000..16074de88
 +.ng-wizard .modal-footer .btn.back,
 +.ng-wizard .modal-footer .btn.next {
 +  background: transparent;
-+  border: 1px solid #cbd5e1;
-+  color: #334155;
++  border: 1px solid $mc-border-ctl;
++  color: $mc-text-2;
 +
 +  &:hover,
-+  &:focus { background: #f1f5f9; border-color: #94a3b8; }
++  &:focus { background: $mc-bg; border-color: $mc-border-hover; }
 +}
 +
-+// Angular wizard: Finish → MD3 filled button (keeps existing $brand-primary)
++// Angular wizard: Finish → MD3 filled button (keeps existing $mc-accent)
 +.ng-wizard .modal-footer .btn.finish {
 +  padding: 0 14px;
 +}
 +
 +.ng-wizard {
-+  .wizard-navigation { background: #f8fafc; }
++  .wizard-navigation { background: $mc-surface-2; }
 +
 +  // The modal body scrolls as one unit; the step content is often taller than
 +  // the step list, so pin the left nav column so the steps stay visible instead
@@ -2482,8 +2493,8 @@ index 000000000..16074de88
 +
 +  // step list — MD3 Label Large: 14px / weight 500 / 20px line-height / 0.1px tracking
 +  .nav-pills > li > a {
-+    border-radius: 999px;
-+    color: #64748b;
++    border-radius: $mc-radius-pill;
++    color: $mc-text-muted;
 +    font-size: 14px;
 +    font-weight: 500;
 +    line-height: 20px;
@@ -2492,10 +2503,10 @@ index 000000000..16074de88
 +  .nav-pills > li.active > a,
 +  .nav-pills > li.active > a:hover,
 +  .nav-pills > li.active > a:focus {
-+    background: $brand-primary;
++    background: $mc-accent;
 +    border-color: transparent;
-+    border-radius: 999px;
-+    color: #fff;
++    border-radius: $mc-radius-pill;
++    color: $mc-on-accent;
 +    outline: 0;
 +  }
 +
@@ -2503,7 +2514,7 @@ index 000000000..16074de88
 +  .transfer-available .panel-heading,
 +  .transfer-allocated .panel-heading {
 +    font-weight: 700;
-+    background: #f8fafc;
++    background: $mc-surface-2;
 +  }
 +
 +  .transfer-table {
@@ -2532,7 +2543,7 @@ index 000000000..16074de88
 +        font-size: 13px;
 +        line-height: 1.4;
 +        font-weight: 500;
-+        color: #94a3b8;
++        color: $mc-text-muted;
 +      }
 +    }
 +
@@ -2577,8 +2588,8 @@ index 000000000..16074de88
 +.ng-wizard .help-toggle,
 +.modal .help-toggle {
 +  position: fixed;
-+  top: 9px;
-+  right: 61px;
++  top: 10px;
++  right: 56px;
 +  margin: 0;
 +  width: 30px;
 +  height: 30px;
@@ -2589,16 +2600,16 @@ index 000000000..16074de88
 +  align-items: center;
 +  justify-content: center;
 +  font-size: 14px;
-+  background: #fff;
++  background: $mc-surface;
 +  border: 1px solid $mc-border;
-+  color: #64748b;
++  color: $mc-text-muted;
 +  box-shadow: $mc-shadow-sm;
 +
 +  &:hover,
 +  &:focus,
 +  &:active {
-+    background: #f1f5f9;
-+    color: $text-color;
++    background: $mc-bg;
++    color: $mc-text;
 +    box-shadow: $mc-shadow-sm;
 +  }
 +}
@@ -2613,7 +2624,7 @@ index 000000000..16074de88
 +.fa-cloud-download, .fa-eye, .fa-eye-slash {
 +  display: inline-block; width: 1em; height: 1em; line-height: 1; vertical-align: -0.125em;
 +}
-+.fa-asterisk { width: 1em; height: 1em; color: #dc2626 !important; }
++.fa-asterisk { width: 1em; height: 1em; color: $mc-err !important; }
 +.help-toggle .fa::before,
 +.fa-close::before, .fa-times::before, .fa-angle-left::before, .fa-angle-right::before,
 +.fa-angle-up::before, .fa-angle-down::before, .fa-chevron-left::before, .fa-chevron-right::before,
@@ -2643,8 +2654,8 @@ index 000000000..16074de88
 +  justify-content: center;
 +  top: 0 !important;
 +  right: 0 !important;
-+  width: 40px !important;
-+  height: 40px !important;
++  width: $mc-input-h !important;
++  height: $mc-input-h !important;
 +  margin: 0 !important;
 +  line-height: 1 !important;
 +}
@@ -2694,7 +2705,7 @@ index 000000000..16074de88
 +  font-weight: 700;
 +  line-height: 1;
 +  vertical-align: .35em;
-+  color: #dc2626 !important;
++  color: $mc-err !important;
 +}
 +
 +.hz-icon-required.fa-asterisk::before {
@@ -2851,7 +2862,7 @@ index 000000000..16074de88
 +  z-index: 1035; // above Bootstrap navbar (z-index 1030)
 +
 +  &::-webkit-scrollbar { width: 6px; }
-+  &::-webkit-scrollbar-thumb { background: #334155; border-radius: 6px; }
++  &::-webkit-scrollbar-thumb { background: $mc-sidebar-scroll; border-radius: $mc-radius-sm; }
 +}
 +
 +// Brand block at top of sidebar
@@ -2862,22 +2873,22 @@ index 000000000..16074de88
 +  padding: 18px 20px;
 +  font-weight: 700;
 +  font-size: 16px;
-+  color: #fff;
++  color: $mc-on-accent;
 +  position: sticky;
 +  top: 0;
-+  background: $mc-side-bg;
++  background: $mc-sidebar;
 +  z-index: 2;
 +  border-bottom: 0;
 +  text-decoration: none;
 +
-+  &:hover { text-decoration: none; color: #fff; }
++  &:hover { text-decoration: none; color: $mc-on-accent; }
 +}
 +
 +.mc-brand-logo {
 +  width: 30px;
 +  height: 30px;
-+  border-radius: 8px;
-+  background: linear-gradient(135deg, $brand-primary, lighten($brand-primary, 10%));
++  border-radius: $mc-radius-control;
++  background: linear-gradient(135deg, $mc-accent, lighten($mc-accent, 10%));
 +  display: inline-flex;
 +  align-items: center;
 +  justify-content: center;
@@ -2885,7 +2896,7 @@ index 000000000..16074de88
 +  flex-shrink: 0;
 +
 +  .fa {
-+    color: #fff;
++    color: $mc-on-accent;
 +    font-size: 14px;
 +  }
 +
@@ -2893,7 +2904,7 @@ index 000000000..16074de88
 +    width: 18px;
 +    height: 18px;
 +    display: block;
-+    fill: #fff;
++    fill: $mc-on-accent;
 +  }
 +}
 +
@@ -3002,8 +3013,8 @@ index 000000000..16074de88
 +  width: 34px;
 +  height: 34px;
 +  border-radius: 50%;
-+  background: linear-gradient(135deg, $brand-primary, lighten($brand-primary, 12%));
-+  color: #fff;
++  background: linear-gradient(135deg, $mc-accent, lighten($mc-accent, 12%));
++  color: $mc-on-accent;
 +  display: inline-flex;
 +  align-items: center;
 +  justify-content: center;
@@ -3027,9 +3038,9 @@ index 000000000..16074de88
 +  display: inline-flex !important;
 +  align-items: center;
 +  gap: 6px;
-+  background: $body-bg !important;
++  background: $mc-bg !important;
 +  border: 1px solid $mc-border !important;
-+  border-radius: 8px !important;
++  border-radius: $mc-radius-control !important;
 +  padding: 6px 14px !important;
 +  margin: 11px 4px !important;
 +  font-weight: 500;
@@ -3056,11 +3067,11 @@ index 000000000..16074de88
 +  font-size: 22px;
 +  font-weight: 700;
 +  margin: 0;
-+  color: $text-color;
++  color: $mc-text;
 +}
 +
 +.mc-page-crumb {
-+  color: #94a3b8;
++  color: $mc-text-2;
 +  font-size: 14px;
 +  line-height: 1.4;
 +  margin-bottom: 8px;
@@ -3069,7 +3080,7 @@ index 000000000..16074de88
 +}
 +
 +.mc-page-sub {
-+  color: #64748b;
++  color: $mc-text-2;
 +  font-size: 14px;
 +  margin: 0;
 +}
@@ -3086,7 +3097,7 @@ index 000000000..16074de88
 +  gap: 7px;
 +  padding: 9px 14px;
 +  border: 0;
-+  border-radius: 8px;
++  border-radius: $mc-radius-control;
 +  font-size: 14px;
 +  font-weight: 600;
 +  line-height: 1.4;
@@ -3107,18 +3118,18 @@ index 000000000..16074de88
 +.mc-btn-ghost {
 +  background: $mc-surface;
 +  border-color: $mc-border;
-+  color: $text-color;
-+  height: 36px;
-+  min-height: 36px;
-+  &:hover { background: $body-bg; }
++  color: $mc-text;
++  height: auto;
++  min-height: $mc-btn-h-sm;
++  &:hover { background: $mc-bg; }
 +}
 +
 +// Recent activity summary panel (replaces raw _usage_summary)
 +.mc-recent-panel {
 +  background: $mc-surface;
 +  border: 1px solid $mc-border;
-+  border-radius: 12px;
-+  box-shadow: $mc-shadow;
++  border-radius: $mc-radius-card;
++  box-shadow: $mc-shadow-card;
 +  overflow: hidden;
 +  margin-bottom: $mc-section-gap;
 +}
@@ -3137,7 +3148,7 @@ index 000000000..16074de88
 +  font-size: 16px;
 +  font-weight: 700;
 +  margin: 0;
-+  color: $text-color;
++  color: $mc-text;
 +}
 +
 +// Compact date range form in panel header
@@ -3176,14 +3187,14 @@ index 000000000..16074de88
 +    font-weight: 700;
 +    text-transform: uppercase;
 +    letter-spacing: .5px;
-+    color: #94a3b8;
++    color: $mc-text-muted;
 +    margin-bottom: 4px;
 +  }
 +
 +  dd {
 +    font-size: 20px;
 +    font-weight: 700;
-+    color: $text-color;
++    color: $mc-text;
 +    margin: 0;
 +  }
 +}
@@ -3192,8 +3203,8 @@ index 000000000..16074de88
 +.mc-usage-table {
 +  background: $mc-surface;
 +  border: 1px solid $mc-border;
-+  border-radius: 12px;
-+  box-shadow: $mc-shadow;
++  border-radius: $mc-radius-card;
++  box-shadow: $mc-shadow-card;
 +  overflow: hidden;
 +  margin-bottom: $mc-section-gap;
 +
@@ -3209,7 +3220,7 @@ index 000000000..16074de88
 +  .mc-usage-table-title {
 +    font-size: 16px;
 +    font-weight: 700;
-+    color: $text-color;
++    color: $mc-text;
 +  }
 +
 +  // Flatten the inner horizon table wrapper
@@ -3245,8 +3256,8 @@ index 000000000..16074de88
 +  .mc-stat--key {
 +    background: $mc-surface;
 +    border: 1px solid $mc-border;
-+    border-radius: 12px;
-+    box-shadow: $mc-shadow;
++    border-radius: $mc-radius-card;
++    box-shadow: $mc-shadow-card;
 +    min-height: 148px;
 +    padding: 16px 18px;
 +    display: flex;
@@ -3259,7 +3270,7 @@ index 000000000..16074de88
 +    &:focus,
 +    &:active {
 +      border-color: $mc-border;
-+      box-shadow: $mc-shadow;
++      box-shadow: $mc-shadow-card;
 +      transform: none;
 +    }
 +
@@ -3272,7 +3283,7 @@ index 000000000..16074de88
 +    .mc-stat-ic {
 +      width: 42px;
 +      height: 42px;
-+      border-radius: 12px;
++      border-radius: $mc-radius-card;
 +      display: inline-flex;
 +      align-items: center;
 +      justify-content: center;
@@ -3281,13 +3292,13 @@ index 000000000..16074de88
 +
 +      svg { width: 22px; height: 22px; }
 +
-+      &.mc-ic-1 { background: #dbeafe; color: #2563eb; }
-+      &.mc-ic-2 { background: #ccfbf1; color: #0d9488; }
-+      &.mc-ic-3 { background: #ede9fe; color: #7c3aed; }
-+      &.mc-ic-4 { background: #fef3c7; color: #d97706; }
++      &.mc-ic-1 { background: $mc-info-bg; color: $mc-accent; }
++      &.mc-ic-2 { background: $mc-teal-bg; color: $mc-teal; }
++      &.mc-ic-3 { background: $mc-violet-bg; color: $mc-violet; }
++      &.mc-ic-4 { background: $mc-warn-bg; color: $mc-warn; }
 +    }
 +
-+    .mc-stat-num small { font-size: 14px; font-weight: 600; color: #64748b; }
++    .mc-stat-num small { font-size: 14px; font-weight: 600; color: $mc-text-muted; }
 +
 +    .mc-trend {
 +      display: inline-flex;
@@ -3297,21 +3308,21 @@ index 000000000..16074de88
 +      font-weight: 700;
 +      padding: 3px 10px;
 +      border-radius: 20px;
-+      background: #f1f5f9;
-+      color: #64748b;
++      background: $mc-neutral-bg;
++      color: $mc-neutral-fg;
 +      white-space: nowrap;
 +
-+      &.is-ok     { background: #dcfce7; color: #16a34a; }
-+      &.is-warn   { background: #fef3c7; color: #d97706; }
-+      &.is-danger { background: #fee2e2; color: #dc2626; }
-+      &.mc-trend--nolimit { background: #f1f5f9; color: #94a3b8; }
++      &.is-ok     { background: $mc-ok-bg; color: $mc-ok-fg; }
++      &.is-warn   { background: $mc-warn-bg; color: $mc-warn-fg; }
++      &.is-danger { background: $mc-err-bg; color: $mc-err-fg; }
++      &.mc-trend--nolimit { background: $mc-neutral-bg; color: $mc-neutral-fg; }
 +    }
 +
 +    .mc-stat-num {
 +      font-size: 28px;
 +      font-weight: 700;
 +      line-height: 1;
-+      color: $text-color;
++      color: $mc-text;
 +      margin-top: 20px;
 +    }
 +
@@ -3319,7 +3330,7 @@ index 000000000..16074de88
 +      font-size: 14px;
 +      font-weight: 600;
 +      line-height: 1.35;
-+      color: #64748b;
++      color: $mc-text-muted;
 +      margin-top: 8px;
 +      white-space: nowrap;
 +      overflow: hidden;
@@ -3334,54 +3345,54 @@ index 000000000..16074de88
 +   are the SAME element, so the card itself must NOT be display:flex (that would
 +   lay its h3/hr/dl out in a row). The .row parent is the flex container. ===== */
 +hz-details,hz-resource-property-list,hz-resource-property,hz-field,hz-magic-search,ng-include{display:block}
-+[ng-controller^="ImageOverviewController"] .detail{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.06);padding:0 20px 16px;margin:0;overflow:hidden}
-+[ng-controller^="ImageOverviewController"] .detail h3{font-size:16px;font-weight:700;color:#0f172a;margin:0;padding:16px 0 14px}
-+[ng-controller^="ImageOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid #e2e8f0}
++[ng-controller^="ImageOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0;overflow:hidden}
++[ng-controller^="ImageOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
++[ng-controller^="ImageOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +[ng-controller^="ImageOverviewController"] > .row::before,
 +[ng-controller^="ImageOverviewController"] > .row::after{content:none;display:none}
 +/* ===== keypairs / users / server-group detail -> cards (Angular ngdetails,
 +   same family as image; pure CSS, single card each so no JS normaliser). ===== */
 +[ng-controller^="horizon.app.core.keypairs.DetailsController"] .row{margin:0}
 +[ng-controller^="horizon.app.core.keypairs.DetailsController"] .row > .col-md-12{float:none;width:100%}
-+[ng-controller^="horizon.app.core.keypairs.DetailsController"] .detail{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.06);padding:0 20px 16px;margin:0}
-+[ng-controller^="horizon.app.core.keypairs.DetailsController"] .detail::before{content:attr(data-mc-title);display:block;font-size:16px;font-weight:700;color:#0f172a;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid #e2e8f0}
++[ng-controller^="horizon.app.core.keypairs.DetailsController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
++[ng-controller^="horizon.app.core.keypairs.DetailsController"] .detail::before{content:attr(data-mc-title);display:block;font-size:16px;font-weight:700;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
 +[ng-controller^="UserOverviewController"] .row{margin:0}
 +[ng-controller^="UserOverviewController"] .row > .col-md-6{float:none;width:100%}
-+[ng-controller^="UserOverviewController"] .detail{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.06);padding:0 20px 16px;margin:0}
-+[ng-controller^="UserOverviewController"] .detail h3{font-size:16px;font-weight:700;color:#0f172a;margin:0;padding:16px 0 14px}
-+[ng-controller^="UserOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid #e2e8f0}
-+[ng-controller^="ServerGroupOverviewController"]{display:block;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.06);padding:0 20px 16px}
-+[ng-controller^="ServerGroupOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:16px;font-weight:700;color:#0f172a;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid #e2e8f0}
-+[ng-controller^="ServerGroupOverviewController"] .h4{font-size:16px;font-weight:700;color:#0f172a;margin:0;padding:14px 0 12px}
-+[ng-controller^="ServerGroupOverviewController"] hr{margin:0 -20px 12px;border:0;border-top:1px solid #e2e8f0}
++[ng-controller^="UserOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
++[ng-controller^="UserOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
++[ng-controller^="UserOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
++[ng-controller^="ServerGroupOverviewController"]{display:block;background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px}
++[ng-controller^="ServerGroupOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:16px;font-weight:700;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
++[ng-controller^="ServerGroupOverviewController"] .h4{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:14px 0 12px}
++[ng-controller^="ServerGroupOverviewController"] hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +/* network_qos — image-like (2 cards side-by-side + Rules full; JS normaliser). */
-+[ng-controller^="NetworkQoSOverviewController"] .detail{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.06);padding:0 20px 16px;margin:0}
-+[ng-controller^="NetworkQoSOverviewController"] .detail h3{font-size:16px;font-weight:700;color:#0f172a;margin:0;padding:16px 0 14px}
-+[ng-controller^="NetworkQoSOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid #e2e8f0}
++[ng-controller^="NetworkQoSOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
++[ng-controller^="NetworkQoSOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
++[ng-controller^="NetworkQoSOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +[ng-controller^="NetworkQoSOverviewController"] > .row::before,[ng-controller^="NetworkQoSOverviewController"] > .row::after{content:none;display:none}
 +/* trunks — flat, card the controller div (like server group) */
-+[ng-controller^="TrunkOverviewController"]{display:block;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.06);padding:0 20px 16px}
-+[ng-controller^="TrunkOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:16px;font-weight:700;color:#0f172a;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid #e2e8f0}
-+[ng-controller^="TrunkOverviewController"] .h4{font-size:16px;font-weight:700;color:#0f172a;margin:0;padding:14px 0 12px}
-+[ng-controller^="TrunkOverviewController"] hr{margin:0 -20px 12px;border:0;border-top:1px solid #e2e8f0}
++[ng-controller^="TrunkOverviewController"]{display:block;background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px}
++[ng-controller^="TrunkOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:16px;font-weight:700;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
++[ng-controller^="TrunkOverviewController"] .h4{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:14px 0 12px}
++[ng-controller^="TrunkOverviewController"] hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +/* domains — single full-width card (like users) */
 +[ng-controller^="DomainOverviewController"] .row{margin:0}
 +[ng-controller^="DomainOverviewController"] .row > .col-md-6{float:none;width:100%}
-+[ng-controller^="DomainOverviewController"] .detail{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.06);padding:0 20px 16px;margin:0}
-+[ng-controller^="DomainOverviewController"] .detail h3{font-size:16px;font-weight:700;color:#0f172a;margin:0;padding:16px 0 14px}
-+[ng-controller^="DomainOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid #e2e8f0}
++[ng-controller^="DomainOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
++[ng-controller^="DomainOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
++[ng-controller^="DomainOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +/* Django volume-family detail: cards built by JS (reuses .mc-instance-card). */
 +body.mc-ngdetail .page-header{display:flex !important;flex-wrap:wrap;align-items:center;gap:10px}
 +body.mc-ngdetail .page-header > .row{display:contents}
 +body.mc-ngdetail .page-header > .row > .text-left{order:1;flex:1 1 auto;min-width:0;float:none;width:auto;padding:0}
 +body.mc-ngdetail .page-header > .breadcrumb{order:2;margin:0 0 0 auto;padding:0;background:none;border:0}
 +body.mc-ngdetail .page-header > .row > .details-item-actions{order:3;flex:0 0 auto;float:none;width:auto;padding:0;min-width:104px}
-+body.mc-ngdetail .page-header > .row > .details-item-actions:not(:has(.btn))::after{content:"";display:inline-block;width:104px;height:38px;border-radius:8px;background:linear-gradient(90deg,#eef2f7 25%,#e2e8f0 50%,#eef2f7 75%);background-size:200% 100%;animation:mc-skel 1.2s ease-in-out infinite}
++body.mc-ngdetail .page-header > .row > .details-item-actions:not(:has(.btn))::after{content:"";display:inline-block;width:104px;height:38px;border-radius:$mc-radius-control;background:linear-gradient(90deg,$mc-divider 25%,$mc-border 50%,$mc-divider 75%);background-size:200% 100%;animation:mc-skel 1.2s ease-in-out infinite}
 +body.mc-ngdetail .page-header > .breadcrumb > li{display:inline}
 +body.mc-ngdetail .page-header > .breadcrumb > li::before{content:none}
-+body.mc-ngdetail .page-header .breadcrumb a{display:inline-flex;align-items:center;border:1px solid #cbd5e1;border-radius:8px;padding:7px 14px;background:#fff;color:#334155;font-weight:600;font-size:13px;line-height:1;text-decoration:none;white-space:nowrap}
++body.mc-ngdetail .page-header .breadcrumb a{display:inline-flex;align-items:center;border:1px solid $mc-border-ctl;border-radius:$mc-radius-control;padding:7px 14px;background:$mc-surface;color:$mc-text-2;font-weight:600;font-size:13px;line-height:1;text-decoration:none;white-space:nowrap}
 +body.mc-ngdetail .page-header .breadcrumb a::before{content:"\2039";font-size:16px;margin-right:6px}
-+body.mc-ngdetail .page-header .breadcrumb a:hover{background:#f1f5f9;color:#0f172a}
++body.mc-ngdetail .page-header .breadcrumb a:hover{background:$mc-bg;color:$mc-text}
 +
 +/* Django detail header -> flex so the injected "Back to list" button sits
 +   between the title and the actions (like Angular routed-detail). Declared after
@@ -3390,16 +3401,16 @@ index 000000000..16074de88
 +.page-header.detail-header > .row{display:contents !important}
 +.page-header.detail-header .detail-title{order:1 !important;flex:1 1 auto !important;float:none !important;width:auto !important;padding:0 !important}
 +.page-header.detail-header .detail-actions{order:3 !important;float:none !important;width:auto !important;padding:0 !important;display:inline-flex !important;align-items:center}
-+.page-header.detail-header .mc-back-to-list{order:2 !important;display:inline-flex;align-items:center;border:1px solid #cbd5e1;border-radius:8px;padding:7px 14px;background:#fff;color:#334155;font-weight:600;font-size:13px;line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer}
++.page-header.detail-header .mc-back-to-list{order:2 !important;display:inline-flex;align-items:center;border:1px solid $mc-border-ctl;border-radius:$mc-radius-control;padding:7px 14px;background:$mc-surface;color:$mc-text-2;font-weight:600;font-size:13px;line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer}
 +.page-header.detail-header .mc-back-to-list::before{content:"\2039";font-size:16px;margin-right:6px}
-+.page-header.detail-header .mc-back-to-list:hover{background:#f1f5f9;color:#0f172a}
++.page-header.detail-header .mc-back-to-list:hover{background:$mc-bg;color:$mc-text}
 +@media (max-width:767px){.page-header.detail-header .detail-title{flex:1 1 100% !important}}
 +
 +/* Octavia LBaaS detail (LoadBalancer/Listener/Pool/Member/Monitor/L7Policy/
 +   L7Rule): card the Overview tab's .col-md-6.detail section. Scoped to
 +   mc-lbaas-page; only detail pages have .col-md-6.detail (list is a table). */
-+body.mc-lbaas-page .col-md-6.detail{background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.06);padding:16px 20px;margin:0 0 16px;float:none;width:100%;box-sizing:border-box}
-+body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;font-size:16px;font-weight:700;color:#0f172a;line-height:1.25}
++body.mc-lbaas-page .col-md-6.detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:16px 20px;margin:0 0 16px;float:none;width:100%;box-sizing:border-box}
++body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid $mc-border;font-size:16px;font-weight:700;color:$mc-text;line-height:1.25}
 +
 +// Transfer-table allocate/deallocate: the fa-arrow class sits on the <button>
 +// itself (empty content), so the masked ::before collapses to 0. Centre it and
@@ -3408,21 +3419,32 @@ index 000000000..16074de88
 +.mc-transfer-add, .mc-transfer-remove {
 +  display: inline-flex !important; align-items: center; justify-content: center;
 +  width: 36px !important; min-width: 36px !important; height: 36px !important; min-height: 36px !important; line-height: 0;
-+  border: 0 !important; border-radius: 999px !important; cursor: pointer; color: #fff !important;
++  border: 1px solid var(--mc-tr-border, transparent) !important; border-radius: $mc-radius-pill !important;
++  cursor: pointer; color: var(--mc-tr-fg, #{$mc-on-accent}) !important;
++  background: var(--mc-tr-bg, #{$mc-accent}) !important;
 +  box-shadow: none !important; -webkit-appearance: none !important; appearance: none !important;
-+  box-sizing: border-box; outline: 0 !important; padding: 0 !important; text-align: center;
++  box-sizing: border-box; padding: 0 !important; text-align: center;
 +}
-+.fa-arrow-up, .mc-transfer-add { background: #2563eb !important; }
-+.fa-arrow-down, .mc-transfer-remove { background: #dc2626 !important; }
-+.fa-arrow-up:hover, .mc-transfer-add:hover { background: #1d4ed8 !important; }
-+.fa-arrow-down:hover, .mc-transfer-remove:hover { background: #b91c1c !important; }
-+.fa-arrow-up:focus, .fa-arrow-down:focus, .fa-arrow-up:active, .fa-arrow-down:active,
-+.mc-transfer-add:focus, .mc-transfer-remove:focus, .mc-transfer-add:active, .mc-transfer-remove:active {
++// §2 add = filled accent, remove = red outline. The colours are custom
++// properties read by the rule above, so no extra !important is needed.
++.fa-arrow-up, .mc-transfer-add {
++  --mc-tr-bg: #{$mc-accent}; --mc-tr-fg: #{$mc-on-accent}; --mc-tr-border: transparent;
++}
++.fa-arrow-down, .mc-transfer-remove {
++  --mc-tr-bg: #{$mc-surface}; --mc-tr-fg: #{$mc-err-strong}; --mc-tr-border: #{$mc-err-border};
++}
++.fa-arrow-up:hover, .mc-transfer-add:hover { --mc-tr-bg: #{$mc-accent-hover}; }
++.fa-arrow-down:hover, .mc-transfer-remove:hover { --mc-tr-bg: #{$mc-err-soft}; --mc-tr-border: #{$mc-err}; }
++.fa-arrow-up:focus:not(:focus-visible), .fa-arrow-down:focus:not(:focus-visible),
++.fa-arrow-up:active, .fa-arrow-down:active,
++.mc-transfer-add:focus:not(:focus-visible), .mc-transfer-remove:focus:not(:focus-visible),
++.mc-transfer-add:active, .mc-transfer-remove:active {
 +  box-shadow: none !important; outline: 0 !important;
 +}
 +.fa-arrow-up::before, .fa-arrow-down::before {
 +  width: 20px !important; height: 20px !important; display: block; flex: 0 0 auto;
-+  margin: 0 !important; position: static !important; background-color: #fff !important;
++  margin: 0 !important; position: static !important;
++  background-color: var(--mc-tr-fg, #{$mc-on-accent}) !important;
 +}
 +
 +// Membership workflows render a literal +/- label. Keep that single glyph and
@@ -3483,7 +3505,7 @@ index 000000000..16074de88
 +  border: 0 !important;
 +  border-bottom: 1px solid $mc-border !important;
 +  border-radius: 0 !important;
-+  background-color: #fff !important;
++  background-color: $mc-surface !important;
 +  box-sizing: border-box;
 +  transition: background-color .16s ease;
 +}
@@ -3497,8 +3519,8 @@ index 000000000..16074de88
 +  padding: 8px 12px !important;
 +  border: 1px solid $mc-border !important;
 +  border-bottom: 1px solid $mc-border !important;
-+  border-radius: 12px 12px 0 0 !important;
-+  background: #fff;
++  border-radius: $mc-radius-menu $mc-radius-menu 0 0 !important;
++  background: $mc-surface-2;
 +  box-sizing: border-box;
 +}
 +
@@ -3507,8 +3529,8 @@ index 000000000..16074de88
 +  width: 100%;
 +  border: 1px solid $mc-border !important;
 +  border-top: 0 !important;
-+  border-radius: 0 0 12px 12px !important;
-+  background: #fff !important;
++  border-radius: 0 0 $mc-radius-menu $mc-radius-menu !important;
++  background: $mc-surface !important;
 +  box-sizing: border-box;
 +}
 +
@@ -3538,21 +3560,21 @@ index 000000000..16074de88
 +.ng-wizard .membership .members > ul.btn-group.last_stripe,
 +.ng-wizard .membership .available_members > ul.btn-group.last_stripe {
 +  border-bottom: 0 !important;
-+  border-radius: 0 0 11px 11px !important;
++  border-radius: 0 0 ($mc-radius-menu - 1) ($mc-radius-menu - 1) !important;
 +}
 +
 +.modal .membership .members > ul.btn-group:hover,
 +.modal .membership .available_members > ul.btn-group:hover,
 +.ng-wizard .membership .members > ul.btn-group:hover,
 +.ng-wizard .membership .available_members > ul.btn-group:hover {
-+  background-color: rgba($brand-primary, .04) !important;
++  background-color: rgba($mc-accent, .04) !important;
 +}
 +
 +.modal .membership .members > ul.btn-group:focus-within,
 +.modal .membership .available_members > ul.btn-group:focus-within,
 +.ng-wizard .membership .members > ul.btn-group:focus-within,
 +.ng-wizard .membership .available_members > ul.btn-group:focus-within {
-+  background-color: rgba($brand-primary, .08) !important;
++  background-color: rgba($mc-accent, .08) !important;
 +}
 +
 +.modal .membership .members > ul.btn-group > li.member,
@@ -3572,10 +3594,10 @@ index 000000000..16074de88
 +  display: inline-flex !important;
 +  align-items: center;
 +  justify-content: center;
-+  width: 36px !important;
-+  min-width: 36px !important;
-+  height: 36px !important;
-+  min-height: 36px !important;
++  width: var(--mc-tr-size, #{$mc-btn-h-xs}) !important;
++  min-width: var(--mc-tr-size, #{$mc-btn-h-xs}) !important;
++  height: var(--mc-tr-size, #{$mc-btn-h-xs}) !important;
++  min-height: var(--mc-tr-size, #{$mc-btn-h-xs}) !important;
 +  padding: 0 !important;
 +}
 +
@@ -3586,8 +3608,8 @@ index 000000000..16074de88
 +  padding: 8px 12px;
 +  border: 0;
 +  border-bottom: 0;
-+  border-radius: 0 0 11px 11px;
-+  background: #fff;
++  border-radius: 0 0 ($mc-radius-menu - 1) ($mc-radius-menu - 1);
++  background: $mc-surface;
 +  box-sizing: border-box;
 +}
 +
@@ -3606,17 +3628,17 @@ index 000000000..16074de88
 +.themable-checkbox input[type=checkbox] + label::before {
 +  content: "" !important; font-family: inherit !important;
 +  display: inline-block; width: 16px !important; height: 16px !important;
-+  box-sizing: border-box; border: 1.5px solid #cbd5e1; border-radius: 4px;
-+  background: #fff; vertical-align: middle;
++  box-sizing: border-box; border: 1.5px solid $mc-border-ctl; border-radius: 4px;
++  background: $mc-surface; vertical-align: middle;
 +  -webkit-mask: none !important; mask: none !important;
 +}
 +.themable-checkbox input[type=checkbox]:checked + label::before {
-+  border-color: #2563eb;
-+  background: #2563eb url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg>") center / 12px 12px no-repeat;
++  border-color: $mc-accent;
++  background: $mc-accent url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><path d='M20 6 9 17l-5-5'/></svg>") center / 12px 12px no-repeat;
 +}
 +.themable-checkbox input[type=checkbox]:indeterminate + label::before {
-+  border-color: #2563eb;
-+  background: #2563eb url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'><path d='M5 12h14'/></svg>") center / 12px 12px no-repeat;
++  border-color: $mc-accent;
++  background: $mc-accent url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'><path d='M5 12h14'/></svg>") center / 12px 12px no-repeat;
 +}
 +
 +// Make FontAwesome spinners actually rotate (the masked ::before spins with the
@@ -3643,19 +3665,17 @@ index 000000000..16074de88
 +//  Shape/state only: keep the existing palette, DOM, control dimensions,
 +//  toolbar alignment, action order, spacing, and Horizon workflows intact.
 +// =====================================================================
-+$mc-md-pill: 999px;
-+$mc-md-elevation-1: 0 1px 2px rgba(15, 23, 42, .08), 0 1px 3px rgba(15, 23, 42, .06);
-+$mc-md-elevation-2: 0 2px 6px rgba(15, 23, 42, .10), 0 1px 2px rgba(15, 23, 42, .08);
 +
 +// Topbar context controls follow the same MD3 pill language as toolbars.
 +.mc-topbar-pills .mc-ctx-pill > .dropdown-toggle,
 +.mc-topbar-pills .mc-region-pill > a,
 +.mc-topbar-pills .mc-pill-static {
-+  border-radius: $mc-md-pill !important;
++  border-radius: $mc-radius-pill !important;
 +}
 +
-+// Buttons keep their existing dimensions and colors. Filled buttons receive
-+// MD3 elevation; outlined/default buttons stay flat.
++// §2 One button radius: 8px controls; 6px for .btn-xs and pill in modal
++// footers, both through --mc-btn-radius, so this pre-existing !important rule
++// needs no second !important. Filled buttons keep their elevation.
 +.btn,
 +.btn-sm,
 +.mc-hv-refresh,
@@ -3664,7 +3684,7 @@ index 000000000..16074de88
 +.mc-lb-filter-apply,
 +.page-header .mc-back-to-list,
 +body.mc-ngdetail .page-header .breadcrumb a {
-+  border-radius: $mc-md-pill !important;
++  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) !important;
 +  transition: background-color .16s ease, border-color .16s ease,
 +              color .16s ease, box-shadow .16s ease;
 +}
@@ -3673,7 +3693,7 @@ index 000000000..16074de88
 +.btn-danger,
 +.btn-launch,
 +.mc-create-btn {
-+  box-shadow: $mc-md-elevation-1;
++  box-shadow: $mc-elevation-1;
 +}
 +
 +.btn-primary:hover,
@@ -3684,7 +3704,7 @@ index 000000000..16074de88
 +.btn-launch:focus,
 +.mc-create-btn:hover,
 +.mc-create-btn:focus {
-+  box-shadow: $mc-md-elevation-2;
++  box-shadow: $mc-elevation-2;
 +}
 +
 +.btn-default:not(.mc-create-btn):not(.btn-launch),
@@ -3700,23 +3720,24 @@ index 000000000..16074de88
 +.btn:focus-visible,
 +.mc-hv-refresh:focus-visible,
 +.mc-hv-icon-btn:focus-visible {
-+  outline: 0;
-+  box-shadow: 0 0 0 3px rgba($brand-primary, .14), $mc-md-elevation-1;
++  outline: $mc-focus-outline;
++  outline-offset: $mc-focus-offset;
++  box-shadow: $mc-elevation-1;
 +}
 +
-+// Connected split actions keep one continuous pill instead of two capsules.
++// Connected split actions share one outline (no gap between the halves).
 +.btn-group > .btn:first-child:not(:last-child):not(.dropdown-toggle) {
-+  border-radius: $mc-md-pill 0 0 $mc-md-pill !important;
++  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) 0 0 var(--mc-btn-radius, #{$mc-radius-control}) !important;
 +}
 +.btn-group > .btn:not(:first-child):not(:last-child):not(.dropdown-toggle) {
 +  border-radius: 0 !important;
 +}
 +.btn-group > .btn:last-child:not(:first-child),
 +.btn-group > .dropdown-toggle:not(:first-child) {
-+  border-radius: 0 $mc-md-pill $mc-md-pill 0 !important;
++  border-radius: 0 var(--mc-btn-radius, #{$mc-radius-control}) var(--mc-btn-radius, #{$mc-radius-control}) 0 !important;
 +}
 +.btn-group > .btn:only-child {
-+  border-radius: $mc-md-pill !important;
++  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) !important;
 +}
 +
 +// Image Visibility is a four-option single-select segmented button. Present it
@@ -3745,7 +3766,7 @@ index 000000000..16074de88
 +  min-height: 36px !important;
 +  margin: 0 !important;
 +  padding: 0 14px !important;
-+  border: 1px solid #cbd5e1 !important;
++  border: 1px solid $mc-border-ctl !important;
 +  border-left: 0 !important;
 +  border-radius: 0 !important;
 +  box-shadow: none !important;
@@ -3754,13 +3775,13 @@ index 000000000..16074de88
 +
 +.modal .btn-group[name="visibility"] > .btn:first-child,
 +.ng-wizard .btn-group[name="visibility"] > .btn:first-child {
-+  border-left: 1px solid #cbd5e1 !important;
-+  border-radius: $mc-md-pill 0 0 $mc-md-pill !important;
++  border-left: 1px solid $mc-border-ctl !important;
++  border-radius: $mc-radius-control 0 0 $mc-radius-control !important;
 +}
 +
 +.modal .btn-group[name="visibility"] > .btn:last-child,
 +.ng-wizard .btn-group[name="visibility"] > .btn:last-child {
-+  border-radius: 0 $mc-md-pill $mc-md-pill 0 !important;
++  border-radius: 0 $mc-radius-control $mc-radius-control 0 !important;
 +}
 +
 +.modal .btn-group[name="protected"] > .btn,
@@ -3769,24 +3790,24 @@ index 000000000..16074de88
 +  min-height: 36px !important;
 +}
 +
-+// Django and Angular table toolboxes: shape only, no geometry changes.
++// Django and Angular table toolboxes: 8px controls like every other field.
 +.table_actions .table_search .form-control,
 +#content_body .hz-dynamic-table-actions .btn,
 +body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-field,
 +body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-input,
 +body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-apply,
 +.mc-hv-filter input {
-+  border-radius: $mc-md-pill !important;
++  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) !important;
 +}
 +
 +#content_body .hz-magic-search-bar .input-group > :first-child {
-+  border-radius: $mc-md-pill 0 0 $mc-md-pill !important;
++  border-radius: $mc-radius-control 0 0 $mc-radius-control !important;
 +}
 +#content_body .hz-magic-search-bar .input-group > :last-child {
-+  border-radius: 0 $mc-md-pill $mc-md-pill 0 !important;
++  border-radius: 0 $mc-radius-control $mc-radius-control 0 !important;
 +}
 +#content_body .hz-magic-search-bar .search-input {
-+  border-radius: $mc-md-pill 0 0 $mc-md-pill !important;
++  border-radius: $mc-radius-control 0 0 $mc-radius-control !important;
 +}
 +
 +.table_actions .table_search .form-control:focus,
@@ -3794,8 +3815,8 @@ index 000000000..16074de88
 +#content_body .hz-magic-search-bar .search-input:focus,
 +body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-input:focus,
 +.mc-hv-filter input:focus {
-+  border-color: $brand-primary;
-+  box-shadow: 0 0 0 3px rgba($brand-primary, .14);
++  border-color: $mc-accent;
++  box-shadow: $mc-focus-ring-ctl;
 +}
 +
 +// Icon scale: navigation icons are 16px; every icon rendered inside a button
@@ -3838,19 +3859,20 @@ index 000000000..16074de88
 +#sidebar .list-group .list-group-item,
 +#sidebar .list-group > a.list-group-item,
 +.ng-wizard .nav-pills > li > a {
-+  border-radius: $mc-md-pill !important;
++  border-radius: $mc-radius-pill !important;
 +}
 +
 +.ng-wizard .nav-pills > li.active > a,
 +.ng-wizard .nav-pills > li.active > a:hover,
 +.ng-wizard .nav-pills > li.active > a:focus {
 +  border-color: transparent !important;
-+  border-radius: $mc-md-pill !important;
++  border-radius: $mc-radius-pill !important;
 +  outline: 0 !important;
 +}
 +
 +.ng-wizard .nav-pills > li.active > a:focus-visible {
-+  box-shadow: 0 0 0 3px rgba($brand-primary, .14);
++  outline: $mc-focus-outline;
++  outline-offset: $mc-focus-offset;
 +}
 +
 +// Transfer actions are icon-only controls. A stable box plus zero padding
@@ -3864,7 +3886,7 @@ index 000000000..16074de88
 +  min-height: 36px !important;
 +  padding: 0 !important;
 +  line-height: 0 !important;
-+  border-radius: $mc-md-pill !important;
++  border-radius: $mc-radius-pill !important;
 +  align-items: center !important;
 +  justify-content: center !important;
 +}
@@ -3901,13 +3923,15 @@ index 000000000..16074de88
 +.ng-wizard .metadata-tree .metadata-tree-item-button {
 +  width: 36px !important; min-width: 36px !important;
 +  height: 36px !important; min-height: 36px !important;
-+  padding: 0 !important; border-radius: 999px !important;
++  padding: 0 !important; border-radius: $mc-radius-pill !important;
 +  display: inline-flex !important; align-items: center !important; justify-content: center !important;
-+  background: #dc2626 !important; border-color: transparent !important; color: #fff !important;
++  background: var(--mc-tr-bg) !important; border-color: var(--mc-tr-border) !important;
++  color: var(--mc-tr-fg) !important;
++  --mc-tr-bg: #{$mc-surface}; --mc-tr-fg: #{$mc-err-strong}; --mc-tr-border: #{$mc-err-border};
 +}
 +.ng-wizard .metadata-tree .input-group-btn > .btn.btn-default:hover,
 +.ng-wizard .metadata-tree .metadata-tree-item-button:hover {
-+  background: #b91c1c !important;
++  --mc-tr-bg: #{$mc-err-soft}; --mc-tr-border: #{$mc-err};
 +}
 +
 +// Overview uses .mc-launch-btn while tables use .btn-launch. Keep both on the
@@ -3920,12 +3944,12 @@ index 000000000..16074de88
 +  justify-content: center !important;
 +  gap: 7px !important;
 +  box-sizing: border-box;
-+  height: 36px !important;
-+  min-height: 36px !important;
++  height: auto !important;
++  min-height: $mc-btn-h !important;
 +  padding: 0 14px !important;
 +  border-width: 1px !important;
-+  border-radius: $mc-md-pill !important;
-+  font-size: 14px !important;
++  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) !important;
++  font-size: $mc-fs-label !important;
 +  font-weight: 600 !important;
 +  line-height: 20px !important;
 +  white-space: nowrap;
@@ -3959,37 +3983,48 @@ index 000000000..16074de88
 +// MD3 wizard/dialog styling. Presentation only: no DOM, workflow, action
 +// order, or Angular state is changed.
 +.modal .modal-content {
-+  border-radius: 12px !important;    // match the card radius across the theme
-+  box-shadow: 0 24px 64px rgba(15, 23, 42, .28);
++  border-radius: $mc-radius-card !important;    // match the card radius across the theme
++  box-shadow: $mc-shadow-modal;
 +}
 +
 +.modal .modal-header {
 +  min-height: 56px;
-+  padding: 16px 20px;
++  padding: 14px 20px;
 +  border-bottom-color: $mc-border;
 +}
 +
++// §2 icon button: round 32px close with a hairline border.
 +.modal .modal-header .close {
 +  display: inline-flex;
 +  align-items: center;
 +  justify-content: center;
-+  width: 40px;
-+  height: 40px;
-+  margin: -8px -8px -8px 8px;
++  width: $mc-icon-btn;
++  height: $mc-icon-btn;
++  margin: -4px -4px -4px 8px;
 +  padding: 0;
++  border: 1px solid $mc-border;
 +  border-radius: 50%;
++  background: $mc-surface;
++  color: $mc-text-2;
++  opacity: 1;
++  text-shadow: none;
++
++  &:hover {
++    background: $mc-surface-2;
++    border-color: $mc-border-hover;
++  }
 +}
 +
 +.modal .modal-header .close:focus-visible {
-+  outline: 0;
-+  box-shadow: 0 0 0 3px rgba($brand-primary, .14);
++  outline: $mc-focus-outline;
++  outline-offset: $mc-focus-offset;
 +}
 +
 +.modal .modal-footer {
 +  min-height: 64px;
 +  padding: 12px 20px;
-+  border-bottom-left-radius: 12px;
-+  border-bottom-right-radius: 12px;
++  border-bottom-left-radius: $mc-radius-card;
++  border-bottom-right-radius: $mc-radius-card;
 +}
 +
 +.modal .btn,
@@ -4005,10 +4040,10 @@ index 000000000..16074de88
 +.modal select,
 +.ng-wizard select,
 +.workflow.static_page select {
-+  min-height: 40px;
-+  padding-left: 14px;
-+  padding-right: 14px;
-+  border-radius: 12px;
++  min-height: $mc-input-h;
++  padding-left: 12px;
++  padding-right: 12px;
++  border-radius: $mc-radius-control;
 +}
 +
 +// Keep Horizon's native/select-widget rendering intact. Only restore the full
@@ -4016,13 +4051,13 @@ index 000000000..16074de88
 +.modal select.form-control:not([multiple]),
 +.ng-wizard select.form-control:not([multiple]),
 +.workflow.static_page select.form-control:not([multiple]) {
-+  border: 1px solid #cbd5e1 !important;
++  border: 1px solid $mc-border-ctl !important;
 +}
 +
 +.modal select.form-control:not([multiple]):focus,
 +.ng-wizard select.form-control:not([multiple]):focus,
 +.workflow.static_page select.form-control:not([multiple]):focus {
-+  border-color: $brand-primary !important;
++  border-color: $mc-accent !important;
 +}
 +
 +// ThemableSelectWidget hides the native <select> and renders this wrapper.
@@ -4032,7 +4067,7 @@ index 000000000..16074de88
 +.ng-wizard .form-group .themable-select.form-control {
 +  position: relative;
 +  border: 0 !important;
-+  border-radius: 12px !important;
++  border-radius: $mc-radius-control !important;
 +  box-shadow: none !important;
 +}
 +
@@ -4042,8 +4077,8 @@ index 000000000..16074de88
 +  position: absolute;
 +  z-index: 2;
 +  inset: 0;
-+  border: 1px solid #cbd5e1;
-+  border-radius: 12px;
++  border: 1px solid $mc-border-ctl;
++  border-radius: $mc-radius-control;
 +  pointer-events: none;
 +}
 +
@@ -4051,7 +4086,7 @@ index 000000000..16074de88
 +.modal .form-group .themable-select.form-control.open::after,
 +.ng-wizard .form-group .themable-select.form-control:focus-within::after,
 +.ng-wizard .form-group .themable-select.form-control.open::after {
-+  border: 2px solid $brand-primary;
++  border: 2px solid $mc-accent;
 +}
 +
 +.modal .form-group .themable-select.form-control > .btn,
@@ -4059,7 +4094,7 @@ index 000000000..16074de88
 +  position: relative;
 +  z-index: 1;
 +  border: 0 !important;
-+  border-radius: 12px !important;
++  border-radius: $mc-radius-control !important;
 +  outline: 0 !important;
 +  box-shadow: none !important;
 +}
@@ -4076,9 +4111,9 @@ index 000000000..16074de88
 +.ng-wizard .form-group .themable-select.form-control > .btn:active,
 +.ng-wizard .form-group .themable-select.form-control > .btn.active,
 +.ng-wizard .form-group .themable-select.form-control.open > .btn {
-+  background-color: #fff !important;
++  background-color: $mc-surface !important;
 +  border-color: transparent !important;
-+  color: $text-color !important;
++  color: $mc-text !important;
 +  outline: 0 !important;
 +  box-shadow: none !important;
 +}
@@ -4093,11 +4128,11 @@ index 000000000..16074de88
 +.ng-wizard filter-select .input-group-btn > .btn.dropdown-toggle,
 +.modal .form-group filter-select .btn.dropdown-toggle,
 +.ng-wizard .form-group filter-select .btn.dropdown-toggle {
-+  height: 40px !important;
-+  min-height: 40px !important;
++  height: $mc-input-h !important;
++  min-height: $mc-input-h !important;
 +  width: 44px;
 +  padding: 0;
-+  border-radius: 0 12px 12px 0 !important;
++  border-radius: 0 $mc-radius-control $mc-radius-control 0 !important;
 +  display: inline-flex;
 +  align-items: center;
 +  justify-content: center;
@@ -4111,7 +4146,7 @@ index 000000000..16074de88
 +  height: 16px;
 +  border: 0;
 +  vertical-align: middle;
-+  background-color: #334155;
++  background-color: $mc-text-2;
 +  -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") center/contain no-repeat;
 +  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>") center/contain no-repeat;
 +}
@@ -4123,18 +4158,18 @@ index 000000000..16074de88
 +.modal .form-group filter-select .btn.dropdown-toggle:focus,
 +.ng-wizard .form-group filter-select .btn.dropdown-toggle:hover,
 +.ng-wizard .form-group filter-select .btn.dropdown-toggle:focus {
-+  background-color: #fff !important;
++  background-color: $mc-surface !important;
 +}
 +.modal .form-group filter-select .btn.dropdown-toggle:hover .caret,
 +.ng-wizard .form-group filter-select .btn.dropdown-toggle:hover .caret {
-+  background-color: $brand-primary;
++  background-color: $mc-accent;
 +}
 +
 +// filter-select opens a table picker; hovering an option row recolours only its
 +// text to primary (no fill), so choosing reads clearly without a heavy highlight.
 +.modal .form-group filter-select .dropdown-menu tbody > tr:hover > td,
 +.ng-wizard .form-group filter-select .dropdown-menu tbody > tr:hover > td {
-+  color: $brand-primary !important;
++  color: $mc-accent !important;
 +  background-color: transparent !important;
 +}
 +
@@ -4157,19 +4192,19 @@ index 000000000..16074de88
 +}
 +.modal .form-group select.form-control:hover,
 +.ng-wizard .form-group select.form-control:hover {
-+  border-color: #94a3b8 !important;
++  border-color: $mc-border-hover !important;
 +}
 +.modal .form-group select.form-control option,
 +.ng-wizard .form-group select.form-control option {
-+  background: #fff;
-+  color: #334155;
++  background: $mc-surface;
++  color: $mc-text-2;
 +}
 +.modal .form-group select.form-control option:checked,
 +.modal .form-group select.form-control option:hover,
 +.ng-wizard .form-group select.form-control option:checked,
 +.ng-wizard .form-group select.form-control option:hover {
-+  background: rgba(37, 99, 235, .14);
-+  color: #1d4ed8;
++  background: rgba($mc-accent, .14);
++  color: $mc-accent-hover;
 +}
 +
 +// A themable-select inside an .input-group (e.g. Create User's Primary Project,
@@ -4204,10 +4239,10 @@ index 000000000..16074de88
 +  display: inline-flex;
 +  align-items: center;
 +  justify-content: center;
-+  min-height: 40px;
++  min-height: $mc-btn-h;
 +  margin: 0;
 +  padding: 0 14px;
-+  border-radius: 999px !important;
++  border-radius: $mc-radius-pill !important;
 +  font-weight: 600;
 +}
 +
@@ -4253,18 +4288,18 @@ index 000000000..16074de88
 +.modal .themable-select .dropdown-menu > li > a {
 +  display: block;
 +  border: 0;
-+  border-radius: 999px;
++  border-radius: $mc-radius-sm;
 +  margin: 0 5px;
-+  padding: 0 12px;
++  padding: 7px 10px;
 +  font-weight: 400;
-+  line-height: 34px;
++  line-height: 20px;
 +}
 +#content_body .themable-select .dropdown-menu > li > a:hover,
 +#content_body .themable-select .dropdown-menu > li > a:focus,
 +.modal .themable-select .dropdown-menu > li > a:hover,
 +.modal .themable-select .dropdown-menu > li > a:focus {
-+  background-color: rgba(37, 99, 235, .08) !important;
-+  color: #1d4ed8 !important;   // beat the form-group hover rule (same specificity)
++  background-color: $mc-bg !important;
++  color: $mc-text !important;   // beat the form-group hover rule (same specificity)
 +}
 +
 +// Magic-search facet/value popup (Foundation .f-dropdown — the search bar on
@@ -4274,18 +4309,18 @@ index 000000000..16074de88
 +#content_body .f-dropdown > li > a,
 +.modal .f-dropdown > li > a {
 +  display: block;
-+  border-radius: 999px;
++  border-radius: $mc-radius-sm;
 +  margin: 0 5px;
-+  padding: 0 12px;
-+  line-height: 34px;
++  padding: 7px 10px;
++  line-height: 20px;
 +  font-weight: 400;
 +}
 +#content_body .f-dropdown > li > a:hover,
 +#content_body .f-dropdown > li > a:focus,
 +.modal .f-dropdown > li > a:hover,
 +.modal .f-dropdown > li > a:focus {
-+  background-color: rgba(37, 99, 235, .08) !important;
-+  color: #1d4ed8 !important;
++  background-color: $mc-bg !important;
++  color: $mc-text !important;
 +}
 +
 +// Topbar dropdowns — project/region context selection + the user menu — get the
@@ -4297,9 +4332,9 @@ index 000000000..16074de88
 +.mc-region-pill .dropdown-menu li > a,
 +.mc-topbar-right .dropdown-menu li > a,
 +.user-menu .dropdown-menu li > a {
-+  border-radius: 999px;
-+  margin: 1px 6px;
-+  padding: 5px 12px;
++  border-radius: $mc-radius-sm;
++  margin: 1px 4px;
++  padding: 7px 10px;
 +  font-weight: 400;
 +}
 +#context_selection .dropdown-menu li > a:hover,
@@ -4314,8 +4349,8 @@ index 000000000..16074de88
 +.mc-topbar-right .dropdown-menu li > a:focus,
 +.user-menu .dropdown-menu li > a:hover,
 +.user-menu .dropdown-menu li > a:focus {
-+  background-color: rgba(37, 99, 235, .08) !important;
-+  color: #1d4ed8 !important;
++  background-color: $mc-bg !important;
++  color: $mc-text !important;
 +}
 +
 +// Only the current project carries the "selected" check, so its label used to
@@ -4347,37 +4382,38 @@ index 000000000..16074de88
 +
 +#create_user_form .form-group:has(#id_project) .input-group > .input-group-btn {
 +  display: flex;
-+  flex: 0 0 40px;
-+  width: 40px;
++  flex: 0 0 $mc-input-h;
++  width: $mc-input-h;
 +}
 +
 +#create_user_form .form-group:has(#id_project) .ajax-add {
 +  display: inline-flex;
 +  align-items: center;
 +  justify-content: center;
-+  width: 40px;
-+  min-width: 40px;
-+  height: 40px;
-+  min-height: 40px !important;
++  width: $mc-input-h;
++  min-width: $mc-input-h;
++  height: $mc-input-h;
++  min-height: $mc-input-h !important;
 +  padding: 0;
 +  border: 0;
-+  border-radius: 999px !important;
-+  background: #2563eb !important;
-+  color: #fff !important;
++  border-radius: $mc-radius-pill !important;
++  background: $mc-accent !important;
++  color: $mc-on-accent !important;
 +  box-shadow: none !important;
 +}
 +
 +#create_user_form .form-group:has(#id_project) .ajax-add:hover {
-+  background: #1d4ed8 !important;
++  background: $mc-accent-hover !important;
 +}
 +
 +#create_user_form .form-group:has(#id_project) .ajax-add:focus-visible {
-+  outline: 0;
-+  box-shadow: 0 0 0 3px rgba($brand-primary, .18) !important;
++  outline: $mc-focus-outline;
++  outline-offset: $mc-focus-offset;
++  box-shadow: none !important;
 +}
 +
 +#create_user_form .form-group:has(#id_project) .ajax-add .fa-plus::before {
-+  background-color: #fff !important;
++  background-color: $mc-on-accent !important;
 +}
 +
 +// Horizon's numeric field is one 40px input plus two half-height controls.
@@ -4386,7 +4422,7 @@ index 000000000..16074de88
 +.ng-wizard .themable-spinner {
 +  display: flex;
 +  align-items: stretch;
-+  height: 40px;
++  height: $mc-input-h;
 +}
 +
 +.modal .themable-spinner > .form-control,
@@ -4394,7 +4430,7 @@ index 000000000..16074de88
 +  flex: 1 1 auto;
 +  width: 1% !important;
 +  min-width: 0;
-+  height: 40px !important;
++  height: $mc-input-h !important;
 +  border-top-right-radius: 0;
 +  border-bottom-right-radius: 0;
 +}
@@ -4404,7 +4440,7 @@ index 000000000..16074de88
 +  display: block;
 +  flex: 0 0 32px;
 +  width: 32px;
-+  height: 40px;
++  height: $mc-input-h;
 +}
 +
 +.modal .themable-spinner .input-group-btn-vertical-container,
@@ -4412,12 +4448,12 @@ index 000000000..16074de88
 +  display: flex;
 +  flex-direction: column;
 +  width: 32px;
-+  height: 40px;
++  height: $mc-input-h;
 +}
 +
 +.modal .themable-spinner .btn-container,
 +.ng-wizard .themable-spinner .btn-container {
-+  flex: 0 0 20px;
++  flex: 0 0 19px;
 +  width: 32px;
 +  height: 20px;
 +}
@@ -4429,23 +4465,23 @@ index 000000000..16074de88
 +  justify-content: center;
 +  width: 32px !important;
 +  min-width: 32px !important;
-+  height: 20px !important;
-+  min-height: 20px !important;
++  height: 19px !important;
++  min-height: 19px !important;
 +  margin-left: -1px;
 +  padding: 0 !important;
-+  border-color: #cbd5e1;
++  border-color: $mc-border-ctl;
 +  border-radius: 0 !important;
 +  line-height: 1 !important;
 +}
 +
 +.modal .themable-spinner .spinner-up,
 +.ng-wizard .themable-spinner .spinner-up {
-+  border-top-right-radius: 12px !important;
++  border-top-right-radius: $mc-radius-control !important;
 +}
 +
 +.modal .themable-spinner .spinner-down,
 +.ng-wizard .themable-spinner .spinner-down {
-+  border-bottom-right-radius: 12px !important;
++  border-bottom-right-radius: $mc-radius-control !important;
 +}
 +
 +.modal .themable-spinner .hz-spinner-icon-up,
@@ -4467,20 +4503,19 @@ index 000000000..16074de88
 +.ng-wizard input[type="radio"] {
 +  width: 18px;
 +  height: 18px;
-+  accent-color: $brand-primary;
++  accent-color: $mc-accent;
 +}
 +
 +.modal input[type="file"]::file-selector-button,
 +.ng-wizard input[type="file"]::file-selector-button {
 +  box-sizing: border-box;
-+  height: 40px;
-+  min-height: 40px;
++  min-height: $mc-input-h;
 +  margin: 0 10px 0 0;
 +  padding: 0 14px;
-+  border: 1px solid #cbd5e1;
-+  border-radius: $mc-md-pill;
-+  background: #fff;
-+  color: $text-color;
++  border: 1px solid $mc-border-ctl;
++  border-radius: $mc-radius-control;
++  background: $mc-surface;
++  color: $mc-text;
 +  font: inherit;
 +  font-weight: 600;
 +  vertical-align: middle;
@@ -4488,30 +4523,30 @@ index 000000000..16074de88
 +
 +.modal .has-success .control-label,
 +.ng-wizard .has-success .control-label {
-+  color: $text-color;
++  color: $mc-text;
 +}
 +
 +.modal .has-success .form-control,
 +.ng-wizard .has-success .form-control {
-+  border-color: #cbd5e1;
++  border-color: $mc-ok;
 +  box-shadow: none;
 +}
 +
 +.modal .has-success .form-control:focus,
 +.ng-wizard .has-success .form-control:focus {
-+  border-color: $brand-primary;
-+  box-shadow: 0 0 0 3px rgba($brand-primary, .14);
++  border-color: $mc-ok;
++  box-shadow: $mc-focus-ring-ctl;
 +}
 +
 +.modal .has-error .form-control:focus,
 +.ng-wizard .has-error .form-control:focus {
-+  box-shadow: 0 0 0 3px rgba(220, 38, 38, .14);
++  box-shadow: $mc-focus-ring-err;
 +}
 +
 +.ng-wizard .help-toggle,
 +.modal .help-toggle {
-+  width: 40px;
-+  height: 40px;
++  width: $mc-icon-btn;
++  height: $mc-icon-btn;
 +}
 +
 +// Metadata and scheduler-hint trees still use Bootstrap's 34px feedback box
@@ -4528,13 +4563,13 @@ index 000000000..16074de88
 +  flex: 0 0 50%;
 +  float: none;
 +  width: 50%;
-+  min-height: 40px;
++  min-height: $mc-input-h;
 +}
 +
 +.ng-wizard .metadata-tree .panel-heading .v-align > strong {
 +  display: flex;
 +  align-items: center;
-+  min-height: 40px;
++  min-height: $mc-input-h;
 +  line-height: 20px;
 +}
 +
@@ -4547,7 +4582,7 @@ index 000000000..16074de88
 +}
 +
 +.ng-wizard .metadata-tree .has-feedback .form-control {
-+  height: 40px !important;
++  height: $mc-input-h !important;
 +  padding-right: 44px !important;
 +}
 +
@@ -4557,12 +4592,12 @@ index 000000000..16074de88
 +  justify-content: center;
 +  top: 0 !important;
 +  right: 0 !important;
-+  width: 40px !important;
-+  height: 40px !important;
++  width: $mc-input-h !important;
++  height: $mc-input-h !important;
 +  margin: 0 !important;
-+  color: #64748b;
++  color: $mc-text-muted;
 +  font-size: 18px !important;
-+  line-height: 40px !important;
++  line-height: $mc-input-h !important;
 +  pointer-events: none;
 +}
 +
@@ -4577,13 +4612,13 @@ index 000000000..16074de88
 +.modal .membership .form-group.has-feedback,
 +.ng-wizard .membership .form-group.has-feedback {
 +  position: relative;
-+  min-height: 40px;
++  min-height: $mc-input-h;
 +  margin-bottom: 0;
 +}
 +
 +.modal .membership .form-group.has-feedback > .form-control,
 +.ng-wizard .membership .form-group.has-feedback > .form-control {
-+  height: 40px !important;
++  height: $mc-input-h !important;
 +  padding-right: 40px !important;
 +}
 +
@@ -4594,8 +4629,8 @@ index 000000000..16074de88
 +  justify-content: center;
 +  top: 0 !important;
 +  right: 0 !important;
-+  width: 40px !important;
-+  height: 40px !important;
++  width: $mc-input-h !important;
++  height: $mc-input-h !important;
 +  margin: 0 !important;
 +  font-size: 18px !important;
 +  line-height: 1 !important;
@@ -4633,8 +4668,8 @@ index 000000000..16074de88
 +  flex: 0 0 auto;
 +  width: auto !important;
 +  max-width: none;
-+  height: 40px;
-+  min-height: 40px;
++  height: $mc-input-h;
++  min-height: $mc-input-h;
 +  box-sizing: border-box;
 +  display: inline-flex;
 +  align-items: center;
@@ -4650,8 +4685,8 @@ index 000000000..16074de88
 +  flex: 1 1 auto;
 +  width: 1%;
 +  min-width: 0;
-+  border-top-right-radius: 8px !important;
-+  border-bottom-right-radius: 8px !important;
++  border-top-right-radius: $mc-radius-control !important;
++  border-bottom-right-radius: $mc-radius-control !important;
 +}
 +
 +.ng-wizard .metadata-tree .metadata-list-group > .list-group-item >
@@ -4697,8 +4732,8 @@ index 000000000..16074de88
 +}
 +
 +.ng-wizard .metadata-tree .metadata-tree-item > .input-group > .input-group-addon {
-+  height: 40px;
-+  min-height: 40px;
++  height: $mc-input-h;
++  min-height: $mc-input-h;
 +  box-sizing: border-box;
 +  display: inline-flex;
 +  align-items: center;
@@ -4711,8 +4746,8 @@ index 000000000..16074de88
 +  flex: 1 1 auto;
 +  width: 1%;
 +  min-width: 0;
-+  border-top-right-radius: 8px !important;
-+  border-bottom-right-radius: 8px !important;
++  border-top-right-radius: $mc-radius-control !important;
++  border-bottom-right-radius: $mc-radius-control !important;
 +}
 +
 +.ng-wizard .metadata-tree .metadata-tree-item > .input-group > .input-group-btn {
@@ -4822,30 +4857,30 @@ index 000000000..16074de88
 +.modal .hz-magic-search-bar .magic-search,
 +.modal .hz-magic-search-bar .search-bar,
 +.modal .hz-magic-search-bar .search-input {
-+  height: 40px !important;
-+  min-height: 40px !important;
-+  max-height: 40px !important;
++  height: $mc-search-h !important;
++  min-height: $mc-search-h !important;
++  max-height: $mc-search-h !important;
 +}
 +
 +.modal .form-group.has-feedback > .form-control-feedback.fa-check,
 +.modal .form-group.has-feedback > .form-control-feedback.fa-times,
 +.ng-wizard .form-group.has-feedback > .form-control-feedback.fa-check,
 +.ng-wizard .form-group.has-feedback > .form-control-feedback.fa-times {
-+  width: 40px !important;
-+  height: 40px !important;
-+  line-height: 40px !important;
++  width: $mc-input-h !important;
++  height: $mc-input-h !important;
++  line-height: $mc-input-h !important;
 +}
 +
 +.ng-wizard .nav-pills > li:not(.active) > a:hover {
-+  background: rgba($brand-primary, .08) !important;
-+  color: $brand-primary;
++  background: rgba($mc-accent, .08) !important;
++  color: $mc-accent;
 +}
 +
 +.ng-wizard .nav-pills > li:not(.active) > a:focus:not(:focus-visible),
 +.ng-wizard .nav-pills > li:not(.active) > a:active:not(:focus-visible) {
 +  background: transparent !important;
 +  border-color: transparent !important;
-+  color: #64748b;
++  color: $mc-text-muted;
 +  outline: 0 !important;
 +  box-shadow: none !important;
 +}
@@ -4885,8 +4920,9 @@ index 000000000..16074de88
 +.nav-pills > li > a:focus-visible,
 +#sidebar a.openstack-panel:focus-visible,
 +.ng-wizard .nav-pills > li > a:focus-visible {
-+  outline: 0 !important;
-+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px $brand-primary !important;
++  outline: $mc-focus-outline !important;
++  outline-offset: $mc-focus-offset;
++  box-shadow: none !important;
 +}
 +
 +// ThemableSelectWidget uses a button inside an outlined wrapper. Put the focus
@@ -4898,7 +4934,7 @@ index 000000000..16074de88
 +.ng-wizard .form-group .themable-select.form-control.open,
 +#content_body .themable-select.form-control:focus-within,
 +#content_body .themable-select.form-control.open {
-+  border-color: $brand-primary !important;
++  border-color: $mc-accent !important;
 +  outline: 0 !important;
 +  box-shadow: none !important;
 +}
@@ -4906,7 +4942,7 @@ index 000000000..16074de88
 +.modal .form-group .themable-select.form-control:has(> .btn:focus-visible),
 +.ng-wizard .form-group .themable-select.form-control:has(> .btn:focus-visible),
 +#content_body .themable-select.form-control:has(> .btn:focus-visible) {
-+  box-shadow: 0 0 0 3px rgba($brand-primary, .14) !important;
++  box-shadow: $mc-focus-ring-ctl !important;
 +}
 +
 +.themable-select.form-control > .btn:focus,
@@ -4937,16 +4973,18 @@ index 000000000..16074de88
 +// =====================================================================
 +//  MD3 typography + dense data-table rhythm
 +// =====================================================================
++// §3 type scale from the tokens (page 22, section 15, body 13, caption 12,
++// overline 11).
 +:root {
-+  --mc-type-page-size: 22px;
++  --mc-type-page-size: #{$mc-fs-page};
 +  --mc-type-page-line: 28px;
-+  --mc-type-title-size: 16px;
-+  --mc-type-title-line: 24px;
-+  --mc-type-body-size: 14px;
++  --mc-type-title-size: #{$mc-fs-section};
++  --mc-type-title-line: 22px;
++  --mc-type-body-size: #{$mc-fs-body};
 +  --mc-type-body-line: 20px;
-+  --mc-type-label-size: 12px;
++  --mc-type-label-size: #{$mc-fs-caption};
 +  --mc-type-label-line: 16px;
-+  --mc-type-caption-size: 11px;
++  --mc-type-caption-size: #{$mc-fs-overline};
 +  --mc-type-caption-line: 16px;
 +  --mc-type-metric-size: 28px;
 +  --mc-type-metric-line: 36px;
@@ -5026,9 +5064,9 @@ index 000000000..16074de88
 +
 +#content_body .table > thead > tr > th {
 +  padding: 10px;
-+  font-size: var(--mc-type-label-size);
++  font-size: var(--mc-type-caption-size);
 +  line-height: var(--mc-type-label-line);
-+  letter-spacing: 0;
++  letter-spacing: .04em;
 +  white-space: nowrap;
 +}
 +
@@ -5048,12 +5086,12 @@ index 000000000..16074de88
 +#content_body pre.logs {
 +  margin: 12px 0 0;
 +  padding: 16px 18px;
-+  background: #f8fafc;
-+  color: $text-color;
-+  border: 1px solid $mc-border;
-+  border-radius: 12px;
-+  box-shadow: $mc-shadow;
-+  font-size: 13px;
++  background: $mc-code-bg;
++  color: $mc-code-fg;
++  border: 1px solid $mc-code-bg;
++  border-radius: $mc-radius-card;
++  box-shadow: $mc-shadow-card;
++  font-size: $mc-fs-caption;
 +  line-height: 1.55;
 +  overflow-x: auto;
 +}
@@ -5066,7 +5104,7 @@ index 000000000..16074de88
 +  vertical-align: middle;
 +  margin-right: 6px;
 +  font-weight: 600;
-+  color: $text-color;
++  color: $mc-text;
 +}
 +
 +#content_body #tail_length input[type="text"] {
@@ -5075,19 +5113,19 @@ index 000000000..16074de88
 +  margin: 0 8px;
 +  padding: 0 12px;
 +  vertical-align: middle;
-+  border: 1px solid #cbd5e1;
-+  border-radius: 8px;
-+  background: #fff;
++  border: 1px solid $mc-border-ctl;
++  border-radius: $mc-radius-control;
++  background: $mc-surface;
 +  box-shadow: none;
 +  font-size: 14px;
 +  line-height: 30px;
-+  color: $text-color;
++  color: $mc-text;
 +}
 +
 +#content_body #tail_length input[type="text"]:focus {
 +  outline: 0;
-+  border-color: $brand-primary;
-+  box-shadow: 0 0 0 3px rgba($brand-primary, .14);
++  border-color: $mc-accent;
++  box-shadow: $mc-focus-ring-ctl;
 +}
 +
 +// Instance Console tab — card the pane ONLY once it's loaded, i.e. once it
@@ -5102,8 +5140,8 @@ index 000000000..16074de88
 +  padding: 20px;
 +  background: $mc-surface;
 +  border: 1px solid $mc-border;
-+  border-radius: 12px;
-+  box-shadow: $mc-shadow;
++  border-radius: $mc-radius-card;
++  box-shadow: $mc-shadow-card;
 +  box-sizing: border-box;
 +}
 +
@@ -5122,7 +5160,7 @@ index 000000000..16074de88
 +  display: block;
 +  width: 100% !important;
 +  height: 600px !important;
-+  background: #0f172a;
++  background: $mc-code-bg;
 +  border: 1px solid $mc-border;
 +  border-radius: 10px;
 +  box-sizing: border-box;
@@ -5132,7 +5170,7 @@ index 000000000..16074de88
 +#instance_details__console > .well {
 +  margin: 0;
 +  padding: 18px;
-+  background: #f8fafc;
++  background: $mc-surface-2;
 +  border: 1px solid $mc-border;
 +  border-radius: 10px;
 +  box-shadow: none;
@@ -5145,7 +5183,7 @@ index 000000000..16074de88
 +
 +  #instance_details__console > #console_embed {
 +    height: 460px !important;
-+    border-radius: 8px;
++    border-radius: $mc-radius-control;
 +  }
 +}
 +
@@ -5214,33 +5252,33 @@ index 000000000..16074de88
 +// ============================================================================
 +#content_body .table_wrapper table > tbody > tr > td,
 +#content_body table.table-rsp > tbody > tr > td {
-+  padding-top: 14px;
-+  padding-bottom: 14px;
-+  border-bottom: 1px solid #eef2f7;      // low-emphasis divider (outline-variant)
++  padding-top: $table-cell-padding;
++  padding-bottom: $table-cell-padding;
++  border-bottom: 1px solid $mc-divider;      // low-emphasis divider (outline-variant)
 +  transition: background-color .12s ease;
 +}
-+// MD3 state layer: hover washes the row with a faint primary tint, not grey.
++// §3 hover = $mc-bg (above the stripes, below selection / warning).
 +#content_body .table_wrapper table > tbody > tr:hover > td,
 +#content_body table.table-rsp > tbody > tr:hover > td {
-+  background-color: rgba(37, 99, 235, .06) !important;
++  background-color: $mc-bg !important;
 +}
 +// MD3 selected container: a checked (or Angular .st-selected) row tints primary.
 +#content_body .table_wrapper table > tbody > tr:has(td.multi_select_column input:checked) > td,
 +#content_body table.table-rsp > tbody > tr:has(td.multi_select_column input:checked) > td,
 +#content_body table.table-rsp > tbody > tr.st-selected > td {
-+  background-color: rgba(37, 99, 235, .10) !important;
++  background-color: rgba($mc-accent, .10) !important;
 +}
 +// Primary-accent selection checkbox.
 +#content_body .table_wrapper table .multi_select_column input[type="checkbox"],
 +#content_body table.table-rsp .multi_select_column input[type="checkbox"] {
-+  accent-color: #2563eb;
++  accent-color: $mc-accent;
 +}
 +// While a row's action menu is open the pointer still sits on that row, so the
 +// hover state layer would leave it a different colour from the rest. Keep every
 +// row one uniform colour whenever an action dropdown is open.
 +#content_body .table_wrapper table > tbody > tr:has(td.actions_column .btn-group.open) > td,
 +#content_body table.table-rsp > tbody > tr:has(td.actions_column .btn-group.open) > td {
-+  background-color: #fff !important;
++  background-color: $mc-surface !important;
 +}
 +// The empty "No items" row is its own MD3 state (icon + message) — no divider.
 +#content_body .table_wrapper table:has(tbody tr.empty) > tbody > tr.empty > td,
@@ -5374,7 +5412,7 @@ index 000000000..16074de88
 +  .transfer-available,
 +  .transfer-allocated {
 +    border: 1px solid $mc-border;
-+    border-radius: 12px;
++    border-radius: $mc-radius-card;
 +    box-sizing: border-box;
 +  }
 +
@@ -5484,7 +5522,7 @@ index 000000000..16074de88
 +  .security-group-details {
 +    margin: 4px 0;
 +    border: 1px solid $mc-border;
-+    border-radius: 8px;
++    border-radius: $mc-radius-control;
 +    border-collapse: separate;
 +    border-spacing: 0;
 +
@@ -5508,7 +5546,7 @@ index 000000000..16074de88
 +  width: 100%;
 +  margin: 0 0 16px;
 +  border: 1px solid $mc-border;
-+  border-radius: 12px;
++  border-radius: $mc-radius-card;
 +  border-collapse: separate;
 +  border-spacing: 0;
 +
@@ -5682,7 +5720,7 @@ index 000000000..16074de88
 +    padding: 0;
 +    border: 1px solid $mc-border;
 +    border-radius: 10px;
-+    background: #fff;
++    background: $mc-surface;
 +    flex: 0 0 auto;
 +  }
 +
@@ -5691,7 +5729,7 @@ index 000000000..16074de88
 +    width: 18px;
 +    height: 2px;
 +    border-radius: 2px;
-+    background: #334155;
++    background: $mc-text-2;
 +  }
 +
 +  .navbar.navbar-default.navbar-fixed-top #sidebar-toggle .icon-bar + .icon-bar {
@@ -5745,10 +5783,10 @@ index 000000000..16074de88
 +    float: none;
 +    width: auto;
 +    margin-top: 4px;
-+    background-color: #fff !important;
++    background-color: $mc-surface !important;
 +    border: 1px solid $mc-border !important;
-+    border-radius: 12px !important;
-+    box-shadow: $mc-shadow !important;
++    border-radius: $mc-radius-card !important;
++    box-shadow: $mc-shadow-card !important;
 +  }
 +
 +  .navbar.navbar-default.navbar-fixed-top .navbar-nav .open > .dropdown-menu > li > a {
@@ -5782,9 +5820,9 @@ index 000000000..16074de88
 +body#splash {
 +  min-height: 100vh;
 +  background:
-+    radial-gradient(900px circle at 14% 12%, rgba(37, 99, 235, .16), transparent 42%),
-+    radial-gradient(860px circle at 88% 82%, rgba(37, 99, 235, .08), transparent 46%),
-+    linear-gradient(160deg, #f8fafc 0%, #e8eef7 100%);
++    radial-gradient(900px circle at 14% 12%, rgba($mc-accent, .16), transparent 42%),
++    radial-gradient(860px circle at 88% 82%, rgba($mc-accent, .08), transparent 46%),
++    linear-gradient(160deg, $mc-surface-2 0%, $mc-bg-deep 100%);
 +  background-attachment: fixed;
 +}
 +
@@ -5813,10 +5851,10 @@ index 000000000..16074de88
 +    position: relative;
 +    margin: 0;
 +    overflow: hidden;
-+    background: rgba(255, 255, 255, .94);
-+    border: 1px solid rgba(203, 213, 225, .72);
++    background: rgba($mc-surface, .94);
++    border: 1px solid rgba($mc-border-ctl, .72);
 +    border-radius: 28px;
-+    box-shadow: 0 18px 48px rgba(15, 23, 42, .18), 0 8px 20px rgba(15, 23, 42, .10);
++    box-shadow: 0 18px 48px rgba($mc-text, .18), 0 8px 20px rgba($mc-text, .10);
 +    animation: mc-rise .24s cubic-bezier(.2, 0, 0, 1);
 +
 +    &::before {
@@ -5826,7 +5864,7 @@ index 000000000..16074de88
 +      left: 0;
 +      right: 0;
 +      height: 5px;
-+      background: $brand-primary;
++      background: $mc-accent;
 +    }
 +  }
 +
@@ -5860,8 +5898,8 @@ index 000000000..16074de88
 +    min-height: 64px;
 +    padding: 0 10px;
 +    border-radius: 24px;
-+    background: #f8fafc;
-+    box-shadow: inset 0 0 0 1px rgba(226, 232, 240, .82);
++    background: $mc-surface-2;
++    box-shadow: inset 0 0 0 1px rgba($mc-border, .82);
 +  }
 +
 +  .splash-logo.mc-logo {
@@ -5875,7 +5913,7 @@ index 000000000..16074de88
 +  .login-title {
 +    display: block;
 +    margin: 24px 0 0;
-+    color: $text-color;
++    color: $mc-text;
 +    font-size: 22px;
 +    font-weight: 700;
 +    line-height: 28px;
@@ -5884,7 +5922,7 @@ index 000000000..16074de88
 +
 +  .mc-login-subtitle {
 +    margin: 6px 0 0;
-+    color: #64748b;
++    color: $mc-text-muted;
 +    font-size: 14px;
 +    font-weight: 500;
 +    line-height: 20px;
@@ -5909,7 +5947,7 @@ index 000000000..16074de88
 +  .control-label {
 +    display: block;
 +    margin-bottom: 8px;
-+    color: #334155;
++    color: $mc-text-2;
 +    font-size: 14px;
 +    font-weight: 600;
 +    line-height: 20px;
@@ -5919,31 +5957,31 @@ index 000000000..16074de88
 +    height: auto;
 +    min-height: 56px;
 +    padding: 14px;
-+    color: $text-color;
++    color: $mc-text;
 +    font-size: 14px;
 +    line-height: 20px;
-+    background-color: #f8fafc;
-+    border: 1px solid #cbd5e1;
++    background-color: $mc-surface-2;
++    border: 1px solid $mc-border-ctl;
 +    border-radius: 16px;
 +    box-shadow: none;
-+    caret-color: $brand-primary;
++    caret-color: $mc-accent;
 +    transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
 +
 +    &::placeholder {
-+      color: #94a3b8;
++      color: $mc-text-muted;
 +      opacity: 1;
 +    }
 +
 +    &:hover {
-+      background-color: #fff;
-+      border-color: #94a3b8;
++      background-color: $mc-surface;
++      border-color: $mc-border-hover;
 +    }
 +
 +    &:focus {
-+      background-color: #fff;
-+      border-color: $brand-primary;
++      background-color: $mc-surface;
++      border-color: $mc-accent;
 +      outline: 0;
-+      box-shadow: 0 0 0 4px rgba($brand-primary, .14);
++      box-shadow: 0 0 0 4px rgba($mc-accent, .14);
 +    }
 +  }
 +
@@ -5960,7 +5998,7 @@ index 000000000..16074de88
 +  }
 +
 +  .has-error .form-control {
-+    border-color: $brand-danger;
++    border-color: $mc-err;
 +  }
 +
 +  // Show/hide password button added by static/dashboard/js/mycloud-theme.js; it replaces
@@ -5990,20 +6028,20 @@ index 000000000..16074de88
 +    height: 40px;
 +    margin-top: -20px;
 +    padding: 0;
-+    color: #64748b;
++    color: $mc-text-muted;
 +    background: transparent;
 +    border: 0;
-+    border-radius: 999px;
++    border-radius: $mc-radius-pill;
 +    cursor: pointer;
 +
 +    &:hover {
-+      color: $brand-primary;
-+      background: rgba($brand-primary, .08);
++      color: $mc-accent;
++      background: rgba($mc-accent, .08);
 +    }
 +
 +    &:focus-visible {
 +      outline: 0;
-+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px $brand-primary;
++      box-shadow: 0 0 0 2px $mc-surface, 0 0 0 4px $mc-accent;
 +    }
 +  }
 +
@@ -6018,7 +6056,7 @@ index 000000000..16074de88
 +    margin-top: 16px;
 +    font-size: 14px;
 +    font-weight: 700;
-+    border-radius: 999px;
++    border-radius: $mc-radius-pill;
 +
 +    &.mc-busy {
 +      cursor: not-allowed;
@@ -6031,8 +6069,8 @@ index 000000000..16074de88
 +    display: none;
 +    width: 16px;
 +    height: 16px;
-+    border: 2px solid rgba(255, 255, 255, .45);
-+    border-top-color: #fff;
++    border: 2px solid rgba($mc-surface, .45);
++    border-top-color: $mc-on-accent;
 +    border-radius: 50%;
 +    animation: mc-login-spin .7s linear infinite;
 +  }
@@ -6089,36 +6127,1120 @@ index 000000000..16074de88
 +
 +.ng-wizard .transfer-table .table .btn.fa-arrow-up,
 +.ng-wizard .transfer-table .table .btn.fa-arrow-down {
-+  width: 32px !important;
-+  min-width: 32px !important;
-+  height: 32px !important;
-+  min-height: 32px !important;
++  width: var(--mc-tr-size, 32px) !important;
++  min-width: var(--mc-tr-size, 32px) !important;
++  height: var(--mc-tr-size, 32px) !important;
++  min-height: var(--mc-tr-size, 32px) !important;
++}
++
++// =====================================================================
++//  §2 Buttons & controls (visual spec r2 §2 + amendment B/H)
++//  Heights are min-height + padding so a long translated label is never
++//  clipped; colours derive from the Bootstrap mapping in _variables.scss.
++// =====================================================================
++
++// Modal / wizard footer buttons are pills; every other button keeps the 8px
++// control radius (read through --mc-btn-radius by the radius rule above).
++.modal .modal-footer,
++.workflow.static_page .modal-footer {
++  --mc-btn-radius: #{$mc-radius-pill};
++}
++
++// Toolbar Delete = outlined destructive button. Inside a toolbar dropdown the
++// item keeps the menu look (no border / fill). Confirm dialogs keep the solid
++// Bootstrap .btn-danger (see §7).
++#content_body .table_actions .btn-danger,
++#content_body .hz-dynamic-table-actions .btn-danger {
++  background-color: $mc-surface;
++  border-color: $mc-err-border;
++  color: $mc-err-strong;
++  box-shadow: none;
++
++  &:hover,
++  &:focus {
++    background-color: $mc-err-soft;
++    border-color: $mc-err;
++    color: $mc-err-strong;
++  }
++}
++#content_body .table_actions .dropdown-menu .btn-danger,
++#content_body .hz-dynamic-table-actions .dropdown-menu .btn-danger {
++  background-color: transparent;
++  border-color: transparent;
++}
++
++// Disabled: a filled button fades; an outlined one turns into a quiet shell.
++.btn.disabled,
++.btn[disabled],
++fieldset[disabled] .btn {
++  box-shadow: none;
++  cursor: not-allowed;
++}
++.btn-primary.disabled,
++.btn-primary[disabled],
++.btn-danger.disabled:not(.btn-default),
++.btn-danger[disabled]:not(.btn-default) {
++  opacity: .45;
++}
++.btn-default.disabled,
++.btn-default[disabled],
++fieldset[disabled] .btn-default,
++#content_body .table_actions .btn-danger.disabled,
++#content_body .table_actions .btn-danger[disabled],
++#content_body .hz-dynamic-table-actions .btn-danger[disabled] {
++  opacity: 1;
++  background-color: $mc-surface-2;
++  border-color: $mc-border;
++  color: $mc-text-muted;
++}
++
++// Keyboard focus on links: the same opaque outline as buttons.
++a:focus-visible {
++  outline: $mc-focus-outline;
++  outline-offset: $mc-focus-offset;
++}
++
++// Fields: 38px, 8px radius, control border; focus = accent border + halo.
++.form-control {
++  min-height: $mc-input-h;
++  color: $mc-text;
++
++  &::placeholder { color: $mc-text-muted; }
++
++  &[disabled],
++  &[readonly],
++  fieldset[disabled] & {
++    background-color: $mc-surface-2;
++    color: $mc-text-muted;
++  }
++  &[disabled] { cursor: not-allowed; }
++}
++// Bootstrap gives inputs a fixed height; multi-line controls size to content.
++textarea.form-control,
++select[multiple].form-control {
++  padding: 8px 12px;
++}
++.input-group-addon {
++  min-height: $mc-input-h;
++  background-color: $mc-surface-2;
++  border-color: $mc-border-ctl;
++  color: $mc-text-2;
++}
++
++.has-error .form-control,
++.has-error .themable-select.form-control::after {
++  border-color: $mc-err;
++}
++.has-error .form-control:focus { box-shadow: $mc-focus-ring-err; }
++.has-error .help-block,
++.has-error .control-label,
++.has-error .error { color: $mc-err-fg; }
++.has-success .form-control { border-color: $mc-ok; }
++
++// Native checkbox / radio take the accent; the themable checkbox draws its own
++// box, so give that box the control border and a keyboard focus outline.
++input[type="checkbox"],
++input[type="radio"] {
++  accent-color: $mc-accent;
++}
++.themable-checkbox input[type=checkbox]:focus-visible + label::before {
++  outline: $mc-focus-outline;
++  outline-offset: $mc-focus-offset;
++}
++.themable-checkbox input[type=checkbox][disabled] + label {
++  color: $mc-text-muted;
++  cursor: not-allowed;
++}
++
++// Themable select (Django ThemableSelectWidget) outside modals: same field
++// look as a .form-control; the value stays left, caret right.
++#content_body .themable-select > .btn.dropdown-toggle {
++  min-height: $mc-input-h;
++  background-color: $mc-surface;
++  border-color: $mc-border-ctl;
++  color: $mc-text;
++  font-weight: 400;
++}
++#content_body .table_search .themable-select > .btn.dropdown-toggle {
++  min-height: $mc-search-h;
++}
++
++// Windows high-contrast: let the system paint controls and keep focus visible.
++@media (forced-colors: active) {
++  .btn,
++  .form-control,
++  .mc-stat-badge,
++  .mc-transfer-add,
++  .mc-transfer-remove {
++    forced-color-adjust: auto;
++    border: 1px solid ButtonText;
++  }
++  .btn:focus-visible,
++  a:focus-visible,
++  .form-control:focus {
++    outline: 2px solid Highlight;
++  }
++}
++
++// =====================================================================
++//  §3 Typography, cards and tables (visual spec r2 §3 + amendment C, C45)
++// =====================================================================
++#content_body .page-header h1,
++#content_body .mc-page-title {
++  overflow-wrap: anywhere;
++}
++
++// Numbers line up in every table cell and KPI.
++#content_body .table,
++#content_body .mc-stat-num,
++#content_body .mc-quota-val {
++  font-variant-numeric: tabular-nums;
++}
++
++// Django stripes: even rows $mc-row-alt (= $table-bg-even). Selection,
++// transitional (.warning) and failed (.status_down) rows keep their own
++// colour; hover (above) sits on top of the stripe.
++#content_body .table_wrapper table.datatable > tbody >
++  tr:nth-of-type(even):not(.warning):not(.status_down):not(.empty) > td {
++  background-color: $table-bg-even;
++}
++
++// Name links: one line with an ellipsis; the full text stays in the DOM and
++// the theme JS copies it into title (Django tables only — Angular names wrap).
++#content_body .table_wrapper table.datatable td.anchor {
++  min-width: 0;
++}
++#content_body .table_wrapper table.datatable td.anchor > a {
++  display: inline-block;
++  max-width: $mc-name-max;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++  vertical-align: bottom;
++}
++#content_body .table_wrapper table.datatable td.anchor .btn,
++#content_body .table_wrapper table.datatable td.actions_column .btn-group {
++  flex-shrink: 0;
++}
++
++// Magic-search facet chips: info pill, like the mockup filter chips.
++#content_body .hz-magic-search-bar .item-list .item,
++.modal .hz-magic-search-bar .item-list .item {
++  border-radius: $mc-radius-pill;
++  background-color: $mc-info-bg;
++  color: $mc-info-fg;
++  font-weight: $mc-fw-semi;
++}
++
++// C45 — upstream density for EVERY Django table, not just project Instances:
++// 8px side padding, headers wrap between words, cells never break inside a
++// word (an IP list still wraps at its spaces), names / pills stay on one line.
++// Measured offenders at 1440px: admin #instances, #networks, #metadata_defs.
++#content_body .table_wrapper table.datatable > thead > tr.table_column_header > th,
++#content_body .mc-hv-tabs-shell table.datatable > thead > tr.table_column_header > th {
++  padding-left: 8px;
++  padding-right: 8px;
++  white-space: normal;
++}
++#content_body .table_wrapper table.datatable > tbody > tr > td,
++#content_body .mc-hv-tabs-shell table.datatable > tbody > tr > td {
++  padding-left: 8px;
++  padding-right: 8px;
++  font-size: $mc-fs-body;
++  overflow-wrap: normal;
++  word-break: normal;
++}
++#content_body .table_wrapper table.datatable .mc-stat-badge {
++  white-space: nowrap;
++}
++
++// C45 — tables wider than any card and WITHOUT a multi-item row dropdown
++// scroll inside their card instead of widening the page: the Placement
++// Resource Provider tab (no row actions) and Application Credentials (one
++// Delete button per row, no dropdown to clip). Every other wrapper keeps
++// overflow: visible so row-action menus escape the card (C31).
++#content_body .table_wrapper:has(table#providers),
++#content_body .table_wrapper:has(table#application_credentials) {
++  overflow-x: auto;
++}
++
++// =====================================================================
++//  §4 Overview, Hypervisors, AZ (visual spec r2 §4 + amendment D)
++// =====================================================================
++
++// KPI card: 6px meter under the number (finite quotas only — the template
++// renders no meter for an unlimited quota); badge % stays top-right.
++.mc-stat .mc-stat-meter {
++  height: 6px;
++  margin-top: 12px;
++}
++
++// Usage by AZ: a horizontal table, one row per AZ.
++.mc-az-table-wrap {
++  overflow-x: auto;
++}
++.mc-az-table {
++  width: 100%;
++  border-collapse: separate;
++  border-spacing: 0;
++  font-variant-numeric: tabular-nums;
++
++  > thead > tr > th {
++    padding: 0 12px 8px;
++    border-bottom: 1px solid $mc-border;
++    color: $mc-text-muted;
++    font-size: $mc-fs-overline;
++    font-weight: $mc-fw-bold;
++    letter-spacing: .04em;
++    text-transform: uppercase;
++    white-space: nowrap;
++    text-align: left;
++  }
++
++  > tbody > tr > th,
++  > tbody > tr > td {
++    padding: 10px 12px;
++    border-bottom: 1px solid $mc-divider;
++    vertical-align: middle;
++  }
++
++  > tbody > tr:last-child > th,
++  > tbody > tr:last-child > td {
++    border-bottom: 0;
++  }
++
++  .mc-az-name {
++    max-width: 220px;
++    overflow: hidden;
++    text-overflow: ellipsis;
++    white-space: nowrap;
++    color: $mc-text;
++    font-size: $mc-fs-body;
++    font-weight: $mc-fw-bold;
++  }
++
++  .mc-az-cell {
++    min-width: 120px;
++  }
++
++  .mc-az-val {
++    display: block;
++    margin-bottom: 5px;
++    color: $mc-text-2;
++    font-size: $mc-fs-body;
++    font-weight: $mc-fw-semi;
++    white-space: nowrap;
++  }
++
++  .mc-az-missing {
++    color: $mc-text-muted;
++  }
++
++  .mc-meter {
++    height: 6px;
++  }
++
++  // The "Not assigned" bucket is real usage without a zone: quieter row.
++  .mc-az-unassigned .mc-az-name {
++    color: $mc-text-muted;
++    font-weight: $mc-fw-semi;
++  }
++}
++
++// Usage summary (upstream _usage_summary.html): keep the date form, the five
++// metrics and the CSV action where upstream puts them; only card the metrics.
++.mc-usage-summary .quota-heading {
++  margin: 0 0 12px;
++  font-size: $mc-fs-section;
++  font-weight: $mc-fw-bold;
++}
++.mc-usage-summary #activity {
++  display: grid;
++  grid-auto-columns: minmax(0, 1fr);
++  grid-auto-flow: column;
++  grid-template-rows: auto auto;
++  margin: 16px 0 0;
++  border: 1px solid $mc-border;
++  border-radius: $mc-radius-card;
++  overflow: hidden;
++
++  > dt,
++  > dd {
++    float: none;
++    width: auto;
++    margin: 0;
++    padding: 0 16px;
++    text-align: left;
++    overflow-wrap: anywhere;
++  }
++
++  > dt {
++    padding-top: 12px;
++    color: $mc-text-muted;
++    font-size: $mc-fs-overline;
++    font-weight: $mc-fw-bold;
++    letter-spacing: .04em;
++    text-transform: uppercase;
++    white-space: normal;
++  }
++
++  > dd {
++    padding-bottom: 12px;
++    color: $mc-text;
++    font-size: 20px;
++    font-weight: $mc-fw-bold;
++    font-variant-numeric: tabular-nums;
++  }
++
++  @media (max-width: 767px) {
++    display: block;
++  }
++}
++
++// Hypervisors: 5–6 KPI cards (pCPU only when Placement reports it) on one
++// auto-fit grid, never hidden.
++.mc-hv-stats .mc-stat-grid,
++.mc-hv-stats.mc-key-stats .mc-stat-grid {
++  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
++}
++@media (max-width: 900px) {
++  .mc-hv-stats .mc-stat-grid {
++    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
++  }
++}
++@media (max-width: 640px) {
++  .mc-hv-stats .mc-stat-grid {
++    grid-template-columns: 1fr;
++  }
++}
++.mc-hv-ratio-note {
++  margin-top: 4px;
++  font-size: $mc-fs-caption;
++}
++
++// Meter legend under the host tables.
++.mc-hv-legend {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 8px 18px;
++  margin: 0 0 $mc-section-gap;
++  padding: 0;
++  list-style: none;
++  color: $mc-text-2;
++  font-size: $mc-fs-caption;
++
++  > li {
++    display: inline-flex;
++    align-items: center;
++    gap: 6px;
++  }
++
++  i {
++    width: 18px;
++    height: 6px;
++    border-radius: $mc-radius-pill;
++
++    &.is-ok      { background: $mc-accent; }
++    &.is-warn    { background: $mc-warn; }
++    &.is-danger  { background: $mc-err; }
++    &.is-neutral { background: $mc-neutral; }
++  }
++}
++
++// =====================================================================
++//  §5 Modals, wizards, workflows, widgets (visual spec r2 §5 + amendment E)
++// =====================================================================
++
++// Help column. Django _modal_form.html renders the help text as the second
++// .col-sm-6 of .modal-body > .row (block modal-body-right); only a column
++// without form fields is treated as help. Angular forms use <help-panel>.
++.modal .modal-body > .row > .col-sm-6:last-child:not(:first-child):not(:has(.form-group)),
++.modal .help-panel {
++  padding-top: 12px;
++  padding-bottom: 12px;
++  background: $mc-surface-2;
++  border-left: 1px solid $mc-border;
++  color: $mc-text-2;
++  font-size: $mc-fs-body;
++  line-height: 1.55;
++
++  h3,
++  h4 {
++    margin: 0 0 8px;
++    color: $mc-text-muted;
++    font-size: $mc-fs-overline;
++    font-weight: $mc-fw-bold;
++    letter-spacing: .04em;
++    line-height: 16px;
++    text-transform: uppercase;
++  }
++
++  p { margin: 0 0 10px; }
++}
++
++// Angular wizard step list: a numbered circle before every visible step.
++// Hidden steps (ng-show -> .ng-hide, display:none) do not count. No
++// "completed" check mark (amendment E); the required marker stays.
++.ng-wizard .wizard-nav > ul {
++  counter-reset: mc-step;
++}
++.ng-wizard .wizard-nav > ul > li {
++  counter-increment: mc-step;
++}
++.ng-wizard .wizard-nav > ul > li > a {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  border-radius: $mc-radius-control;
++
++  &::before {
++    content: counter(mc-step);
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++    flex: 0 0 22px;
++    width: 22px;
++    height: 22px;
++    border: 1px solid $mc-border-ctl;
++    border-radius: 50%;
++    background: $mc-surface;
++    color: $mc-text-2;
++    font-size: $mc-fs-caption;
++    font-weight: $mc-fw-bold;
++    line-height: 1;
++  }
++}
++.ng-wizard .wizard-nav > ul > li.active > a::before {
++  border-color: $mc-on-accent;
++  background: $mc-on-accent;
++  color: $mc-accent;
++}
++
++// Transfer tables: compact rows, the Allocated list on a light surface and
++// the "Select one / many" hint as a muted caption.
++.ng-wizard .transfer-table .transfer-allocated {
++  background: $mc-surface-2;
++}
++.ng-wizard .transfer-table .transfer-heading .help-text {
++  color: $mc-text-muted;
++  font-size: $mc-fs-caption;
++}
++
++// Django workflow tabs (.workflow .modal-body > .nav.nav-pills): numbered
++// steps; a step with errors (.error) turns red, .required keeps its "*".
++// The tab bar sticks to the top of the scrolling modal body.
++.workflow .modal-body > .nav.nav-pills {
++  position: sticky;
++  top: 0;
++  z-index: 3;
++  margin-top: -8px;
++  padding-top: 8px;
++  padding-bottom: 8px;
++  background: $mc-surface;
++  counter-reset: mc-wf-step;
++
++  > li {
++    counter-increment: mc-wf-step;
++  }
++
++  > li > a::before {
++    content: counter(mc-wf-step);
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++    width: 20px;
++    height: 20px;
++    margin-right: 8px;
++    border: 1px solid $mc-border-ctl;
++    border-radius: 50%;
++    color: $mc-text-2;
++    font-size: $mc-fs-caption;
++    font-weight: $mc-fw-bold;
++    line-height: 1;
++  }
++
++  > li.active > a::before {
++    border-color: $mc-on-accent;
++    color: $mc-on-accent;
++  }
++
++  > li.error > a {
++    color: $mc-err-fg;
++  }
++
++  > li.error > a::before {
++    border-color: $mc-err;
++    background: $mc-err;
++    color: $mc-on-accent;
++  }
++}
++
++// Membership widget: two outlined columns, header on surface-2.
++.modal .membership .members_title,
++.ng-wizard .membership .members_title {
++  color: $mc-text;
++  font-weight: $mc-fw-bold;
++}
++.modal .membership .member,
++.ng-wizard .membership .member {
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++// Metadata tree: groups, inline values and descriptions on the token scale.
++.ng-wizard .metadata-tree .list-group-item {
++  border-color: $mc-border;
++}
++.ng-wizard .metadata-tree .list-group-item .help-block,
++.ng-wizard .metadata-tree .metadata-tree-item .help-block {
++  margin: 4px 0 0;
++  color: $mc-text-muted;
++  font-size: $mc-fs-caption;
++}
++.ng-wizard .metadata-tree .form-control {
++  border-radius: $mc-radius-control;
++}
++
++// =====================================================================
++//  §6 Detail pages, Log / Console, Settings, Topology (visual spec r2 §6 +
++//  amendment F)
++// =====================================================================
++
++// Detail title: 22/700, wraps anywhere, at most two lines (full text stays
++// in the DOM).
++.page-header.detail-header .detail-title .h1,
++.page-header.detail-header .detail-title h1,
++body.mc-ngdetail .page-header h1 {
++  display: -webkit-box;
++  overflow: hidden;
++  overflow-wrap: anywhere;
++  -webkit-box-orient: vertical;
++  -webkit-line-clamp: 2;
++  font-size: $mc-fs-page;
++  font-weight: $mc-fw-bold;
++}
++
++// Definition lists: muted 120px labels (set above on the instance cards),
++// long values wrap instead of widening the card.
++#content_body dl.dl-horizontal dd,
++#content_body hz-resource-property-list dd {
++  overflow-wrap: anywhere;
++}
++#content_body hz-resource-property-list dt {
++  color: $mc-text-muted;
++  font-weight: $mc-fw-semi;
++}
++
++// Existing pre / code blocks (keys, user data, fingerprints): mono 12 on a
++// light surface, scrolling sideways instead of overflowing. The console log
++// (pre.logs, above) is the dark variant.
++#content_body pre:not(.logs) {
++  max-width: 100%;
++  padding: 10px 12px;
++  border: 1px solid $mc-border;
++  border-radius: $mc-radius-control;
++  background: $mc-surface-2;
++  color: $mc-text;
++  font-size: $mc-fs-caption;
++  line-height: 1.55;
++  overflow: auto;
++}
++#content_body code {
++  padding: 1px 5px;
++  border-radius: $mc-radius-sm;
++  background: $mc-bg;
++  color: $mc-text;
++  font-size: $mc-fs-caption;
++}
++#content_body pre code {
++  padding: 0;
++  background: transparent;
++}
++
++// Settings / Change Password render as a static modal form inside the page:
++// the .modal-content is already a card; give its help column and footer the
++// modal treatment.
++#content_body .static_page .modal-body > .row > .col-sm-6:last-child:not(:first-child):not(:has(.form-group)) {
++  padding-top: 12px;
++  padding-bottom: 12px;
++  background: $mc-surface-2;
++  border-left: 1px solid $mc-border;
++  color: $mc-text-2;
++
++  h3 {
++    margin: 0 0 8px;
++    color: $mc-text-muted;
++    font-size: $mc-fs-overline;
++    font-weight: $mc-fw-bold;
++    letter-spacing: .04em;
++    text-transform: uppercase;
++  }
++}
++#content_body .static_page .modal-footer {
++  --mc-btn-radius: #{$mc-radius-pill};
++  border-top: 1px solid $mc-border;
++  background: $mc-surface-2;
++}
++
++// Network Topology: both renderers (graph #topologyCanvasContainer, SVG
++// #topology_canvas) scroll inside a card; the Small/Normal and view toggles
++// read as one segmented control. Network colours stay upstream.
++#content_body #topologyCanvasContainer,
++#content_body #topology_canvas {
++  max-width: 100%;
++  border: 1px solid $mc-border;
++  border-radius: $mc-radius-card;
++  background: $mc-surface;
++  box-shadow: $mc-shadow-card;
++}
++#content_body #topologyCanvasContainer {
++  overflow: auto;
++}
++#content_body .toggle-view.btn-group > .btn.active,
++#content_body .btn-group[data-toggle="buttons"] > .btn.active {
++  background-color: $mc-accent-soft;
++  border-color: $mc-accent;
++  color: $mc-accent-hover;
++}
++
++// =====================================================================
++//  §7 States, messages, menus, mobile (visual spec r2 §7 + amendment G/H)
++// =====================================================================
++
++// Empty tables (Django tr.empty, Angular .no-rows-help): 14/600 message.
++#content_body .table_wrapper table:has(tbody tr.empty) > tbody > tr.empty > td,
++#content_body table:has(td.no-rows-help) > tbody > tr > td.no-rows-help {
++  color: $mc-text-2;
++  font-size: $mc-fs-lead;
++  font-weight: $mc-fw-semi;
++}
++
++// Spinners: loading modal (.loader / .modal-wait-spinner) in accent.
++.fa-spinner.loader,
++.modal-wait-spinner .fa-spinner,
++.modal.loading .fa-spinner {
++  color: $mc-accent;
++}
++
++// Messages: Django .messages .alert and the Angular <toast> (rendered inside
++// the same horizon/_messages.html block) — white card, 4px status edge,
++// status icon, round close.
++.messages .alert {
++  position: relative;
++  padding: 12px 44px;
++  border: 1px solid $mc-border;
++  border-left: 4px solid $mc-text-muted;
++  border-radius: $mc-radius-menu;
++  background: $mc-surface;
++  box-shadow: $mc-shadow-card;
++  color: $mc-text;
++  font-size: $mc-fs-body;
++
++  &::before {
++    content: "";
++    position: absolute;
++    top: 13px;
++    left: 16px;
++    width: 18px;
++    height: 18px;
++    background-color: currentColor;
++    -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/></svg>") center/contain no-repeat;
++    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/></svg>") center/contain no-repeat;
++  }
++
++  .close {
++    position: absolute;
++    top: 8px;
++    right: 8px;
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++    width: 28px;
++    height: 28px;
++    border-radius: 50%;
++    color: $mc-text-2;
++    opacity: 1;
++    text-shadow: none;
++
++    &:hover { background: $mc-bg; }
++  }
++
++  strong { color: inherit; }
++}
++.messages .alert-success { border-left-color: $mc-ok; }
++.messages .alert-success::before { color: $mc-ok-fg; }
++.messages .alert-info { border-left-color: $mc-info; }
++.messages .alert-info::before { color: $mc-info-fg; }
++.messages .alert-warning { border-left-color: $mc-warn; }
++.messages .alert-warning::before { color: $mc-warn-fg; }
++.messages .alert-danger,
++.messages .alert-error { border-left-color: $mc-err; }
++.messages .alert-danger::before,
++.messages .alert-error::before { color: $mc-err-fg; }
++
++// Delete confirmation (horizon/client_side/_confirm.html): the items to be
++// deleted as a quiet list block; the confirm button is Bootstrap's solid
++// .btn-danger (only a confirm dialog's footer is red, not every modal).
++.modal .confirm-wrapper {
++  margin-top: 8px;
++}
++.modal .confirm-list {
++  display: block;
++  padding: 10px 12px;
++  border: 1px solid $mc-err-border;
++  border-radius: $mc-radius-control;
++  background: $mc-err-soft;
++  color: $mc-text;
++  font-weight: $mc-fw-semi;
++}
++
++// Pagination (Django .pagination and Angular st-pagination): 28px outlined
++// squares; the "Displaying x of y" count is muted (§3).
++.pagination > li > a,
++.pagination > li > span {
++  min-width: $mc-btn-h-xs;
++  height: $mc-btn-h-xs;
++  padding: 0 8px;
++  line-height: ($mc-btn-h-xs - 2);
++  color: $mc-text-2;
++  text-align: center;
++}
++.pagination > li:first-child > a,
++.pagination > li:first-child > span {
++  border-radius: $mc-radius-sm 0 0 $mc-radius-sm;
++}
++.pagination > li:last-child > a,
++.pagination > li:last-child > span {
++  border-radius: 0 $mc-radius-sm $mc-radius-sm 0;
++}
++.pagination > .active > a,
++.pagination > .active > span {
++  background-color: $mc-accent;
++  border-color: $mc-accent;
++  color: $mc-on-accent;
++}
++
++// Dropdown menus: 10px card, menu shadow, 6px items (item rules above),
++// destructive items red 600, dividers and headers on the tokens.
++.dropdown-menu {
++  padding: 4px;
++  border-color: $mc-border;
++  border-radius: $mc-radius-menu;
++  box-shadow: $mc-shadow-menu;
++
++  > li > a {
++    border-radius: $mc-radius-sm;
++    color: $mc-text-2;
++  }
++
++  > li > a:hover,
++  > li > a:focus {
++    background-color: $mc-bg;
++    color: $mc-text;
++  }
++
++  .divider {
++    margin: 4px 0;
++    background-color: $mc-border;
++  }
++
++  .dropdown-header {
++    padding: 6px 10px 4px;
++    color: $mc-text-muted;
++    font-size: $mc-fs-overline;
++    font-weight: $mc-fw-bold;
++    letter-spacing: .04em;
++    text-transform: uppercase;
++  }
++}
++#content_body td.actions_column .dropdown-menu > li > .btn-danger,
++#content_body td.actions_column .dropdown-menu > li > .text-danger,
++#content_body .table_actions_menu .dropdown-menu > li > .btn-danger,
++#content_body action-list .dropdown-menu > li > .btn-danger,
++#content_body action-list .dropdown-menu > li > .text-danger {
++  color: $mc-err-strong;
++  font-weight: $mc-fw-semi;
++}
++// Project context menu: the current project's check in accent.
++.mc-ctx-pill .dropdown-menu .dropdown-selected-icon,
++#context_selection .dropdown-menu .dropdown-selected-icon {
++  color: $mc-accent;
++}
++
++// Theme picker (header/_theme_list.html, one item per available theme):
++// pill options, the current theme (.dropdown-selected.disabled) in accent.
++.theme-picker .theme-picker-item {
++  display: flex;
++  align-items: center;
++  gap: 8px;
++  margin: 2px 4px;
++  border: 1px solid $mc-border;
++  border-radius: $mc-radius-pill;
++}
++.theme-picker .theme-picker-item.dropdown-selected,
++.theme-picker .theme-picker-item.dropdown-selected:hover {
++  border-color: $mc-accent;
++  background-color: $mc-accent-soft;
++  color: $mc-accent-hover;
++}
++.theme-picker .theme-picker-item:not(.dropdown-selected) .dropdown-selected-icon {
++  visibility: hidden;
++}
++
++// Phones: wide tables keep scrolling inside their card (the ≤ 991px rules);
++// no card conversion (amendment G). Touch targets reach 44px (amendment H).
++@media (max-width: 600px) {
++  :root { --mc-tr-size: #{$mc-touch-h}; }
++
++  .modal .modal-header .close {
++    width: $mc-touch-h;
++    height: $mc-touch-h;
++    margin: -10px -10px -10px 8px;
++  }
++  .ng-wizard .help-toggle,
++  .modal .help-toggle {
++    top: 4px;
++    right: 62px;
++    width: $mc-touch-h;
++    height: $mc-touch-h;
++  }
++  .navbar.navbar-default.navbar-fixed-top #sidebar-toggle {
++    width: $mc-touch-h;
++    height: $mc-touch-h;
++  }
++  .pagination > li > a,
++  .pagination > li > span {
++    min-width: $mc-touch-h;
++    height: $mc-touch-h;
++    line-height: ($mc-touch-h - 2);
++  }
++  .messages .alert .close {
++    top: 0;
++    right: 0;
++    width: $mc-touch-h;
++    height: $mc-touch-h;
++  }
++  .themable-checkbox label {
++    display: inline-flex;
++    align-items: center;
++    min-height: $mc-touch-h;
++  }
++  #content_body .table_actions .btn,
++  #content_body .hz-dynamic-table-actions .btn {
++    min-height: $mc-touch-h;
++  }
++}
++
++// =====================================================================
++//  §8 Long names (visual spec r2 §8): one line + ellipsis, full text kept in
++//  the DOM (and in a title where the theme template renders one).
++// =====================================================================
++.mc-ctx-pill .context-overview {
++  display: inline-block;
++  max-width: 280px;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++  vertical-align: bottom;
++}
++.user-menu .user-name {
++  display: inline-flex;
++  align-items: center;
++  gap: 4px;
++  min-width: 0;
++}
++.user-menu .mc-user-name-text {
++  display: inline-block;
++  max-width: 220px;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++// Breadcrumb: the last crumb (current resource) stops at 420px.
++#content_body .breadcrumb > li:last-child {
++  display: inline-block;
++  max-width: 420px;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++  vertical-align: bottom;
++}
++
++// Modal title on one line; the close / help buttons are never pushed out.
++.modal .modal-header .modal-title {
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++.modal .modal-header .close {
++  flex-shrink: 0;
++}
++
++// Project context menu: at most 320px, long project names ellipsise.
++.mc-ctx-pill .dropdown-menu.context-selection {
++  max-width: 320px;
++
++  li > a {
++    overflow: hidden;
++    text-overflow: ellipsis;
++    white-space: nowrap;
++  }
++}
++
++// Transfer tables (Angular): names wrap anywhere so the allocate button keeps
++// its column (Angular tables get no ellipsis / title, amendment C).
++.ng-wizard .transfer-table .table > tbody > tr > td:not(.actions_column) {
++  overflow-wrap: anywhere;
 +}
 diff --git a/openstack_dashboard/themes/mycloud/static/_variables.scss b/openstack_dashboard/themes/mycloud/static/_variables.scss
 new file mode 100644
-index 000000000..48ec887e1
+index 000000000..ce47694e6
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_variables.scss
-@@ -0,0 +1,65 @@
+@@ -0,0 +1,299 @@
 +//
-+// MyCloud theme — variable overrides
-+// Style: "Clean Corporate + Dark Sidebar", emerald accent.
++// MyCloud theme — design tokens + Bootstrap variable overrides
++// Style: "Clean Corporate + Dark Sidebar", blue accent.
 +//
 +// IMPORTANT: these assignments run BEFORE `themes/default/variables`
 +// (which declares every Bootstrap variable with `!default`). Because we set
 +// our primitives first, all DERIVED Bootstrap variables (links, buttons,
 +// pagination, progress bars, labels...) are computed from OUR palette.
-+// Keep this ordering: overrides first, default import last.
++// Keep this ordering: tokens first, Bootstrap mapping next, default import last.
++//
++// Every colour, radius, shadow and control size used by _styles.scss comes
++// from the `$mc-*` tokens below (visual spec r2 §1). _styles.scss must not
++// carry literal hex colours (data-URI SVG excepted).
 +//
 +
-+// ===================== Brand / palette =====================
-+$brand-primary:   #2563eb;   // blue-600  (primary accent)
-+$brand-success:   #16a34a;   // active / healthy
-+$brand-info:      #2563eb;   // building / info
-+$brand-warning:   #d97706;   // busy / rebooting
-+$brand-danger:    #dc2626;   // error / full
++// =====================================================================
++//  §1 Design tokens
++// =====================================================================
 +
-+// ===================== Typography =====================
++// ----- Accent -----
++$brand-primary:   #2563eb;   // blue-600  (primary accent)
++$mc-accent:       $brand-primary;
++$mc-accent-hover: darken($mc-accent, 8%);
++$mc-accent-soft:  #eff6ff;
++$mc-on-accent:    #fff;      // text / icons on a filled accent or status colour
++
++// ----- Text -----
++$mc-text:         #0f172a;
++$mc-text-2:       #334155;
++$mc-text-muted:   #64748b;
++$mc-text-faint:   #94a3b8;   // decorative / inactive icons only, never body text
++// Text contrast (amendment H): $mc-text-muted only on $mc-surface /
++// $mc-surface-2 (4.76 / 4.55:1); on $mc-bg use $mc-text-2.
++
++// ----- Surfaces / borders -----
++$mc-bg:           #f1f5f9;
++$mc-bg-deep:      #e8eef7;   // login backdrop gradient end
++$mc-surface:      #fff;
++$mc-surface-2:    #f8fafc;
++$mc-row-alt:      #fafbfc;   // even table rows
++$mc-border:       #e2e8f0;
++$mc-border-ctl:   #94a3b8;   // form controls, outline buttons (~2.9:1 on white)
++$mc-border-hover: #64748b;
++$mc-divider:      #eef2f7;   // low-emphasis row divider, meter track
++
++// ----- Sidebar -----
++$mc-sidebar:         #0f172a;
++$mc-sidebar-hover:   #1e293b;
++$mc-sidebar-fg:      #cbd5e1;
++$mc-sidebar-muted:   #64748b;
++$mc-sidebar-caption: #94a3b8;  // ~5.9:1 on $mc-sidebar
++$mc-sidebar-scroll:  #334155;
++
++// ----- Code / log -----
++$mc-code-bg: #0f172a;
++$mc-code-fg: #cbd5e1;
++
++// ----- Status: strong / pill background / pill text -----
++$mc-ok:         #16a34a;  $mc-ok-bg:      #dcfce7;  $mc-ok-fg:      #166534;
++$mc-info:       #2563eb;  $mc-info-bg:    #dbeafe;  $mc-info-fg:    #1e40af;
++$mc-warn:       #d97706;  $mc-warn-bg:    #fef3c7;  $mc-warn-fg:    #92400e;
++$mc-err:        #dc2626;  $mc-err-bg:     #fee2e2;  $mc-err-fg:     #991b1b;
++$mc-neutral:    #94a3b8;  $mc-neutral-bg: #f1f5f9;  $mc-neutral-fg: #475569;
++
++// Solid fills carrying white text (white on $mc-ok / $mc-warn is < 4.5:1).
++$mc-ok-solid:   #15803d;
++$mc-warn-solid: #b45309;
++
++// Destructive outline button (toolbar Delete) and its hover.
++$mc-err-strong: #b91c1c;
++$mc-err-border: #fecaca;
++$mc-err-soft:   #fef2f2;
++
++// Decorative KPI icon tints.
++$mc-teal:      #0d9488;  $mc-teal-bg:   #ccfbf1;
++$mc-violet:    #7c3aed;  $mc-violet-bg: #ede9fe;
++
++// ----- Radius -----
++$mc-radius-card:         12px;
++$mc-radius-card-inner:   11px;  // card radius minus its 1px border
++$mc-radius-menu:         10px;
++$mc-radius-control:      8px;
++$mc-radius-sidebar-item: 8px;
++$mc-radius-sm:           6px;
++$mc-radius-pill:         999px;
++
++// ----- Shadow / elevation -----
++$mc-shadow-sm:     0 1px 2px rgba($mc-text, .08);
++$mc-shadow-card:   0 1px 2px rgba($mc-text, .06), 0 4px 12px rgba($mc-text, .06);
++$mc-shadow-menu:   0 2px 6px rgba($mc-text, .08), 0 12px 28px rgba($mc-text, .12);
++$mc-shadow-modal:  0 24px 64px rgba($mc-text, .28);
++$mc-elevation-1:   0 1px 2px rgba($mc-text, .08), 0 1px 3px rgba($mc-text, .06);
++$mc-elevation-2:   0 2px 6px rgba($mc-text, .10), 0 1px 2px rgba($mc-text, .08);
++$mc-scrim:         rgba($mc-text, .46);
++
++// ----- Focus -----
++// Keyboard focus = opaque 2px accent outline + offset (amendment H); the
++// control focus ring below is only the soft halo around a focused field.
++$mc-focus-outline:  2px solid $mc-accent;
++$mc-focus-offset:   2px;
++$mc-focus-ring:     0 0 0 2px $mc-surface, 0 0 0 4px $mc-accent;
++$mc-focus-ring-ctl: 0 0 0 3px rgba($mc-accent, .18);
++$mc-focus-ring-err: 0 0 0 3px rgba($mc-err, .18);
++
++// ----- Typography (size / weight) -----
++$mc-fs-page:     22px;   // 700  page title
++$mc-fs-modal:    17px;   // 700  modal title
++$mc-fs-section:  15px;   // 700  panel / card / section title
++$mc-fs-label:    13px;   // 600  labels, buttons
++$mc-fs-body:     13px;   // 400  body, table cells
++$mc-fs-caption:  12px;   //      captions, counts, help text
++$mc-fs-overline: 11px;   // 700  uppercase overlines, column labels
++$mc-fs-lead:     14px;   //      empty-state message, sidebar links
++$mc-fw-bold:     700;
++$mc-fw-semi:     600;
++
++// ----- Control sizes -----
++$mc-btn-h:     36px;
++$mc-btn-h-sm:  30px;
++$mc-btn-h-xs:  28px;
++$mc-input-h:   38px;
++$mc-search-h:  34px;
++$mc-icon-btn:  32px;   // round icon buttons (close, help)
++$mc-touch-h:   44px;   // minimum touch target on phones
++$mc-name-max:  280px;  // widest name link in a table before it ellipsises
++
++// ----- Layout -----
++$mc-section-gap:   16px;
++$mc-content-pad-x: 26px;
++$mc-content-pad-y: 22px;
++
++// =====================================================================
++//  Bootstrap mapping — .btn-*, .label, .alert, .form-control, .table,
++//  .panel, .modal derive from the tokens above.
++// =====================================================================
++$brand-success: $mc-ok;
++$brand-info:    $mc-info;
++$brand-warning: $mc-warn;
++$brand-danger:  $mc-err;
++
++// ----- Typography -----
 +// Inter (UI) + JetBrains Mono (data) self-hosted in static/fonts/ via @font-face
 +// in _styles.scss — modern, provider-grade, and fully offline (Kolla-safe).
 +// System stack stays as fallback if the woff2 ever fail to load.
@@ -6126,42 +7248,154 @@ index 000000000..48ec887e1
 +                         Roboto, "Helvetica Neue", Arial, sans-serif;
 +$font-family-monospace: "JetBrains Mono", ui-monospace, "Cascadia Code",
 +                        "Consolas", monospace;
-+$font-size-base:       14px;
-+$headings-font-weight: 600;
++$font-size-base:       $mc-fs-body;
++$font-size-h1:         $mc-fs-page;
++$font-size-h2:         $mc-fs-modal;
++$font-size-h3:         $mc-fs-section;
++$font-size-h4:         $mc-fs-section;
++$font-size-h5:         $mc-fs-label;
++$font-size-h6:         $mc-fs-caption;
++$line-height-base:     1.5;
++$headings-font-weight: $mc-fw-bold;
 +
-+// ===================== Scaffolding =====================
-+$body-bg:          #f1f5f9;   // nền trang xám-xanh nhạt
-+$text-color:       #0f172a;   // chữ chính
-+$link-color:       $brand-primary;
-+$link-hover-color: darken($brand-primary, 8%);
++// ----- Scaffolding -----
++$body-bg:          $mc-bg;
++$text-color:       $mc-text;
++$text-muted:       $mc-text-muted;
++$link-color:       $mc-accent;
++$link-hover-color: $mc-accent-hover;
 +
-+// ===================== Shape (bo góc) =====================
-+$border-radius-base:  8px;
-+$border-radius-large: 10px;
-+$border-radius-small: 6px;
++// ----- Shape -----
++$border-radius-base:  $mc-radius-control;
++$border-radius-large: $mc-radius-card;
++$border-radius-small: $mc-radius-sm;
++$btn-border-radius-base:  $mc-radius-control;
++$btn-border-radius-large: $mc-radius-control;
++$btn-border-radius-small: $mc-radius-sm;
 +
-+// ===================== Sidebar width =====================
++// ----- Control padding (heights come from min-height rules in _styles.scss)
++$padding-base-vertical:    8px;
++$padding-base-horizontal:  14px;
++$padding-small-vertical:   5px;
++$padding-small-horizontal: 12px;
++$padding-xs-vertical:      3px;
++$padding-xs-horizontal:    8px;
++
++// ----- Buttons -----
++$btn-font-weight:      $mc-fw-semi;
++$btn-default-color:    $mc-text-2;
++$btn-default-bg:       $mc-surface;
++$btn-default-border:   $mc-border-ctl;
++$btn-primary-color:    $mc-on-accent;
++$btn-primary-bg:       $mc-accent;
++$btn-primary-border:   $mc-accent;
++$btn-success-color:    $mc-on-accent;
++$btn-success-bg:       $mc-ok-solid;
++$btn-success-border:   $mc-ok-solid;
++$btn-info-color:       $mc-on-accent;
++$btn-info-bg:          $mc-info;
++$btn-info-border:      $mc-info;
++$btn-warning-color:    $mc-on-accent;
++$btn-warning-bg:       $mc-warn-solid;
++$btn-warning-border:   $mc-warn-solid;
++$btn-danger-color:     $mc-on-accent;
++$btn-danger-bg:        $mc-err;
++$btn-danger-border:    $mc-err;
++$btn-link-disabled-color: $mc-text-muted;
++
++// ----- Forms -----
++$input-bg:                $mc-surface;
++$input-bg-disabled:       $mc-surface-2;
++$input-color:             $mc-text;
++$input-border:            $mc-border-ctl;
++$input-border-radius:     $mc-radius-control;
++$input-border-focus:      $mc-accent;
++$input-color-placeholder: $mc-text-muted;
++$input-height-base:       $mc-input-h;
++$input-group-addon-bg:    $mc-surface-2;
++
++// ----- Form states + alerts -----
++$state-success-text:   $mc-ok-fg;
++$state-success-bg:     $mc-ok-bg;
++$state-success-border: $mc-ok;
++$state-info-text:      $mc-info-fg;
++$state-info-bg:        $mc-info-bg;
++$state-info-border:    $mc-info;
++$state-warning-text:   $mc-warn-fg;
++$state-warning-bg:     $mc-warn-bg;
++$state-warning-border: $mc-warn;
++$state-danger-text:    $mc-err-fg;
++$state-danger-bg:      $mc-err-bg;
++$state-danger-border:  $mc-err;
++$alert-border-radius:  $mc-radius-menu;
++
++// ----- Labels (solid chips: dark shades keep white text >= 4.5:1) -----
++$label-default-bg: $mc-neutral-fg;
++$label-primary-bg: $mc-accent;
++$label-success-bg: $mc-ok-solid;
++$label-info-bg:    $mc-info-fg;
++$label-warning-bg: $mc-warn-solid;
++$label-danger-bg:  $mc-err-fg;
++$label-color:      $mc-on-accent;
++
++// ----- Tables -----
++$table-cell-padding: 9px;
++$table-bg:           $mc-surface;
++$table-bg-accent:    $mc-row-alt;      // Angular stripes
++$table-bg-odd:       $mc-surface;      // Django tr.odd
++$table-bg-even:      $mc-row-alt;      // Django tr.even
++$table-bg-hover:     $mc-bg;
++$table-bg-active:    $mc-accent-soft;
++$table-border-color: $mc-border;
++
++// ----- Panels -----
++$panel-bg:                 $mc-surface;
++$panel-border-radius:      $mc-radius-card;
++$panel-default-text:       $mc-text;
++$panel-default-border:     $mc-border;
++$panel-default-heading-bg: $mc-surface-2;
++$panel-inner-border:       $mc-border;
++
++// ----- Modals -----
++$modal-content-bg:           $mc-surface;
++$modal-content-border-color: $mc-border;
++$modal-header-border-color:  $mc-border;
++$modal-footer-border-color:  $mc-border;
++$modal-backdrop-bg:          $mc-text;
++
++// ----- Dropdowns -----
++$dropdown-bg:               $mc-surface;
++$dropdown-border:           $mc-border;
++$dropdown-divider-bg:       $mc-border;
++$dropdown-link-color:       $mc-text-2;
++$dropdown-link-hover-color: $mc-text;
++$dropdown-link-hover-bg:    $mc-bg;
++$dropdown-header-color:     $mc-text-muted;
++
++// ----- Pagination -----
++$pagination-color:           $mc-text-2;
++$pagination-bg:              $mc-surface;
++$pagination-border:          $mc-border;
++$pagination-hover-color:     $mc-accent;
++$pagination-hover-bg:        $mc-bg;
++$pagination-hover-border:    $mc-border;
++$pagination-disabled-color:  $mc-text-muted;
++$pagination-disabled-bg:     $mc-surface;
++$pagination-disabled-border: $mc-border;
++
++// ----- Sidebar width -----
 +$sidebar-width: 265px;
 +
-+// ===================== Navbar / topbar (sáng) =====================
++// ----- Navbar / topbar (light) -----
 +$navbar-height:                    60px;
-+$navbar-default-bg:                #ffffff;
-+$navbar-default-border:            #e2e8f0;
-+$navbar-default-color:             #334155;
-+$navbar-default-link-color:        #334155;
-+$navbar-default-link-hover-bg:     #f1f5f9;
-+$navbar-default-link-hover-color:  $brand-primary;
-+$navbar-default-link-active-bg:    #f1f5f9;
-+$navbar-default-link-active-color: $brand-primary;
-+
-+// ===================== Panels / tables / forms =====================
-+$panel-border-radius:  10px;
-+$panel-default-border: #e2e8f0;
-+$panel-inner-border:   #e2e8f0;
-+$table-border-color:   #e2e8f0;
-+$table-bg-hover:       #f8fafc;
-+$input-border-radius:  $border-radius-base;
-+$input-border-focus:   $brand-primary;
++$navbar-default-bg:                $mc-surface;
++$navbar-default-border:            $mc-border;
++$navbar-default-color:             $mc-text-2;
++$navbar-default-link-color:        $mc-text-2;
++$navbar-default-link-hover-bg:     $mc-bg;
++$navbar-default-link-hover-color:  $mc-accent;
++$navbar-default-link-active-bg:    $mc-bg;
++$navbar-default-link-active-color: $mc-accent;
 +
 +// ===================== Inherit the rest of Bootstrap defaults =====================
 +@import "themes/default/variables";
@@ -10057,10 +11291,10 @@ index 000000000..6fc03853d
 +</svg>
 diff --git a/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html b/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html
 new file mode 100644
-index 000000000..09aeeaea0
+index 000000000..f52d3d13b
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html
-@@ -0,0 +1,96 @@
+@@ -0,0 +1,105 @@
 +{% extends 'base.html' %}
 +{% load i18n horizon humanize sizeformat mycloud_filters %}
 +
@@ -10073,6 +11307,9 @@ index 000000000..09aeeaea0
 +  <div class="mc-page-head mc-hv-page-head">
 +    <div>
 +      <h1 class="mc-page-title">{% trans "Hypervisors" %}</h1>
++      {% if providers %}
++        <p class="mc-page-sub mc-hv-ratio-note">{% trans "vCPU and RAM compare usage with the committed capacity: physical total × allocation ratio." %}</p>
++      {% endif %}
 +    </div>
 +  </div>
 +{% endblock %}
@@ -10145,6 +11382,12 @@ index 000000000..09aeeaea0
 +  <div class="mc-hv-tabs-shell">
 +    {{ tab_group.render }}
 +  </div>
++  <ul class="mc-hv-legend" aria-label="{% trans "Meter colours" %}">
++    <li><i class="is-ok"></i>{% trans "Under 75% used" %}</li>
++    <li><i class="is-warn"></i>{% trans "75% to 89% used" %}</li>
++    <li><i class="is-danger"></i>{% trans "90% or more used" %}</li>
++    <li><i class="is-neutral"></i>{% trans "Physical total (allocation ratio unknown)" %}</li>
++  </ul>
 +
 +  {% mycloud_hv_data stats providers tab_group as mc_hv %}
 +
@@ -10209,14 +11452,14 @@ index 000000000..aafb30bd8
 +</div>
 diff --git a/openstack_dashboard/themes/mycloud/templates/context_selection/_overview.html b/openstack_dashboard/themes/mycloud/templates/context_selection/_overview.html
 new file mode 100644
-index 000000000..7c0700cc1
+index 000000000..3c7b35270
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/context_selection/_overview.html
 @@ -0,0 +1,19 @@
 +{% load i18n %}
 +
 +<svg class="mc-pill-ic" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/> <path d="m3.3 7 8.7 5 8.7-5"/> <path d="M12 22V12"/></svg>
-+<span class="context-overview">
++<span class="context-overview"{% if project_name %} title="{{ project_name }}"{% endif %}>
 +  {% if domain_supported %}
 +    <span class="context-domain">{{ domain_name }}</span>
 +    <span class="context-delimiter">&middot;</span>
@@ -10334,7 +11577,7 @@ index 000000000..1a44c3436
 +{% endif %}
 diff --git a/openstack_dashboard/themes/mycloud/templates/header/_user_menu.html b/openstack_dashboard/themes/mycloud/templates/header/_user_menu.html
 new file mode 100644
-index 000000000..057e29b39
+index 000000000..9824ef068
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/header/_user_menu.html
 @@ -0,0 +1,68 @@
@@ -10344,7 +11587,7 @@ index 000000000..057e29b39
 +<li class="dropdown user-menu">
 +  <a data-toggle="dropdown" href="#" class="dropdown-toggle" role="button" aria-expanded="false">
 +    <span class="mc-user-avatar">{{ request.user.username|first|upper }}</span>
-+    <span class="user-name">{{ request.user.username }} <svg class="mc-pill-cv" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
++    <span class="user-name"><span class="mc-user-name-text" title="{{ request.user.username }}">{{ request.user.username }}</span> <svg class="mc-pill-cv" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
 +  </a>
 +  <ul id="editor_list" class="dropdown-menu dropdown-menu-right selection-menu">
 +    <li>
@@ -10408,16 +11651,17 @@ index 000000000..057e29b39
 +</li>
 diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_az_limit_summary.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_az_limit_summary.html
 new file mode 100644
-index 000000000..89e6a8b08
+index 000000000..b25b30180
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/horizon/common/_az_limit_summary.html
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,121 @@
 +{% comment %}
-+  MyCloud - Usage by Availability Zone panel: vCPU, RAM and volume size per
-+  AZ. Every meter compares the AZ with the PROJECT quota (shared by all
-+  AZs); it is not an AZ capacity, so no per-AZ health badge is shown.
-+  Charts are picked by chart.type; unlimited quotas show "No limit". An AZ
-+  without a vCPU, RAM or volume-size chart gets no card.
++  MyCloud - Usage by Availability Zone panel: one table row per AZ with
++  Instances, vCPU, RAM and volume size. Every value compares the AZ with the
++  PROJECT quota (shared by all AZs); it is not an AZ capacity, so no per-AZ
++  health badge is shown. Each column picks its chart by chart.type (never by
++  position); a missing chart shows a dash, an unlimited quota shows
++  "No limit" without a meter. An AZ without any of these charts gets no row.
 +{% endcomment %}
 +{% load i18n horizon %}
 +
@@ -10428,6 +11672,7 @@ index 000000000..89e6a8b08
 +        <div class="mc-panel-head">
 +          <div>
 +            <h2 class="mc-panel-title">{% trans "Usage by Availability Zone (share of project quota)" %}</h2>
++            <div class="mc-panel-sub">{% trans "Compared with the project quota, which is shared by all availability zones; this is not the capacity of the zone." %}</div>
 +          </div>
 +          <a href="{% url 'horizon:project:instances:index' %}" class="btn btn-default btn-sm mc-btn-ghost">{% trans "Details" %}</a>
 +        </div>
@@ -10439,48 +11684,89 @@ index 000000000..89e6a8b08
 +            <p class="alert alert-warning mc-az-partial">{% trans "Volume usage per availability zone is unavailable." %}</p>
 +          {% endif %}
 +          {% if az_charts %}
-+            <div class="mc-az-grid">
-+              {% for az in az_charts %}
-+                {% if 'cores' in az.types or 'ram' in az.types or 'gigabytes' in az.types %}
-+                <div class="mc-az-card">
-+                  <div class="mc-az-h">
-+                    <div class="mc-az-name-inline">
-+                      {% if az.zone %}{{ az.zone }}{% else %}{% trans "Not assigned" %}{% endif %}
-+                    </div>
-+                  </div>
-+
-+                  {% for section in az.charts %}
-+                    {% for chart in section.charts %}
-+                      {% if chart.type == 'cores' or chart.type == 'ram' or chart.type == 'gigabytes' %}
-+                        <div class="mc-meter-row">
-+                          <div class="ml">
-+                            <span class="mc-meter-name">
-+                              {% if chart.type == 'cores' %}{% trans "vCPU" %}{% elif chart.type == 'ram' %}{% trans "RAM" %}{% else %}{{ chart.name }}{% endif %}
-+                            </span>
-+                            <span class="mc-meter-val">
-+                              {% if chart.type == 'gigabytes' %}
-+                                {{ chart.used|floatformat:0 }}{% if chart.quota|quotainf != '-1' %} / {{ chart.quota|floatformat:0 }}{% endif %}
++            <div class="mc-az-table-wrap">
++              <table class="mc-az-table">
++                <thead>
++                  <tr>
++                    <th scope="col" class="mc-az-col-zone">{% trans "Availability Zone" %}</th>
++                    <th scope="col" data-mc-az-col="instances">{% trans "Instances" %}</th>
++                    <th scope="col" data-mc-az-col="cores">{% trans "vCPU" %}</th>
++                    <th scope="col" data-mc-az-col="ram">{% trans "RAM" %}</th>
++                    <th scope="col" data-mc-az-col="gigabytes">{% trans "Volumes (GB)" %}</th>
++                  </tr>
++                </thead>
++                <tbody>
++                  {% for az in az_charts %}
++                    {% if 'instances' in az.types or 'cores' in az.types or 'ram' in az.types or 'gigabytes' in az.types %}
++                      <tr class="mc-az-row{% if not az.zone %} mc-az-unassigned{% endif %}">
++                        <th scope="row" class="mc-az-name" {% if az.zone %}title="{{ az.zone }}"{% endif %}>
++                          {% if az.zone %}{{ az.zone }}{% else %}{% trans "Not assigned" %}{% endif %}
++                        </th>
++                        {% if 'instances' in az.types %}
++                          {% for section in az.charts %}{% for chart in section.charts %}{% if chart.type == 'instances' %}
++                            <td class="mc-az-cell" data-mc-az-col="instances">
++                              <span class="mc-az-val">{{ chart.used_display }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota_display }}</span>{% endif %}</span>
++                              {% if chart.quota|quotainf != '-1' %}
++                                {% quotapercent chart.used chart.quota as pct %}
++                                <div class="mc-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
 +                              {% else %}
-+                                {{ chart.used_display }}{% if chart.quota|quotainf != '-1' %} / {{ chart.quota_display }}{% endif %}
++                                <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
 +                              {% endif %}
-+                            </span>
-+                          </div>
-+                          {% if chart.quota|quotainf != '-1' %}
-+                            {% quotapercent chart.used chart.quota as pct %}
-+                            <div class="mc-meter">
-+                              <i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}"
-+                                 style="transform:scaleX({{ pct }}e-2)"></i>
-+                            </div>
-+                          {% else %}
-+                            <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
-+                          {% endif %}
-+                        </div>
-+                      {% endif %}
-+                    {% endfor %}
++                            </td>
++                          {% endif %}{% endfor %}{% endfor %}
++                        {% else %}
++                          <td class="mc-az-cell mc-az-missing" data-mc-az-col="instances">&mdash;</td>
++                        {% endif %}
++                        {% if 'cores' in az.types %}
++                          {% for section in az.charts %}{% for chart in section.charts %}{% if chart.type == 'cores' %}
++                            <td class="mc-az-cell" data-mc-az-col="cores">
++                              <span class="mc-az-val">{{ chart.used_display }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota_display }}</span>{% endif %}</span>
++                              {% if chart.quota|quotainf != '-1' %}
++                                {% quotapercent chart.used chart.quota as pct %}
++                                <div class="mc-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
++                              {% else %}
++                                <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
++                              {% endif %}
++                            </td>
++                          {% endif %}{% endfor %}{% endfor %}
++                        {% else %}
++                          <td class="mc-az-cell mc-az-missing" data-mc-az-col="cores">&mdash;</td>
++                        {% endif %}
++                        {% if 'ram' in az.types %}
++                          {% for section in az.charts %}{% for chart in section.charts %}{% if chart.type == 'ram' %}
++                            <td class="mc-az-cell" data-mc-az-col="ram">
++                              <span class="mc-az-val">{{ chart.used_display }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota_display }}</span>{% endif %}</span>
++                              {% if chart.quota|quotainf != '-1' %}
++                                {% quotapercent chart.used chart.quota as pct %}
++                                <div class="mc-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
++                              {% else %}
++                                <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
++                              {% endif %}
++                            </td>
++                          {% endif %}{% endfor %}{% endfor %}
++                        {% else %}
++                          <td class="mc-az-cell mc-az-missing" data-mc-az-col="ram">&mdash;</td>
++                        {% endif %}
++                        {% if 'gigabytes' in az.types %}
++                          {% for section in az.charts %}{% for chart in section.charts %}{% if chart.type == 'gigabytes' %}
++                            <td class="mc-az-cell" data-mc-az-col="gigabytes">
++                              <span class="mc-az-val">{{ chart.used|floatformat:0 }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota|floatformat:0 }}</span>{% endif %}</span>
++                              {% if chart.quota|quotainf != '-1' %}
++                                {% quotapercent chart.used chart.quota as pct %}
++                                <div class="mc-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
++                              {% else %}
++                                <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
++                              {% endif %}
++                            </td>
++                          {% endif %}{% endfor %}{% endfor %}
++                        {% else %}
++                          <td class="mc-az-cell mc-az-missing" data-mc-az-col="gigabytes">&mdash;</td>
++                        {% endif %}
++                      </tr>
++                    {% endif %}
 +                  {% endfor %}
-+                </div>
-+                {% endif %}
-+              {% endfor %}
++                </tbody>
++              </table>
 +            </div>
 +          {% elif not az_usage_partial %}
 +            <p class="alert alert-info mc-az-empty">{% trans "No availability zone usage data found for this project." %}</p>
@@ -10540,15 +11826,16 @@ index 000000000..79dfeb5ea
 +</tr>
 diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_limit_summary.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_limit_summary.html
 new file mode 100644
-index 000000000..cd72510db
+index 000000000..d69616cc8
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/horizon/common/_limit_summary.html
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,55 @@
 +{% comment %}
 +  MyCloud — Overview KPI stat cards (single row): Instances · vCPUs · RAM ·
 +  Storage. Charts are picked by chart.type (instances/cores/ram/gigabytes),
 +  never by position, so a missing service (e.g. Cinder disabled) only drops
-+  its card. Unlimited quotas show "No limit" and no percentage.
++  its card. Unlimited quotas show "No limit" and no percentage or meter;
++  finite quotas get a 6px meter under the number (quotapercent).
 +  Icons are inline stroke SVG (no emoji) — coloured via .mc-ic-N.
 +{% endcomment %}
 +{% load i18n horizon %}
@@ -10585,6 +11872,10 @@ index 000000000..cd72510db
 +            {% endif %}
 +          </div>
 +          <div class="mc-stat-num">{{ chart.used_display }}</div>
++          {% if chart.quota|quotainf != '-1' %}
++            {% quotapercent chart.used chart.quota as pct %}
++            <div class="mc-meter mc-stat-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
++          {% endif %}
 +          <div class="mc-stat-label">
 +            {% if chart.type == "ram" %}{% trans "RAM" %}{% elif chart.type == "gigabytes" %}{% trans "Storage" %}{% else %}{{ chart.name }}{% endif %}{% if chart.quota|quotainf != '-1' %} / {{ chart.quota_display }}{% endif %}
 +          </div>
