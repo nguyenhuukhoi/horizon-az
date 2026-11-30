@@ -64,10 +64,10 @@ index 441659ea3..a85896125 100644
    color: $brand-primary;
 diff --git a/openstack_dashboard/templatetags/mycloud_filters.py b/openstack_dashboard/templatetags/mycloud_filters.py
 new file mode 100644
-index 000000000..d61f16679
+index 000000000..5ba594d29
 --- /dev/null
 +++ b/openstack_dashboard/templatetags/mycloud_filters.py
-@@ -0,0 +1,150 @@
+@@ -0,0 +1,156 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -117,6 +117,7 @@ index 000000000..d61f16679
 +        'hv_memory_group': _("RAM (used / committed · reserved · ratio)"),
 +        'hv_pcpus_group': _("pCPUs (used / committed · reserved · ratio)"),
 +        'hv_placement_unavailable': _("Placement data unavailable"),
++        'hv_physical': _("physical"),
 +        'hv_ram': _("RAM"),
 +        'hv_reserved_ratio': _("reserved %(reserved)s · ratio %(ratio)s"),
 +        'hv_resource_providers': _("Resource Providers"),
@@ -163,7 +164,12 @@ index 000000000..d61f16679
 +
 +
 +def _hypervisor_rows(tab_group):
-+    """Raw numbers of the rows shown in the Hypervisor tab's table."""
++    """Raw numbers of the rows shown in the Hypervisor tab's table.
++
++    The table data is loaded by TabView.get_context_data() (load_tab_data)
++    for preloaded tabs, and in any case by tab_group.render; the template
++    calls this tag after rendering the tab group so both paths are covered.
++    """
 +    try:
 +        table = tab_group.get_tab('hypervisor')._tables['hypervisors']
 +        hypervisors = table.data or []
@@ -220,10 +226,10 @@ index 000000000..d61f16679
 +    }
 diff --git a/openstack_dashboard/test/unit/test_static_assets.py b/openstack_dashboard/test/unit/test_static_assets.py
 new file mode 100644
-index 000000000..afb60727d
+index 000000000..e1438f53b
 --- /dev/null
 +++ b/openstack_dashboard/test/unit/test_static_assets.py
-@@ -0,0 +1,48 @@
+@@ -0,0 +1,59 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -272,3 +278,14 @@ index 000000000..afb60727d
 +        scripts = _read(MYCLOUD_ROOT, 'templates', 'horizon', '_scripts.html')
 +        self.assertIn('{% block custom_js_files %}', scripts)
 +        self.assertIn('mycloud/js/mycloud.js', scripts)
++
++    def test_hypervisor_row_data_is_built_after_tab_render(self):
++        # The per-row JSON needs the Hypervisor table data, which is only
++        # guaranteed to be loaded once the tab group has been rendered.
++        content = _read(MYCLOUD_ROOT, 'templates', 'admin', 'hypervisors',
++                        'index.html')
++        render_at = content.index('{{ tab_group.render }}')
++        rows_at = content.index(
++            '{% mycloud_hv_data stats providers tab_group as mc_hv %}')
++        self.assertLess(render_at, rows_at)
++        self.assertLess(rows_at, content.index('json_script:"mc-hv-list"'))

@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..12343aaec
+index 000000000..36bf36162
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,5992 @@
+@@ -0,0 +1,6003 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -732,7 +732,7 @@ index 000000000..12343aaec
 +  font-size: 12px;
 +  font-weight: 600;
 +  line-height: 1.4;
-+  padding: 3px 10px;
++  padding: 3px 8px;
 +  border-radius: 20px;
 +  white-space: nowrap;
 +
@@ -1275,8 +1275,8 @@ index 000000000..12343aaec
 +form.actions_column .btn {
 +  height: 36px !important;
 +  min-height: 36px !important;
-+  padding-left: 14px !important;
-+  padding-right: 14px !important;
++  padding-left: 10px !important;
++  padding-right: 10px !important;
 +}
 +
 +// Icon span with no resolved class renders as phantom space — hide it
@@ -1787,6 +1787,7 @@ index 000000000..12343aaec
 +    &.is-ok     { background: $brand-primary; }
 +    &.is-warn   { background: $brand-warning; }
 +    &.is-danger { background: $brand-danger; }
++    &.is-neutral { background: #94a3b8; }
 +  }
 +}
 +
@@ -1833,15 +1834,22 @@ index 000000000..12343aaec
 +  margin-bottom: 2px;
 +}
 +
++// name | meter | value. The value column takes exactly its text width and
++// the meter absorbs whatever is left (it may shrink to nothing), so long
++// values such as "495GB / 507.8GB" are never pushed past the card edge.
 +.mc-quota-row {
 +  display: grid;
-+  grid-template-columns: minmax(128px, 160px) minmax(170px, 1fr) max-content;
++  grid-template-columns: minmax(96px, 30%) minmax(0, 1fr) auto;
 +  align-items: center;
 +  gap: 14px;
 +  padding: 10px 0;
 +  border-bottom: 1px solid #f8fafc;
 +
 +  &:last-child { border-bottom: 0; }
++
++  > * {
++    min-width: 0;
++  }
 +
 +  .mc-meter {
 +    height: 6px;
@@ -1862,7 +1870,6 @@ index 000000000..12343aaec
 +  color: #64748b;
 +  font-size: 12px;
 +  font-weight: 600;
-+  min-width: 64px;
 +  text-align: right;
 +  white-space: nowrap;
 +}
@@ -5220,19 +5227,18 @@ index 000000000..12343aaec
 +    overflow-x: visible;
 +  }
 +
-+  body.mc-project-instances-page #instances th:nth-child(1), body.mc-project-instances-page #instances td:nth-child(1) { width: 40px; min-width: 40px; }
-+  body.mc-project-instances-page #instances th:nth-child(2), body.mc-project-instances-page #instances td:nth-child(2) { width: 170px; }
-+  body.mc-project-instances-page #instances th:nth-child(3), body.mc-project-instances-page #instances td:nth-child(3) { width: 145px; }
-+  body.mc-project-instances-page #instances th:nth-child(4), body.mc-project-instances-page #instances td:nth-child(4) { width: 220px; }
-+  body.mc-project-instances-page #instances th:nth-child(5), body.mc-project-instances-page #instances td:nth-child(5) { width: 115px; }
-+  body.mc-project-instances-page #instances th:nth-child(6), body.mc-project-instances-page #instances td:nth-child(6) { width: 130px; }
-+  body.mc-project-instances-page #instances th:nth-child(7), body.mc-project-instances-page #instances td:nth-child(7) { width: 100px; }
++  // Only the two fixed-size columns get a width. Fixed widths on every
++  // column added up to ~1300 px, wider than the card at 1440 px, so the
++  // table overflowed, clipped the Actions caret and broke names/IPs inside
++  // words. The other columns now take their content width.
++  body.mc-project-instances-page #instances th:nth-child(1), body.mc-project-instances-page #instances td:nth-child(1) { width: 36px; min-width: 36px; }
 +  body.mc-project-instances-page #instances th:nth-child(8), body.mc-project-instances-page #instances td:nth-child(8) { width: 34px; padding-left: 6px; padding-right: 6px; }
-+  body.mc-project-instances-page #instances th:nth-child(9), body.mc-project-instances-page #instances td:nth-child(9) { width: 100px; }
-+  body.mc-project-instances-page #instances th:nth-child(10), body.mc-project-instances-page #instances td:nth-child(10) { width: 80px; }
-+  body.mc-project-instances-page #instances th:nth-child(11), body.mc-project-instances-page #instances td:nth-child(11) { width: 112px; }
-+  body.mc-project-instances-page #instances th:nth-child(12), body.mc-project-instances-page #instances td:nth-child(12) { width: 130px; min-width: 130px; }
-+  body.mc-project-instances-page #instances th:nth-child(13), body.mc-project-instances-page #instances td:nth-child(13) { width: 150px; min-width: 150px; }
++
++  // Headers may wrap between words ("AVAILABILITY ZONE"), so a header is
++  // never what makes a column wide.
++  body.mc-project-instances-page #instances > thead > tr.table_column_header > th {
++    white-space: normal;
++  }
 +
 +  body.mc-project-instances-page #instances th:nth-child(1), body.mc-project-instances-page #instances td:nth-child(1),
 +  body.mc-project-instances-page #instances th:nth-child(5), body.mc-project-instances-page #instances td:nth-child(5),
@@ -5246,11 +5252,16 @@ index 000000000..12343aaec
 +    white-space: nowrap;
 +  }
 +
-+  body.mc-project-instances-page #instances td:nth-child(2),
++  // Instance names and addresses are not broken inside a word (a name
++  // split over two lines left a dead click area between the lines).
++  body.mc-project-instances-page #instances td.anchor a,
++  body.mc-project-instances-page #instances td:nth-child(4) {
++    white-space: nowrap;
++  }
++
 +  body.mc-project-instances-page #instances td:nth-child(3),
-+  body.mc-project-instances-page #instances td:nth-child(4),
 +  body.mc-project-instances-page #instances td:nth-child(6) {
-+    overflow-wrap: anywhere;
++    overflow-wrap: normal;
 +    word-break: normal;
 +  }
 +}
@@ -9959,10 +9970,10 @@ index 000000000..6fc03853d
 +</svg>
 diff --git a/openstack_dashboard/themes/mycloud/static/js/mycloud.js b/openstack_dashboard/themes/mycloud/static/js/mycloud.js
 new file mode 100644
-index 000000000..9abedc1a1
+index 000000000..17bf96a03
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/js/mycloud.js
-@@ -0,0 +1,1447 @@
+@@ -0,0 +1,1477 @@
 +/*
 + * MyCloud theme behaviour.
 + *
@@ -10778,25 +10789,40 @@ index 000000000..9abedc1a1
 +  }
 +  function pct(used, total) {
 +    if (!isNum(used) || !isNum(total) || total <= 0) return null;
-+    return Math.max(0, Math.min(100, Math.round((used / total) * 100)));
++    return Math.max(0, Math.round((used / total) * 100));
 +  }
 +  function meterClass(value) {
 +    if (value >= 90) return 'is-danger';
 +    if (value >= 75) return 'is-warn';
 +    return 'is-ok';
 +  }
-+  function meterBar(value) {
++  // neutral: the denominator is a physical total, not what the scheduler
++  // allows (allocation ratio unknown), so the meter is grey, not a warning.
++  function meterBar(value, neutral) {
 +    if (value === null) return '';
-+    return '<div class="mc-meter"><i class="' + meterClass(value) +
-+      '" style="transform:scaleX(' + (value / 100) + ')"></i></div>';
++    return '<div class="mc-meter"><i class="' + (neutral ? 'is-neutral' : meterClass(value)) +
++      '" style="transform:scaleX(' + (Math.min(value, 100) / 100) + ')"></i></div>';
 +  }
-+  function meterHtml(usedText, totalText, value, cls, meta) {
++  function meterHtml(usedText, totalText, value, cls, meta, neutral) {
 +    return '<div class="' + cls + '">' +
 +      '<div class="mc-hv-meter-line"><span>' + esc(usedText) + ' / ' + esc(totalText) + '</span>' +
 +      '<span class="mc-hv-pct">' + (value === null ? NONE : value + '%') + '</span></div>' +
-+      meterBar(value) +
++      meterBar(value, neutral) +
 +      (meta ? '<div class="mc-hv-provider-meta">' + esc(meta) + '</div>' : '') +
 +      '</div>';
++  }
++  // Hypervisor tab meter for an overcommittable resource (vCPU, RAM): the
++  // committed capacity (total x allocation ratio, from the host's Placement
++  // provider) is the denominator when known; otherwise the physical total,
++  // shown neutral with a "physical" note.
++  function capacityMeter(used, physical, committed, fmt) {
++    if (isNum(committed) && committed > 0) {
++      return meterHtml(fmt(isNum(used) ? used : 0), fmt(committed),
++                       pct(isNum(used) ? used : 0, committed), 'mc-hv-meter');
++    }
++    return meterHtml(fmt(isNum(used) ? used : 0), fmt(physical),
++                     pct(isNum(used) ? used : 0, physical), 'mc-hv-meter',
++                     t('hv_physical', 'physical'), true);
 +  }
 +
 +  // th[data-mc-col] -> column index, for one table.
@@ -10893,9 +10919,10 @@ index 000000000..9abedc1a1
 +      var provider = providerForHost(hv ? hv.host : text(cells[cols.hostname]));
 +      var td = document.createElement('td');
 +      td.setAttribute('data-mc-vcpu', '1');
-+      if (provider && isNum(provider.vcpus) && provider.vcpus > 0) {
-+        td.innerHTML = meterHtml(fmtNum(provider.vcpus_used || 0), fmtNum(provider.vcpus),
-+                                 pct(provider.vcpus_used || 0, provider.vcpus), 'mc-hv-meter');
++      if (provider && ((isNum(provider.vcpus_capacity) && provider.vcpus_capacity > 0) ||
++                       (isNum(provider.vcpus) && provider.vcpus > 0))) {
++        td.innerHTML = capacityMeter(provider.vcpus_used, provider.vcpus,
++                                     provider.vcpus_capacity, fmtNum);
 +      } else {
 +        td.textContent = NONE;
 +      }
@@ -10936,8 +10963,9 @@ index 000000000..9abedc1a1
 +      }
 +      // Without raw numbers for this row the localized text stays as is.
 +      if (hv && cells[memUsed]) {
-+        cells[memUsed].innerHTML = meterHtml(fmtMB(hv.memory_mb_used), fmtMB(hv.memory_mb),
-+                                             pct(hv.memory_mb_used, hv.memory_mb), 'mc-hv-meter');
++        var memProvider = providerForHost(hv.host);
++        cells[memUsed].innerHTML = capacityMeter(hv.memory_mb_used, hv.memory_mb,
++                                                 memProvider && memProvider.memory_mb_capacity, fmtMB);
 +      }
 +      if (hv && cells[diskUsed]) {
 +        cells[diskUsed].innerHTML = meterHtml(fmtGB(hv.local_gb_used), fmtGB(hv.local_gb),
@@ -11042,22 +11070,31 @@ index 000000000..9abedc1a1
 +    }
 +  }
 +
-+  // Summary cards: physical totals on the Hypervisor / Compute Host tabs,
-+  // Placement committed capacity on the Resource Provider tab. Without
-+  // Placement data the Resource Provider tab says so instead of falling back
-+  // to the physical numbers.
++  // Summary cards. Hypervisor / Compute Host tabs: Nova usage against the
++  // committed Placement capacity when it is known, else against the physical
++  // total, shown neutral with a "physical" note (same rule as the meters).
++  // Resource Provider tab: Placement usage against committed capacity;
++  // without Placement data it says so instead of showing physical numbers.
 +  function setText(id, value) {
 +    var el = document.getElementById(id);
 +    if (el) el.textContent = value;
 +  }
++  function setTrend(id, value, text, neutral) {
++    var el = document.getElementById(id);
++    if (!el) return;
++    el.classList.remove('is-ok', 'is-warn', 'is-danger');
++    if (text !== undefined) { el.textContent = text; return; }
++    if (value === null) { el.textContent = NONE; return; }
++    el.textContent = value + '%' + (neutral ? ' ' + t('hv_physical', 'physical') : '');
++    if (!neutral) el.classList.add(meterClass(value));
++  }
 +  function renderCapacity(d) {
-+    var vp = pct(d.vu, d.vt), mp = pct(d.mu, d.mt);
 +    setText('mc-hv-vcpu-used', fmtNum(d.vu));
 +    setText('mc-hv-vcpu-total', fmtNum(d.vt));
-+    setText('mc-hv-vcpu-pct', d.vpct !== undefined ? d.vpct : (vp === null ? NONE : vp + '%'));
++    setTrend('mc-hv-vcpu-pct', pct(d.vu, d.vt), d.vpct, d.vNeutral);
 +    setText('mc-hv-ram-used', fmtMB(d.mu));
 +    setText('mc-hv-ram-total', fmtMB(d.mt));
-+    setText('mc-hv-ram-pct', d.mpct !== undefined ? d.mpct : (mp === null ? NONE : mp + '%'));
++    setTrend('mc-hv-ram-pct', pct(d.mu, d.mt), d.mpct, d.mNeutral);
 +  }
 +  function sum(key) {
 +    var s = null;
@@ -11069,11 +11106,15 @@ index 000000000..9abedc1a1
 +  function syncCapacity() {
 +    var active = document.querySelector('.mc-hv-tabs-shell .nav-tabs li.active a');
 +    var target = active ? (active.getAttribute('data-target') || active.getAttribute('href') || '') : '';
++    var vc = sum('vcpus_capacity'), mc = sum('memory_mb_capacity');
 +    if (target.indexOf('__provider') === -1) {
-+      renderCapacity({ vu: PHYS.vcpus_used, vt: PHYS.vcpus, mu: PHYS.memory_mb_used, mt: PHYS.memory_mb });
++      var vOk = isNum(vc) && vc > 0, mOk = isNum(mc) && mc > 0;
++      renderCapacity({
++        vu: PHYS.vcpus_used, vt: vOk ? vc : PHYS.vcpus, vNeutral: !vOk,
++        mu: PHYS.memory_mb_used, mt: mOk ? mc : PHYS.memory_mb, mNeutral: !mOk
++      });
 +      return;
 +    }
-+    var vc = sum('vcpus_capacity'), mc = sum('memory_mb_capacity');
 +    if (isNum(vc) && vc > 0 && isNum(mc) && mc > 0) {
 +      renderCapacity({ vu: sum('vcpus_used') || 0, vt: vc, mu: sum('memory_mb_used') || 0, mt: mc });
 +    } else {
@@ -11412,10 +11453,10 @@ index 000000000..9abedc1a1
 +})();
 diff --git a/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html b/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html
 new file mode 100644
-index 000000000..08baa9016
+index 000000000..e390f4f34
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,96 @@
 +{% extends 'base.html' %}
 +{% load i18n horizon humanize sizeformat mycloud_filters %}
 +
@@ -11433,7 +11474,11 @@ index 000000000..08baa9016
 +{% endblock %}
 +
 +{% block main %}
-+  {% mycloud_hv_data stats providers tab_group as mc_hv %}
++  {% comment %}
++    Placement totals for the cards. The per-row data (mc_hv below) is built
++    after tab_group.render, once the Hypervisor table data is loaded.
++  {% endcomment %}
++  {% mycloud_hv_data stats providers as mc_hv_totals %}
 +  {% widthratio stats.vcpus_used stats.vcpus 100 as vcpu_pct %}
 +  {% widthratio stats.memory_mb_used stats.memory_mb 100 as ram_pct %}
 +  {% widthratio stats.local_gb_used stats.local_gb 100 as disk_pct %}
@@ -11471,15 +11516,15 @@ index 000000000..08baa9016
 +        <div class="mc-stat-num">{{ stats.local_gb_used|default:0|diskgbformat }}</div>
 +        <div class="mc-stat-label">{% trans "Local Disk Usage" %} / {{ stats.local_gb|default:0|diskgbformat }}</div>
 +      </div>
-+      {% if mc_hv.totals.pcpus_capacity %}
-+        {% widthratio mc_hv.totals.pcpus_used mc_hv.totals.pcpus_capacity 100 as pcpu_pct %}
++      {% if mc_hv_totals.totals.pcpus_capacity %}
++        {% widthratio mc_hv_totals.totals.pcpus_used mc_hv_totals.totals.pcpus_capacity 100 as pcpu_pct %}
 +        <div class="mc-stat mc-stat--key">
 +          <div class="mc-stat-top">
 +            <span class="mc-stat-ic mc-ic-5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v2"/> <path d="M12 2v2"/> <path d="M17 20v2"/> <path d="M17 2v2"/> <path d="M2 12h2"/> <path d="M2 17h2"/> <path d="M2 7h2"/> <path d="M20 12h2"/> <path d="M20 17h2"/> <path d="M20 7h2"/> <path d="M7 20v2"/> <path d="M7 2v2"/> <rect x="4" y="4" width="16" height="16" rx="2"/> <rect x="8" y="8" width="8" height="8" rx="1"/></svg></span>
 +            <span class="mc-trend is-ok">{{ pcpu_pct|default:0 }}%</span>
 +          </div>
-+          <div class="mc-stat-num">{{ mc_hv.totals.pcpus_used|default:0|intcomma }}</div>
-+          <div class="mc-stat-label">{% trans "pCPU Usage" %} / {{ mc_hv.totals.pcpus_capacity|intcomma }}</div>
++          <div class="mc-stat-num">{{ mc_hv_totals.totals.pcpus_used|default:0|intcomma }}</div>
++          <div class="mc-stat-label">{% trans "pCPU Usage" %} / {{ mc_hv_totals.totals.pcpus_capacity|intcomma }}</div>
 +        </div>
 +      {% endif %}
 +      <div class="mc-stat mc-stat--key">
@@ -11496,6 +11541,8 @@ index 000000000..08baa9016
 +  <div class="mc-hv-tabs-shell">
 +    {{ tab_group.render }}
 +  </div>
++
++  {% mycloud_hv_data stats providers tab_group as mc_hv %}
 +
 +  {% comment %}
 +    Typed numbers for static/js/mycloud.js: physical totals drive the
