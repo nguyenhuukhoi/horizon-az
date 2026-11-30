@@ -17,14 +17,17 @@
 #    under the License.
 
 
+from django.conf import settings
 from django.template.defaultfilters import capfirst
 from django.template.defaultfilters import floatformat
 from django.utils.translation import gettext_lazy as _
 
+from horizon import exceptions
 from horizon.utils import csvbase
 from horizon import views
 
 from openstack_dashboard import usage
+from openstack_dashboard.usage import az as az_usage
 
 from openstack_dashboard.dashboards.project.instances \
     import tables as project_tables
@@ -62,6 +65,24 @@ class ProjectOverview(usage.ProjectUsageView):
     def get_data(self):
         super().get_data()
         return self.usage.get_instances()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Per-AZ breakdown is enabled by default. Operators can disable it to
+        # avoid the additional Nova/Cinder API calls on this frequently-loaded
+        # page.
+        context['az_usage_enabled'] = getattr(settings,
+                                              'OVERVIEW_SHOW_AZ_USAGE',
+                                              True)
+        if context['az_usage_enabled']:
+            try:
+                context['az_charts'] = az_usage.build_az_charts(
+                    self.request, self.usage.limits)
+            except Exception:
+                context['az_charts'] = []
+                exceptions.handle(self.request,
+                                  _('Unable to retrieve per-AZ usage.'))
+        return context
 
 
 class WarningView(views.HorizonTemplateView):

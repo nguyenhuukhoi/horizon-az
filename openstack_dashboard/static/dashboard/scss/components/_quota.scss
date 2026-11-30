@@ -12,6 +12,33 @@
   padding-bottom: $padding-large-horizontal;
 }
 
+.az-limit-summary {
+  background: $body-bg;
+  clear: both;
+
+  &::after {
+    clear: both;
+    content: "";
+    display: table;
+  }
+
+  .az-quota-section {
+    background: $body-bg;
+    clear: both;
+    margin-bottom: $padding-large-horizontal;
+
+    &::after {
+      clear: both;
+      content: "";
+      display: table;
+    }
+
+    .row {
+      background: $body-bg;
+    }
+  }
+}
+
 .quota_title {
   font-size: $font-size-h6;
   margin-bottom: 0;

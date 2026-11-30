@@ -18,6 +18,7 @@
 
 import datetime
 import logging
+from unittest import mock
 
 from django.test.utils import override_settings
 from django.urls import reverse
@@ -34,8 +35,10 @@ INDEX_URL = reverse('horizon:project:overview:index')
 class UsageViewTests(test.TestCase):
 
     @test.create_mocks({
-        api.nova: ('usage_get',),
+        api.nova: ('usage_get', 'server_list', 'flavor_list'),
         api.neutron: ('is_quotas_extension_supported',),
+        api.cinder: ('volume_list', 'volume_snapshot_list',
+                     'is_volume_service_enabled'),
         usage.quotas: ('tenant_quota_usages',),
     }, stop_mock=False)
     # NOTE: _stub_api_calls() and _check_api_calls() are used as pair
@@ -44,7 +47,9 @@ class UsageViewTests(test.TestCase):
     def _stub_api_calls(self, nova_stu_enabled=True,
                         stu_exception=False, overview_days_range=1,
                         quota_usage_overrides=None,
-                        quota_extension_support=True):
+                        quota_extension_support=True,
+                        az_servers=None, az_volumes=None,
+                        az_snapshots=None):
         self.mock_is_quotas_extension_supported.return_value = \
             quota_extension_support
         if nova_stu_enabled:
@@ -52,6 +57,13 @@ class UsageViewTests(test.TestCase):
                                    overview_days_range=overview_days_range)
 
         self._stub_tenant_quota_usages(overrides=quota_usage_overrides)
+
+        # Per-AZ usage aggregation (OVERVIEW_SHOW_AZ_USAGE, on by default).
+        self.mock_server_list.return_value = (az_servers or [], False)
+        self.mock_flavor_list.return_value = self.flavors.list()
+        self.mock_is_volume_service_enabled.return_value = True
+        self.mock_volume_list.return_value = az_volumes or []
+        self.mock_volume_snapshot_list.return_value = az_snapshots or []
 
     def _check_api_calls(self, nova_stu_enabled=True,
                          stu_exception=False, overview_days_range=1):
@@ -324,3 +336,84 @@ class UsageViewTests(test.TestCase):
         self.assertEqual(max_floating_ips, float("inf"))
 
         self.assertContains(res, '(No Limit)')
+
+    # --- Per-AZ usage (OVERVIEW_SHOW_AZ_USAGE) -------------------------------
+
+    @staticmethod
+    def _fake_server(az, flavor_id):
+        server = mock.Mock()
+        server.id = 'srv-%s-%s' % (az, flavor_id)
+        server.flavor = {'id': flavor_id}
+        setattr(server, 'OS-EXT-AZ:availability_zone', az)
+        return server
+
+    @staticmethod
+    def _fake_volume(volume_id, az, size):
+        return mock.Mock(id=volume_id, availability_zone=az, size=size)
+
+    @staticmethod
+    def _fake_snapshot(volume_id):
+        return mock.Mock(volume_id=volume_id)
+
+    @staticmethod
+    def _section(az_chart, title):
+        return [s for s in az_chart['charts'] if str(s['title']) == title][0]
+
+    @staticmethod
+    def _chart(section, chart_type):
+        return [c for c in section['charts'] if c['type'] == chart_type][0]
+
+    def test_az_usage(self):
+        flavor = self.flavors.first()
+        servers = [self._fake_server('az-1', flavor.id),
+                   self._fake_server('az-1', flavor.id),
+                   self._fake_server('az-2', flavor.id)]
+        volumes = [self._fake_volume('v1', 'az-1', 10),
+                   self._fake_volume('v2', 'az-2', 30)]
+        snapshots = [self._fake_snapshot('v1')]
+        self._stub_api_calls(az_servers=servers, az_volumes=volumes,
+                             az_snapshots=snapshots)
+
+        res = self.client.get(INDEX_URL)
+        self.assertTemplateUsed(res, 'horizon/common/_az_limit_summary.html')
+
+        self.assertTrue(res.context['az_usage_enabled'])
+        az_charts = res.context['az_charts']
+        self.assertEqual(['az-1', 'az-2'], [a['zone'] for a in az_charts])
+
+        az1, az2 = az_charts
+        # az-1: 2 instances of the same flavor + a 10GB volume + 1 snapshot
+        compute1 = self._section(az1, 'Compute')
+        self.assertEqual(2, self._chart(compute1, 'instances')['used'])
+        self.assertEqual(2 * flavor.vcpus,
+                         self._chart(compute1, 'cores')['used'])
+        self.assertEqual(2 * flavor.ram, self._chart(compute1, 'ram')['used'])
+        volume1 = self._section(az1, 'Volume')
+        self.assertEqual(1, self._chart(volume1, 'volumes')['used'])
+        self.assertEqual(10, self._chart(volume1, 'gigabytes')['used'])
+        self.assertEqual(1, self._chart(volume1, 'snapshots')['used'])
+
+        # az-2: 1 instance + a 30GB volume, no snapshot
+        compute2 = self._section(az2, 'Compute')
+        self.assertEqual(1, self._chart(compute2, 'instances')['used'])
+        volume2 = self._section(az2, 'Volume')
+        self.assertEqual(30, self._chart(volume2, 'gigabytes')['used'])
+        self.assertEqual(0, self._chart(volume2, 'snapshots')['used'])
+
+        # Denominator stays the project quota (shared across AZs).
+        self.assertEqual(res.context['usage'].limits['cores']['quota'],
+                         self._chart(compute1, 'cores')['quota'])
+
+        self._check_api_calls()
+
+    @override_settings(OVERVIEW_SHOW_AZ_USAGE=False)
+    def test_az_usage_can_be_disabled(self):
+        # Operators can disable OVERVIEW_SHOW_AZ_USAGE to avoid per-AZ API
+        # calls.
+        self._stub_api_calls()
+
+        res = self.client.get(INDEX_URL)
+        self.assertFalse(res.context['az_usage_enabled'])
+        self.assertNotIn('az_charts', res.context)
+        self.mock_server_list.assert_not_called()
+        self.mock_volume_list.assert_not_called()
