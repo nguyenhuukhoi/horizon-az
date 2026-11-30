@@ -182,10 +182,10 @@ index 000000000..0c5f51dfc
 +ADD_JS_FILES = ['dashboard/js/mycloud-theme.js']
 diff --git a/openstack_dashboard/static/dashboard/js/mycloud-theme.js b/openstack_dashboard/static/dashboard/js/mycloud-theme.js
 new file mode 100644
-index 000000000..b4ae67195
+index 000000000..3fc4022ba
 --- /dev/null
 +++ b/openstack_dashboard/static/dashboard/js/mycloud-theme.js
-@@ -0,0 +1,2125 @@
+@@ -0,0 +1,2143 @@
 +/*
 + * MyCloud theme behaviour.
 + *
@@ -1229,8 +1229,9 @@ index 000000000..b4ae67195
 +    })();
 +
 +// MyCloud: name links of Django tables are cut with an ellipsis by the theme
-+// CSS (td.anchor > a); expose the full name as the link's tooltip. Only adds a
-+// title where none exists, never changes the text or the DOM structure, and
++// CSS (td.anchor > a); expose the full name as the link's tooltip. Adds a
++// title where none exists and keeps its own titles in step with the text;
++// never changes the text, the DOM structure or an upstream title, and
 +// leaves Angular tables alone (their names wrap). Attribute writes do not wake
 +// the shared observer (it watches childList/characterData only).
 +    (function () {
@@ -1239,16 +1240,33 @@ index 000000000..b4ae67195
 +        return;
 +      }
 +      var LINKS = '#content_body .table_wrapper table.datatable td.anchor > a';
++      // A title written here is marked data-mc-name-title="1" so it can follow
++      // the link text when that changes in place; a title that came from
++      // upstream (no marker) is never touched, even when it is empty.
++      // (data-mc-title is already the detail-card heading label used by the
++      // CSS content: attr() rules, so the marker has its own name.)
++      var MARK = 'data-mc-name-title';
 +      function run() {
 +        var links = document.querySelectorAll(LINKS);
 +        for (var i = 0; i < links.length; i++) {
 +          var a = links[i];
-+          if (a.hasAttribute('title')) {
++          var owned = a.getAttribute(MARK) === '1';
++          if (a.hasAttribute('title') && !owned) {
 +            continue;
 +          }
 +          var txt = (a.textContent || '').replace(/\s+/g, ' ').trim();
-+          if (txt) {
++          if (!txt) {
++            if (owned) {
++              a.removeAttribute('title');
++              a.removeAttribute(MARK);
++            }
++            continue;
++          }
++          if (a.getAttribute('title') !== txt) {
 +            a.setAttribute('title', txt);
++          }
++          if (!owned) {
++            a.setAttribute(MARK, '1');
 +          }
 +        }
 +      }

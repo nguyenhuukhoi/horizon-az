@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..9ab8bab7a
+index 000000000..dbb0ce5cf
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,7090 @@
+@@ -0,0 +1,7361 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -481,14 +481,13 @@ index 000000000..9ab8bab7a
 +    padding: 12px 18px;
 +  }
 +
-+  > tbody > tr:hover > td {
++  // Row colour priority (amendment C): selected > .warning / .status_down >
++  // hover > stripes. Stripes are upstream's own: Django tr.odd / tr.even
++  // (tablesorter zebra widget) on $table-bg-odd / -even, Angular
++  // hz-resource-table on $table-bg-accent — the theme only maps the tokens.
++  > tbody > tr:not(.st-selected):not(.warning):not(.status_down):hover > td {
 +    background: $mc-bg;
 +  }
-+
-+  // flatten striped rows — Django stripes via tr.odd/even classes, Angular via
-+  // Bootstrap :nth-of-type; this covers both, keeping selection/warning + hover
-+  &.table-striped > tbody > tr:not(.st-selected):not(.warning) > td { background-color: $mc-surface; }
-+  &.table-striped > tbody > tr:hover > td { background-color: $mc-bg; }
 +
 +  // instance name (and other linked first column) a touch bolder
 +  > tbody > tr > td a { font-weight: 600; }
@@ -786,12 +785,16 @@ index 000000000..9ab8bab7a
 +    margin: 0;
 +  }
 +  .table_search .form-group { margin: 0; }
++  // Filter field = a standard control (R7-11): control border, and the same
++  // $mc-search-h (= $mc-btn-h) row as the toolbar buttons — min-height too,
++  // or the global 38px .form-control minimum would win.
 +  .table_search .form-control {
 +    height: $mc-search-h;
++    min-height: $mc-search-h;
 +    padding-left: 14px;
 +    padding-right: 14px;
 +    border-radius: $mc-radius-control;
-+    border: 1px solid $mc-border;
++    border: 1px solid $mc-border-ctl;
 +    min-width: 200px;
 +    box-shadow: none;
 +  }
@@ -918,20 +921,9 @@ index 000000000..9ab8bab7a
 +  margin-right: 8px;
 +}
 +
-+// Horizon has a high-specificity (0,6,4) rule that sets 'transparent' on the
-+// data row immediately following a .detail-row (expanded content row):
-+//   .table-rsp.table-detail.table-striped tbody tr.detail-row:nth-child(4n+2) + tr:not(.spacer-row) td
-+// This overrides our general white rule (0,4,3), making every 2nd+ data row
-+// transparent. Beat it with an ID-anchored rule (1,7,4) that covers all normal
-+// data rows (not selected, not warning, not detail/spacer rows).
-+#content_body hz-resource-table .table-rsp.table-detail.table-striped > tbody > tr:not(.st-selected):not(.warning):not(.detail-row):not(.spacer-row) > td {
-+  background-color: $mc-surface;
-+}
-+
-+// Also cover .warning rows (transiently added by ng-class during data-load).
-+#content_body hz-resource-table .table.table-striped > tbody > tr.warning > td {
-+  background-color: $mc-surface;
-+}
++// Angular tables keep upstream's striping (framework/widgets/table/table.scss:
++// a data row and its .detail-row share $table-bg-accent, the next pair is
++// transparent over $table-bg); .warning keeps Bootstrap's state colour.
 +
 +// Angular dynamic-table toolbar (magic-search pages e.g. Images): keep the
 +// magic-search bar, just align the action buttons to the 38px row.
@@ -1056,8 +1048,9 @@ index 000000000..9ab8bab7a
 +  }
 +}
 +
-+// Clamp the magic-search bar to the same 38px row as the buttons.
-+// Use min-height too in case the theme's $input-height-base is taller.
++// The magic-search bar is one $mc-search-h row like the toolbar buttons, but
++// only as a minimum: with several facet chips upstream's .search-main-area
++// wraps (flex-wrap) and the bar grows instead of clipping the chips.
 +#content_body .hz-magic-search-bar {
 +  .magic-search-bar { margin: 0 !important; }
 +  .magic-search-bar,
@@ -1067,7 +1060,7 @@ index 000000000..9ab8bab7a
 +  .input-group-btn > button,
 +  .form-control,
 +  .magic-search,
-+  .search-bar { height: $mc-search-h !important; min-height: $mc-search-h !important; max-height: $mc-search-h !important; }
++  .search-bar { height: auto !important; min-height: $mc-search-h !important; }
 +  // round the outer ends only (handles both with/without the settings cog)
 +  .input-group > :first-child { border-radius: $mc-radius-control 0 0 $mc-radius-control; }
 +  .input-group > :last-child { border-radius: 0 $mc-radius-control $mc-radius-control 0; }
@@ -1279,14 +1272,13 @@ index 000000000..9ab8bab7a
 +// Icon span with no resolved class renders as phantom space — hide it
 +.btn .fa-undefined { display: none !important; }
 +
-+// Bootstrap's .btn-sm defaults to 3px radius — override to match theme 8px
++// Bootstrap's .btn-sm defaults to 3px radius — every .btn uses $mc-radius-btn
 +.btn-sm {
 +  min-height: $mc-btn-h-sm;
-+  border-radius: $mc-radius-control !important;
++  border-radius: $mc-radius-btn !important;
 +}
 +.btn-xs {
 +  min-height: $mc-btn-h-xs;
-+  --mc-btn-radius: #{$mc-radius-sm};
 +}
 +form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
 +
@@ -1351,7 +1343,7 @@ index 000000000..9ab8bab7a
 +}
 +
 +.badge {
-+  border-radius: 20px;
++  border-radius: $mc-radius-pill;
 +  font-weight: 600;
 +}
 +
@@ -1708,56 +1700,6 @@ index 000000000..9ab8bab7a
 +  .mc-panel-body { padding: 18px; }
 +}
 +
-+// Four AZ cards per row (was an Overview-only inline <style>).
-+.mc-az-grid {
-+  display: grid;
-+  grid-template-columns: repeat(4, minmax(0, 1fr));
-+  gap: 16px;
-+}
-+
-+@media (max-width: 1200px) {
-+  .mc-az-grid {
-+    grid-template-columns: repeat(2, minmax(0, 1fr));
-+  }
-+}
-+
-+@media (max-width: 800px) {
-+  .mc-az-grid {
-+    grid-template-columns: 1fr;
-+  }
-+}
-+
-+.mc-az-card {
-+  border: 1px solid $mc-border;
-+  border-radius: $mc-radius-card;
-+  padding: 16px 16px 18px;
-+
-+  .mc-az-h {
-+    display: flex;
-+    align-items: center;
-+    justify-content: space-between;
-+    margin-bottom: 12px;
-+  }
-+
-+  .mc-az-name-inline {
-+    display: flex;
-+    align-items: center;
-+    gap: 8px;
-+    font-weight: 700;
-+    font-size: 14px;
-+    color: $mc-text;
-+  }
-+
-+  .mc-az-group {
-+    font-size: 11px;
-+    font-weight: 700;
-+    text-transform: uppercase;
-+    letter-spacing: .5px;
-+    color: $mc-text-muted;
-+    margin: 12px 0 8px;
-+  }
-+}
-+
 +.mc-meter-row {
 +  margin: 9px 0;
 +
@@ -1931,7 +1873,7 @@ index 000000000..9ab8bab7a
 +    border-bottom: 2px solid transparent !important;
 +    border-radius: 0;
 +    background: transparent !important;
-+    color: $mc-text-muted;
++    color: $mc-text-2;    // on $mc-bg: muted is 4.34:1, text-2 passes (amendment H)
 +    font-size: 14px;
 +    font-weight: 600;
 +    padding: 10px 14px;
@@ -2415,7 +2357,7 @@ index 000000000..9ab8bab7a
 +  height: auto;
 +  min-height: $mc-btn-h;
 +  padding: 0 14px;
-+  border-radius: $mc-radius-pill;  // footer buttons are pills (§2)
++  border-radius: $mc-radius-btn;  // one button radius (R7-10)
 +  font-size: $mc-fs-label;
 +  font-weight: $mc-fw-semi;
 +  line-height: 20px;
@@ -2429,7 +2371,7 @@ index 000000000..9ab8bab7a
 +  }
 +}
 +
-+// Angular wizard Cancel: outlined pill matching the established MyCloud
++// Angular wizard Cancel: outlined secondary button matching the MyCloud
 +// secondary-action treatment. The X icon is injected by decorateCancel().
 +.ng-wizard .modal-footer .btn.pull-left {
 +  height: auto !important;
@@ -2438,7 +2380,7 @@ index 000000000..9ab8bab7a
 +  gap: 8px;
 +  background: $mc-surface !important;
 +  border: 1px solid $mc-border-ctl !important;
-+  border-radius: $mc-radius-pill !important;
++  border-radius: $mc-radius-btn !important;
 +  color: $mc-text-2 !important;
 +  box-shadow: none !important;
 +
@@ -3115,13 +3057,16 @@ index 000000000..9ab8bab7a
 +  flex: 0 0 14px;
 +}
 +
++// Panel-header links ("Details", "View All"): the standard secondary button
++// (R7-11) — .btn-default colours, $mc-btn-h tall like every page button.
 +.mc-btn-ghost {
 +  background: $mc-surface;
-+  border-color: $mc-border;
-+  color: $mc-text;
++  border-color: $mc-border-ctl;
++  color: $mc-text-2;
 +  height: auto;
-+  min-height: $mc-btn-h-sm;
-+  &:hover { background: $mc-bg; }
++  min-height: $mc-btn-h;
++  &:hover,
++  &:focus { background: $mc-surface-2; border-color: $mc-border-hover; color: $mc-text-2; }
 +}
 +
 +// Recent activity summary panel (replaces raw _usage_summary)
@@ -3673,9 +3618,9 @@ index 000000000..9ab8bab7a
 +  border-radius: $mc-radius-pill !important;
 +}
 +
-+// §2 One button radius: 8px controls; 6px for .btn-xs and pill in modal
-+// footers, both through --mc-btn-radius, so this pre-existing !important rule
-+// needs no second !important. Filled buttons keep their elevation.
++// §2 One button radius (R7-10): $mc-radius-btn (8px) for every .btn on pages,
++// in modal / wizard / static_page footers and on the login form; pills are
++// for chips, badges and status only. Filled buttons keep their elevation.
 +.btn,
 +.btn-sm,
 +.mc-hv-refresh,
@@ -3684,7 +3629,7 @@ index 000000000..9ab8bab7a
 +.mc-lb-filter-apply,
 +.page-header .mc-back-to-list,
 +body.mc-ngdetail .page-header .breadcrumb a {
-+  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) !important;
++  border-radius: $mc-radius-btn !important;
 +  transition: background-color .16s ease, border-color .16s ease,
 +              color .16s ease, box-shadow .16s ease;
 +}
@@ -3727,17 +3672,17 @@ index 000000000..9ab8bab7a
 +
 +// Connected split actions share one outline (no gap between the halves).
 +.btn-group > .btn:first-child:not(:last-child):not(.dropdown-toggle) {
-+  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) 0 0 var(--mc-btn-radius, #{$mc-radius-control}) !important;
++  border-radius: $mc-radius-btn 0 0 $mc-radius-btn !important;
 +}
 +.btn-group > .btn:not(:first-child):not(:last-child):not(.dropdown-toggle) {
 +  border-radius: 0 !important;
 +}
 +.btn-group > .btn:last-child:not(:first-child),
 +.btn-group > .dropdown-toggle:not(:first-child) {
-+  border-radius: 0 var(--mc-btn-radius, #{$mc-radius-control}) var(--mc-btn-radius, #{$mc-radius-control}) 0 !important;
++  border-radius: 0 $mc-radius-btn $mc-radius-btn 0 !important;
 +}
 +.btn-group > .btn:only-child {
-+  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) !important;
++  border-radius: $mc-radius-btn !important;
 +}
 +
 +// Image Visibility is a four-option single-select segmented button. Present it
@@ -3797,7 +3742,7 @@ index 000000000..9ab8bab7a
 +body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-input,
 +body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-apply,
 +.mc-hv-filter input {
-+  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) !important;
++  border-radius: $mc-radius-btn !important;
 +}
 +
 +#content_body .hz-magic-search-bar .input-group > :first-child {
@@ -3867,8 +3812,10 @@ index 000000000..9ab8bab7a
 +.ng-wizard .nav-pills > li.active > a:focus {
 +  border-color: transparent !important;
 +  border-radius: $mc-radius-pill !important;
-+  outline: 0 !important;
 +}
++// No `outline: 0` here: a pointer focus loses its outline through the shared
++// `:focus:not(:focus-visible)` rule below, keyboard focus keeps the opaque
++// 2px accent outline (amendment H).
 +
 +.ng-wizard .nav-pills > li.active > a:focus-visible {
 +  outline: $mc-focus-outline;
@@ -3913,16 +3860,16 @@ index 000000000..9ab8bab7a
 +// Metadata tree + buttons (a.btn.btn-primary.btn-xs in list items): square icon button.
 +.ng-wizard .metadata-tree .list-group-item .btn.btn-primary,
 +.ng-wizard .metadata-tree .input-group-btn .btn.btn-primary {
-+  width: 36px !important; min-width: 36px !important;
-+  height: 36px !important; min-height: 36px !important;
++  width: var(--mc-tr-size, #{$mc-btn-h}) !important; min-width: var(--mc-tr-size, #{$mc-btn-h}) !important;
++  height: var(--mc-tr-size, #{$mc-btn-h}) !important; min-height: var(--mc-tr-size, #{$mc-btn-h}) !important;
 +  padding: 0 !important;
 +  display: inline-flex !important; align-items: center !important; justify-content: center !important;
 +}
 +// Metadata tree remove buttons (a.btn.btn-default with fa-minus inside): red circle.
 +.ng-wizard .metadata-tree .input-group-btn > .btn.btn-default,
 +.ng-wizard .metadata-tree .metadata-tree-item-button {
-+  width: 36px !important; min-width: 36px !important;
-+  height: 36px !important; min-height: 36px !important;
++  width: var(--mc-tr-size, #{$mc-btn-h}) !important; min-width: var(--mc-tr-size, #{$mc-btn-h}) !important;
++  height: var(--mc-tr-size, #{$mc-btn-h}) !important; min-height: var(--mc-tr-size, #{$mc-btn-h}) !important;
 +  padding: 0 !important; border-radius: $mc-radius-pill !important;
 +  display: inline-flex !important; align-items: center !important; justify-content: center !important;
 +  background: var(--mc-tr-bg) !important; border-color: var(--mc-tr-border) !important;
@@ -3948,7 +3895,7 @@ index 000000000..9ab8bab7a
 +  min-height: $mc-btn-h !important;
 +  padding: 0 14px !important;
 +  border-width: 1px !important;
-+  border-radius: var(--mc-btn-radius, #{$mc-radius-control}) !important;
++  border-radius: $mc-radius-btn !important;
 +  font-size: $mc-fs-label !important;
 +  font-weight: 600 !important;
 +  line-height: 20px !important;
@@ -4051,14 +3998,18 @@ index 000000000..9ab8bab7a
 +.modal select.form-control:not([multiple]),
 +.ng-wizard select.form-control:not([multiple]),
 +.workflow.static_page select.form-control:not([multiple]) {
-+  border: 1px solid $mc-border-ctl !important;
++  border-width: 1px;
++  border-style: solid;
++  border-color: $mc-border-ctl;
 +}
 +
 +.modal select.form-control:not([multiple]):focus,
 +.ng-wizard select.form-control:not([multiple]):focus,
 +.workflow.static_page select.form-control:not([multiple]):focus {
-+  border-color: $mc-accent !important;
++  border-color: $mc-accent;
 +}
++// (Validation colours for these selects follow the hover rule further down,
++// so error / success win over the base, focus and hover colours.)
 +
 +// ThemableSelectWidget hides the native <select> and renders this wrapper.
 +// Draw the outlined-field ring above its button so every edge remains visible
@@ -4087,6 +4038,19 @@ index 000000000..9ab8bab7a
 +.ng-wizard .form-group .themable-select.form-control:focus-within::after,
 +.ng-wizard .form-group .themable-select.form-control.open::after {
 +  border: 2px solid $mc-accent;
++}
++
++// Validation state on the drawn ring: .has-error / .has-success sit on the
++// .form-group itself (horizon/common/_form_field.html, Angular ng-class), so
++// these selectors outrank the base / focus rings above (0,5,1 > 0,4,1 and
++// equal to the focus ring but later): the colour wins, focus keeps 2px.
++.modal .form-group.has-error .themable-select.form-control::after,
++.ng-wizard .form-group.has-error .themable-select.form-control::after {
++  border-color: $mc-err;
++}
++.modal .form-group.has-success .themable-select.form-control::after,
++.ng-wizard .form-group.has-success .themable-select.form-control::after {
++  border-color: $mc-ok;
 +}
 +
 +.modal .form-group .themable-select.form-control > .btn,
@@ -4192,7 +4156,20 @@ index 000000000..9ab8bab7a
 +}
 +.modal .form-group select.form-control:hover,
 +.ng-wizard .form-group select.form-control:hover {
-+  border-color: $mc-border-hover !important;
++  border-color: $mc-border-hover;
++}
++// Native selects in a field with a validation state (Create Volume, Launch
++// Instance …): same specificity as the hover rule (0,4,1), placed after it,
++// above the base (0,3,1) and focus (0,4,1) colours.
++.modal .has-error select.form-control:not([multiple]),
++.ng-wizard .has-error select.form-control:not([multiple]),
++.workflow.static_page .has-error select.form-control:not([multiple]) {
++  border-color: $mc-err;
++}
++.modal .has-success select.form-control:not([multiple]),
++.ng-wizard .has-success select.form-control:not([multiple]),
++.workflow.static_page .has-success select.form-control:not([multiple]) {
++  border-color: $mc-ok;
 +}
 +.modal .form-group select.form-control option,
 +.ng-wizard .form-group select.form-control option {
@@ -4347,8 +4324,8 @@ index 000000000..9ab8bab7a
 +.mc-region-pill .dropdown-menu li > a:focus,
 +.mc-topbar-right .dropdown-menu li > a:hover,
 +.mc-topbar-right .dropdown-menu li > a:focus,
-+.user-menu .dropdown-menu li > a:hover,
-+.user-menu .dropdown-menu li > a:focus {
++.user-menu .dropdown-menu li > a:not(.dropdown-selected):hover,
++.user-menu .dropdown-menu li > a:not(.dropdown-selected):focus {
 +  background-color: $mc-bg !important;
 +  color: $mc-text !important;
 +}
@@ -4855,11 +4832,12 @@ index 000000000..9ab8bab7a
 +.modal .hz-magic-search-bar .input-group-btn > button,
 +.modal .hz-magic-search-bar .form-control,
 +.modal .hz-magic-search-bar .magic-search,
-+.modal .hz-magic-search-bar .search-bar,
-+.modal .hz-magic-search-bar .search-input {
-+  height: $mc-search-h !important;
++.modal .hz-magic-search-bar .search-bar {
++  height: auto !important;
 +  min-height: $mc-search-h !important;
-+  max-height: $mc-search-h !important;
++}
++.modal .hz-magic-search-bar .search-input {
++  height: $mc-search-h;
 +}
 +
 +.modal .form-group.has-feedback > .form-control-feedback.fa-check,
@@ -4926,8 +4904,10 @@ index 000000000..9ab8bab7a
 +}
 +
 +// ThemableSelectWidget uses a button inside an outlined wrapper. Put the focus
-+// ring on the wrapper only so Primary Project, Role and table filters never
-+// show a nested/double outline while pressed or open.
++// indicator on the wrapper only so Primary Project, Role and table filters
++// never show a nested/double outline while pressed or open: pointer focus /
++// open = accent border, keyboard focus = the opaque 2px accent outline
++// (amendment H) around the whole field, the soft halo kept underneath.
 +.modal .form-group .themable-select.form-control:focus-within,
 +.modal .form-group .themable-select.form-control.open,
 +.ng-wizard .form-group .themable-select.form-control:focus-within,
@@ -4935,13 +4915,14 @@ index 000000000..9ab8bab7a
 +#content_body .themable-select.form-control:focus-within,
 +#content_body .themable-select.form-control.open {
 +  border-color: $mc-accent !important;
-+  outline: 0 !important;
 +  box-shadow: none !important;
 +}
 +
 +.modal .form-group .themable-select.form-control:has(> .btn:focus-visible),
 +.ng-wizard .form-group .themable-select.form-control:has(> .btn:focus-visible),
 +#content_body .themable-select.form-control:has(> .btn:focus-visible) {
++  outline: $mc-focus-outline;
++  outline-offset: $mc-focus-offset;
 +  box-shadow: $mc-focus-ring-ctl !important;
 +}
 +
@@ -5123,9 +5104,11 @@ index 000000000..9ab8bab7a
 +}
 +
 +#content_body #tail_length input[type="text"]:focus {
-+  outline: 0;
 +  border-color: $mc-accent;
 +  box-shadow: $mc-focus-ring-ctl;
++}
++#content_body #tail_length input[type="text"]:focus:not(:focus-visible) {
++  outline: 0;
 +}
 +
 +// Instance Console tab — card the pane ONLY once it's loaded, i.e. once it
@@ -5257,9 +5240,12 @@ index 000000000..9ab8bab7a
 +  border-bottom: 1px solid $mc-divider;      // low-emphasis divider (outline-variant)
 +  transition: background-color .12s ease;
 +}
-+// §3 hover = $mc-bg (above the stripes, below selection / warning).
-+#content_body .table_wrapper table > tbody > tr:hover > td,
-+#content_body table.table-rsp > tbody > tr:hover > td {
++// §3 hover = $mc-bg, above the stripes and below selection / .warning /
++// .status_down (amendment C), which keep their own colour under the pointer.
++// A row whose action menu is open is not hovered either: the pointer sits in
++// the menu, and the row keeps its stripe / state colour like the others.
++#content_body .table_wrapper table > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(:has(td.multi_select_column input:checked)):not(:has(td.actions_column .btn-group.open)):hover > td,
++#content_body table.table-rsp > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(:has(td.multi_select_column input:checked)):not(:has(td.actions_column .btn-group.open)):hover > td {
 +  background-color: $mc-bg !important;
 +}
 +// MD3 selected container: a checked (or Angular .st-selected) row tints primary.
@@ -5272,13 +5258,6 @@ index 000000000..9ab8bab7a
 +#content_body .table_wrapper table .multi_select_column input[type="checkbox"],
 +#content_body table.table-rsp .multi_select_column input[type="checkbox"] {
 +  accent-color: $mc-accent;
-+}
-+// While a row's action menu is open the pointer still sits on that row, so the
-+// hover state layer would leave it a different colour from the rest. Keep every
-+// row one uniform colour whenever an action dropdown is open.
-+#content_body .table_wrapper table > tbody > tr:has(td.actions_column .btn-group.open) > td,
-+#content_body table.table-rsp > tbody > tr:has(td.actions_column .btn-group.open) > td {
-+  background-color: $mc-surface !important;
 +}
 +// The empty "No items" row is its own MD3 state (icon + message) — no divider.
 +#content_body .table_wrapper table:has(tbody tr.empty) > tbody > tr.empty > td,
@@ -5980,8 +5959,18 @@ index 000000000..9ab8bab7a
 +    &:focus {
 +      background-color: $mc-surface;
 +      border-color: $mc-accent;
-+      outline: 0;
 +      box-shadow: 0 0 0 4px rgba($mc-accent, .14);
++    }
++
++    // Pointer focus: border + halo only; keyboard focus adds the opaque
++    // accent outline (amendment H) — never `outline: 0` on every focus.
++    &:focus:not(:focus-visible) {
++      outline: 0;
++    }
++
++    &:focus-visible {
++      outline: $mc-focus-outline;
++      outline-offset: $mc-focus-offset;
 +    }
 +  }
 +
@@ -6040,8 +6029,8 @@ index 000000000..9ab8bab7a
 +    }
 +
 +    &:focus-visible {
-+      outline: 0;
-+      box-shadow: 0 0 0 2px $mc-surface, 0 0 0 4px $mc-accent;
++      outline: $mc-focus-outline;
++      outline-offset: $mc-focus-offset;
 +    }
 +  }
 +
@@ -6056,7 +6045,7 @@ index 000000000..9ab8bab7a
 +    margin-top: 16px;
 +    font-size: 14px;
 +    font-weight: 700;
-+    border-radius: $mc-radius-pill;
++    border-radius: $mc-radius-btn;
 +
 +    &.mc-busy {
 +      cursor: not-allowed;
@@ -6139,13 +6128,6 @@ index 000000000..9ab8bab7a
 +//  clipped; colours derive from the Bootstrap mapping in _variables.scss.
 +// =====================================================================
 +
-+// Modal / wizard footer buttons are pills; every other button keeps the 8px
-+// control radius (read through --mc-btn-radius by the radius rule above).
-+.modal .modal-footer,
-+.workflow.static_page .modal-footer {
-+  --mc-btn-radius: #{$mc-radius-pill};
-+}
-+
 +// Toolbar Delete = outlined destructive button. Inside a toolbar dropdown the
 +// item keeps the menu look (no border / fill). Confirm dialogs keep the solid
 +// Bootstrap .btn-danger (see §7).
@@ -6214,6 +6196,16 @@ index 000000000..9ab8bab7a
 +    color: $mc-text-muted;
 +  }
 +  &[disabled] { cursor: not-allowed; }
++}
++// Keyboard focus on any field (input / select / textarea, login included):
++// the opaque 2px accent outline + offset of amendment H, on top of the
++// accent border + halo; Bootstrap's `.form-control:focus { outline: 0 }`
++// still applies to a pointer focus of non-text controls.
++.form-control:focus-visible,
++#content_body #tail_length input[type="text"]:focus-visible,
++.mc-hv-filter input:focus-visible {
++  outline: $mc-focus-outline;
++  outline-offset: $mc-focus-offset;
 +}
 +// Bootstrap gives inputs a fixed height; multi-line controls size to content.
 +textarea.form-control,
@@ -6297,22 +6289,36 @@ index 000000000..9ab8bab7a
 +  font-variant-numeric: tabular-nums;
 +}
 +
-+// Django stripes: even rows $mc-row-alt (= $table-bg-even). Selection,
-+// transitional (.warning) and failed (.status_down) rows keep their own
-+// colour; hover (above) sits on top of the stripe.
++// Django stripes follow upstream's own row classes: tablesorter's zebra widget
++// (horizon.tables.js set_table_sorting / fix_row_striping) puts tr.odd /
++// tr.even on the VISIBLE rows only, so a filtered-out row never breaks the
++// rhythm (nth-of-type would). Transitional (.warning) rows keep Bootstrap's
++// state colour above the stripe; .status_down has no upstream colour and
++// keeps the plain $table-bg. Hover / selection (MD3 tables) sit above both.
 +#content_body .table_wrapper table.datatable > tbody >
-+  tr:nth-of-type(even):not(.warning):not(.status_down):not(.empty) > td {
++  tr.odd:not(.warning):not(.status_down) > td {
++  background-color: $table-bg-odd;
++}
++#content_body .table_wrapper table.datatable > tbody >
++  tr.even:not(.warning):not(.status_down) > td {
 +  background-color: $table-bg-even;
++}
++#content_body .table_wrapper table.datatable > tbody > tr.warning > td {
++  background-color: $state-warning-bg;
 +}
 +
 +// Name links: one line with an ellipsis; the full text stays in the DOM and
 +// the theme JS copies it into title (Django tables only — Angular names wrap).
++// R7-09: a nowrap link's min-content IS its cap, and the auto-layout table
++// can never make the column narrower than that. A fixed 280px cap pushed
++// Project/Admin › Volumes to 1204/1244px in a 1106px card at 1440px, so the
++// cap follows the viewport: 14vw (~200px at 1440px), between 120px and 280px.
 +#content_body .table_wrapper table.datatable td.anchor {
 +  min-width: 0;
 +}
 +#content_body .table_wrapper table.datatable td.anchor > a {
 +  display: inline-block;
-+  max-width: $mc-name-max;
++  max-width: clamp(#{$mc-name-min}, #{$mc-name-vw}, #{$mc-name-max});
 +  overflow: hidden;
 +  text-overflow: ellipsis;
 +  white-space: nowrap;
@@ -6323,9 +6329,11 @@ index 000000000..9ab8bab7a
 +  flex-shrink: 0;
 +}
 +
-+// Magic-search facet chips: info pill, like the mockup filter chips.
-+#content_body .hz-magic-search-bar .item-list .item,
-+.modal .hz-magic-search-bar .item-list .item {
++// Magic-search facet chips: info pill, like the mockup filter chips. DOM:
++// framework/widgets/magic-search/magic-search.html — span.radius.secondary.item
++// (+ .server-side-item) directly inside .search-main-area.
++#content_body .hz-magic-search-bar .search-main-area .item,
++.modal .hz-magic-search-bar .search-main-area .item {
 +  border-radius: $mc-radius-pill;
 +  background-color: $mc-info-bg;
 +  color: $mc-info-fg;
@@ -6333,9 +6341,18 @@ index 000000000..9ab8bab7a
 +}
 +
 +// C45 — upstream density for EVERY Django table, not just project Instances:
-+// 8px side padding, headers wrap between words, cells never break inside a
-+// word (an IP list still wraps at its spaces), names / pills stay on one line.
++// 8px side padding, headers wrap between words, pills stay on one line.
 +// Measured offenders at 1440px: admin #instances, #networks, #metadata_defs.
++// Word breaking stays upstream's: a WrappingColumn cell (td.word-break, e.g.
++// Identity › Domains name, which has no link) keeps `word-break: break-all`
++// so a long unbroken name wraps inside the card; linked names (td.anchor > a)
++// are cut with an ellipsis above instead. Other text cells (Description,
++// Attached To, Resource Types …) may break inside a long token only when the
++// table would otherwise be wider than its card (`overflow-wrap: anywhere`
++// lowers the min-content width; with room to spare nothing changes). Pills,
++// buttons and name links are nowrap and unaffected. Measured on r7 + this
++// rule at 1440px: Admin › Metadata Definitions 1195 → 1106, Admin › Networks
++// 1108 → 1106 (card 1106).
 +#content_body .table_wrapper table.datatable > thead > tr.table_column_header > th,
 +#content_body .mc-hv-tabs-shell table.datatable > thead > tr.table_column_header > th {
 +  padding-left: 8px;
@@ -6347,8 +6364,7 @@ index 000000000..9ab8bab7a
 +  padding-left: 8px;
 +  padding-right: 8px;
 +  font-size: $mc-fs-body;
-+  overflow-wrap: normal;
-+  word-break: normal;
++  overflow-wrap: anywhere;
 +}
 +#content_body .table_wrapper table.datatable .mc-stat-badge {
 +  white-space: nowrap;
@@ -6449,11 +6465,36 @@ index 000000000..9ab8bab7a
 +
 +// Usage summary (upstream _usage_summary.html): keep the date form, the five
 +// metrics and the CSV action where upstream puts them; only card the metrics.
++// Admin › Overview (admin/overview/templates/overview/usage.html) includes the
++// same upstream partial without the theme's .mc-panel: card its
++// .usage_info_wrapper (date form + the five metrics) the same way, the
++// "Usage Summary" heading above it as a section title, #date_form unmoved.
++#content_body .usage_info_wrapper {
++  margin-bottom: $mc-section-gap;
++  padding: 18px;
++  background: $mc-surface;
++  border: 1px solid $mc-border;
++  border-radius: $mc-radius-card;
++  box-shadow: $mc-shadow-card;
++}
++#content_body .mc-usage-summary .usage_info_wrapper {
++  margin: 0;
++  padding: 0;
++  background: none;
++  border: 0;
++  border-radius: 0;
++  box-shadow: none;
++}
++#content_body .usage_info_wrapper #date_form .help-block {
++  color: $mc-text-muted;
++}
++#content_body .quota-dynamic > .quota-heading,
 +.mc-usage-summary .quota-heading {
 +  margin: 0 0 12px;
 +  font-size: $mc-fs-section;
 +  font-weight: $mc-fw-bold;
 +}
++#content_body .usage_info_wrapper #activity,
 +.mc-usage-summary #activity {
 +  display: grid;
 +  grid-auto-columns: minmax(0, 1fr);
@@ -6487,7 +6528,7 @@ index 000000000..9ab8bab7a
 +  > dd {
 +    padding-bottom: 12px;
 +    color: $mc-text;
-+    font-size: 20px;
++    font-size: $mc-fs-metric;
 +    font-weight: $mc-fw-bold;
 +    font-variant-numeric: tabular-nums;
 +  }
@@ -6673,6 +6714,18 @@ index 000000000..9ab8bab7a
 +    background: $mc-err;
 +    color: $mc-on-accent;
 +  }
++
++  // _workflow.html can render a step both active and in error (the entry
++  // step after a failed submit): light error container, dark error text
++  // ($mc-err-fg on $mc-err-bg ≈ 6.8:1), 1px error border; the red numbered
++  // marker above stays the error cue.
++  > li.active.error > a,
++  > li.active.error > a:hover,
++  > li.active.error > a:focus {
++    border: 1px solid $mc-err;
++    background: $mc-err-bg;
++    color: $mc-err-fg;
++  }
 +}
 +
 +// Membership widget: two outlined columns, header on surface-2.
@@ -6758,9 +6811,35 @@ index 000000000..9ab8bab7a
 +  background: transparent;
 +}
 +
-+// Settings / Change Password render as a static modal form inside the page:
-+// the .modal-content is already a card; give its help column and footer the
-+// modal treatment.
++// Settings / Change Password render horizon/common/_modal.html with
++// hide=False: the outer div is .static_page and the inner divs get NO
++// .modal-dialog / .modal-content class, so nothing draws a card. The theme
++// cards .static_page itself (not .workflow.static_page, whose _workflow.html
++// keeps its .modal-content), gives the header the card-header treatment and
++// keeps the help column / footer rules below. No overflow: hidden (a
++// ThemableSelect menu inside must not be clipped): the footer rounds its own
++// bottom corners instead.
++#content_body .static_page:not(.workflow) {
++  margin-bottom: $mc-section-gap;
++  background: $mc-surface;
++  border: 1px solid $mc-border;
++  border-radius: $mc-radius-card;
++  box-shadow: $mc-shadow-card;
++}
++#content_body .static_page:not(.workflow) .modal-header {
++  padding: 14px 20px;
++  border-bottom: 1px solid $mc-border;
++
++  .modal-title {
++    margin: 0;
++    color: $mc-text;
++    font-size: $mc-fs-section;
++    font-weight: $mc-fw-bold;
++  }
++}
++#content_body .static_page:not(.workflow) .modal-footer {
++  border-radius: 0 0 $mc-radius-card-inner $mc-radius-card-inner;
++}
 +#content_body .static_page .modal-body > .row > .col-sm-6:last-child:not(:first-child):not(:has(.form-group)) {
 +  padding-top: 12px;
 +  padding-bottom: 12px;
@@ -6778,7 +6857,6 @@ index 000000000..9ab8bab7a
 +  }
 +}
 +#content_body .static_page .modal-footer {
-+  --mc-btn-radius: #{$mc-radius-pill};
 +  border-top: 1px solid $mc-border;
 +  background: $mc-surface-2;
 +}
@@ -6920,6 +6998,36 @@ index 000000000..9ab8bab7a
 +  border-color: $mc-accent;
 +  color: $mc-on-accent;
 +}
++// Angular tables have no .pagination list: hz-table-footer.html renders an
++// <st-pagination> element whose template (framework/widgets/table/
++// pagination.html) is span.spacer + span > a "Prev" / "Next". Give those
++// links the same 28px outlined button (44px on phones, below).
++[hz-table-footer] st-pagination a {
++  display: inline-flex;
++  align-items: center;
++  justify-content: center;
++  min-width: $mc-btn-h-xs;
++  min-height: $mc-btn-h-xs;
++  margin-left: 4px;
++  padding: 0 8px;
++  border: 1px solid $pagination-border;
++  border-radius: $mc-radius-sm;
++  background-color: $pagination-bg;
++  color: $mc-text-2;
++  cursor: pointer;
++  text-decoration: none;
++
++  &:hover,
++  &:focus {
++    border-color: $pagination-hover-border;
++    background-color: $pagination-hover-bg;
++    color: $pagination-hover-color;
++    text-decoration: none;
++  }
++}
++[hz-table-footer] st-pagination .spacer {
++  color: $mc-text-faint;
++}
 +
 +// Dropdown menus: 10px card, menu shadow, 6px items (item rules above),
 +// destructive items red 600, dividers and headers on the tokens.
@@ -7015,6 +7123,32 @@ index 000000000..9ab8bab7a
 +    height: $mc-touch-h;
 +    line-height: ($mc-touch-h - 2);
 +  }
++  [hz-table-footer] st-pagination a {
++    min-width: $mc-touch-h;
++    min-height: $mc-touch-h;
++  }
++  // Magic-search: chip remove (a.remove in span.item) and the bar's clear
++  // button (a.magic-search-clear), magic-search.html.
++  #content_body .hz-magic-search-bar .search-main-area .item .remove,
++  .modal .hz-magic-search-bar .search-main-area .item .remove {
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++    min-width: $mc-touch-h;
++    min-height: $mc-touch-h;
++    margin: -8px -8px -8px 0;
++  }
++  #content_body .hz-magic-search-bar .search-bar .magic-search-clear,
++  .modal .hz-magic-search-bar .search-bar .magic-search-clear {
++    display: inline-flex;
++    align-items: center;
++    justify-content: center;
++    min-width: $mc-touch-h;
++    min-height: $mc-touch-h;
++    top: 50%;
++    right: 0;
++    transform: translateY(-50%);
++  }
 +  .messages .alert .close {
 +    top: 0;
 +    right: 0;
@@ -7036,13 +7170,20 @@ index 000000000..9ab8bab7a
 +//  §8 Long names (visual spec r2 §8): one line + ellipsis, full text kept in
 +//  the DOM (and in a title where the theme template renders one).
 +// =====================================================================
++// The 280px cap is the desktop width only: the topbar rule in the
++// `max-width: 991px` block keeps 120px on tablets and phones (it sits earlier
++// in the file, so an unscoped cap here would override it).
 +.mc-ctx-pill .context-overview {
 +  display: inline-block;
-+  max-width: 280px;
 +  overflow: hidden;
 +  text-overflow: ellipsis;
 +  white-space: nowrap;
 +  vertical-align: bottom;
++}
++@media (min-width: 992px) {
++  .mc-ctx-pill .context-overview {
++    max-width: 280px;
++  }
 +}
 +.user-menu .user-name {
 +  display: inline-flex;
@@ -7069,7 +7210,13 @@ index 000000000..9ab8bab7a
 +}
 +
 +// Modal title on one line; the close / help buttons are never pushed out.
++// The Angular wizard title is an inline span.h4.modal-title (framework/
++// widgets/wizard/wizard.html) next to the floated close button: as a block
++// with overflow hidden it sits beside the float and gets a width to cut.
 +.modal .modal-header .modal-title {
++  display: block;
++  min-width: 0;
++  flex: 1 1 auto;
 +  overflow: hidden;
 +  text-overflow: ellipsis;
 +  white-space: nowrap;
@@ -7094,12 +7241,136 @@ index 000000000..9ab8bab7a
 +.ng-wizard .transfer-table .table > tbody > tr > td:not(.actions_column) {
 +  overflow-wrap: anywhere;
 +}
++
++// =====================================================================
++//  Round-7 P3 coverage (16-FIX-SPEC-r8)
++// =====================================================================
++
++// Themable radio (horizon/common/fields/_themable_radiobutton.html): upstream
++// hides the input (display: none) and draws a Font Awesome circle on the label;
++// draw it like the theme checkbox instead — control border, accent when
++// checked. The hidden input cannot take focus, so no focus-visible ring is
++// possible here (upstream limitation, see patches/README.md).
++.themable-radio input[type=radio] + label::before {
++  content: "";
++  display: inline-block;
++  width: $mc-check-size;
++  height: $mc-check-size;
++  box-sizing: border-box;
++  border: 1.5px solid $mc-border-ctl;
++  border-radius: 50%;
++  background: $mc-surface;
++  font-family: inherit;
++  vertical-align: middle;
++}
++.themable-radio input[type=radio]:checked + label::before {
++  border: 5px solid $mc-accent;
++}
++.themable-radio input[type=radio][disabled] + label {
++  color: $mc-text-muted;
++  cursor: not-allowed;
++}
++
++// Theme picker (header/_theme_list.html inside the user menu): match the
++// user-menu item rule's structure (.user-menu .dropdown-menu li > a) so the
++// pill radius and the selected colours win; the user-menu hover rule skips
++// .dropdown-selected.
++.user-menu .dropdown-menu.theme-picker li > a.theme-picker-item {
++  margin: 2px 4px;
++  border: 1px solid $mc-border;
++  border-radius: $mc-radius-pill;
++}
++.user-menu .dropdown-menu.theme-picker li > a.theme-picker-item.dropdown-selected,
++.user-menu .dropdown-menu.theme-picker li > a.theme-picker-item.dropdown-selected:hover,
++.user-menu .dropdown-menu.theme-picker li > a.theme-picker-item.dropdown-selected:focus {
++  border-color: $mc-accent;
++  background-color: $mc-accent-soft;
++  color: $mc-accent-hover;
++}
++
++// bootstrap-datepicker popup (date form of Admin › Overview / usage pages,
++// horizon/common/_datepicker_form.html): the popup is appended to <body> as
++// div.datepicker.datepicker-dropdown.dropdown-menu.
++.datepicker.datepicker-dropdown.dropdown-menu {
++  padding: 6px;
++  border-color: $mc-border;
++  border-radius: $mc-radius-menu;
++  box-shadow: $mc-shadow-menu;
++  color: $mc-text-2;
++  font-size: $mc-fs-body;
++
++  table tr td,
++  table tr th {
++    border-radius: $mc-radius-sm;
++  }
++  table tr td.day:hover,
++  table tr td span:hover,
++  table tr th.prev:hover,
++  table tr th.next:hover,
++  table tr th.datepicker-switch:hover {
++    background: $mc-bg;
++    color: $mc-text;
++  }
++  table tr td.today {
++    background: $mc-accent-soft;
++    background-image: none;
++    color: $mc-accent-hover;
++  }
++  table tr td.active.day,
++  table tr td.active.day:hover,
++  table tr td span.active,
++  table tr td span.active:hover {
++    background: $mc-accent;
++    background-image: none;
++    color: $mc-on-accent;
++    text-shadow: none;
++  }
++  table tr td.old,
++  table tr td.new,
++  table tr td.disabled {
++    color: $mc-text-faint;
++  }
++}
++
++// Rickshaw legend (horizon.d3linechart.js; no in-tree panel uses it on
++// 2026.1, kept for plugins): upstream paints it white / #404040.
++.rickshaw_legend {
++  border: 1px solid $mc-border;
++  border-radius: $mc-radius-control;
++  background: $mc-surface;
++  color: $mc-text-2;
++
++  .action {
++    color: $mc-text-muted;
++  }
++}
++
++// Angular wizard step-list toggle (button.navbar-toggle.wizard-nav-toggle in
++// framework/widgets/wizard/wizard.html, shown below 768px): a standard
++// secondary button, touch height.
++.ng-wizard .wizard-nav-toggle {
++  min-height: $mc-touch-h;
++  margin: 8px 0;
++  padding: 0 14px;
++  border: 1px solid $mc-border-ctl;
++  border-radius: $mc-radius-btn;
++  background: $mc-surface;
++  color: $mc-text-2;
++  font-weight: $mc-fw-semi;
++
++  &:hover,
++  &:focus {
++    border-color: $mc-border-hover;
++    background: $mc-surface-2;
++    color: $mc-text;
++  }
++}
 diff --git a/openstack_dashboard/themes/mycloud/static/_variables.scss b/openstack_dashboard/themes/mycloud/static/_variables.scss
 new file mode 100644
-index 000000000..ce47694e6
+index 000000000..b10a5bb12
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_variables.scss
-@@ -0,0 +1,299 @@
+@@ -0,0 +1,312 @@
 +//
 +// MyCloud theme — design tokens + Bootstrap variable overrides
 +// Style: "Clean Corporate + Dark Sidebar", blue accent.
@@ -7141,7 +7412,8 @@ index 000000000..ce47694e6
 +$mc-surface-2:    #f8fafc;
 +$mc-row-alt:      #fafbfc;   // even table rows
 +$mc-border:       #e2e8f0;
-+$mc-border-ctl:   #94a3b8;   // form controls, outline buttons (~2.9:1 on white)
++$mc-border-ctl:   #94a3b8;   // form controls, outline buttons (2.56:1 on white:
++                             // below 3:1, so never the only cue of a control)
 +$mc-border-hover: #64748b;
 +$mc-divider:      #eef2f7;   // low-emphasis row divider, meter track
 +
@@ -7184,7 +7456,8 @@ index 000000000..ce47694e6
 +$mc-radius-control:      8px;
 +$mc-radius-sidebar-item: 8px;
 +$mc-radius-sm:           6px;
-+$mc-radius-pill:         999px;
++$mc-radius-pill:         999px;  // chips, badges, status only — never a .btn
++$mc-radius-btn:          $mc-radius-control;  // every .btn: page, modal, wizard, login
 +
 +// ----- Shadow / elevation -----
 +$mc-shadow-sm:     0 1px 2px rgba($mc-text, .08);
@@ -7213,6 +7486,7 @@ index 000000000..ce47694e6
 +$mc-fs-caption:  12px;   //      captions, counts, help text
 +$mc-fs-overline: 11px;   // 700  uppercase overlines, column labels
 +$mc-fs-lead:     14px;   //      empty-state message, sidebar links
++$mc-fs-metric:   20px;   // 700  usage-summary period totals
 +$mc-fw-bold:     700;
 +$mc-fw-semi:     600;
 +
@@ -7221,10 +7495,13 @@ index 000000000..ce47694e6
 +$mc-btn-h-sm:  30px;
 +$mc-btn-h-xs:  28px;
 +$mc-input-h:   38px;
-+$mc-search-h:  34px;
++$mc-search-h:  $mc-btn-h;  // toolbar search row = button height (R7-11)
 +$mc-icon-btn:  32px;   // round icon buttons (close, help)
++$mc-check-size: 16px;  // drawn checkbox / radio glyph
 +$mc-touch-h:   44px;   // minimum touch target on phones
 +$mc-name-max:  280px;  // widest name link in a table before it ellipsises
++$mc-name-min:  120px;  // narrowest name link cap (phones, narrow cards)
++$mc-name-vw:   14vw;   // preferred name link cap: ~200px at a 1440px viewport
 +
 +// ----- Layout -----
 +$mc-section-gap:   16px;
@@ -7337,6 +7614,13 @@ index 000000000..ce47694e6
 +$label-warning-bg: $mc-warn-solid;
 +$label-danger-bg:  $mc-err-fg;
 +$label-color:      $mc-on-accent;
++
++// ----- Badges (counts, e.g. the transfer-table "Available" count) -----
++// Neutral pill: $mc-neutral-fg on $mc-neutral-bg (6.9:1); the Bootstrap
++// default is white on #bbbbbb (1.92:1).
++$badge-color:         $mc-neutral-fg;
++$badge-bg:            $mc-neutral-bg;
++$badge-border-radius: $mc-radius-pill;
 +
 +// ----- Tables -----
 +$table-cell-padding: 9px;
