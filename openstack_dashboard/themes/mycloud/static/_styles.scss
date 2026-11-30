@@ -6022,3 +6022,39 @@ body#splash {
     animation: none;
   }
 }
+
+// Launch Instance transfer tables (Flavor, Source, Networks, ...): compact
+// rows and a table that never gets wider than the wizard body. With 16px
+// cell padding and 52px rows the Flavor table was 22 px wider than the body
+// (allocate button clipped) and showed fewer rows than the default theme.
+// The action column only takes the width of its button.
+.ng-wizard .transfer-table {
+  .table {
+    width: 100%;
+    min-width: 0;
+    table-layout: auto;
+  }
+
+  .table > thead > tr:first-child > td,
+  .table > thead > tr:last-child > th,
+  .table > tbody > tr > td,
+  .table > tfoot > tr > td {
+    height: auto;
+    padding: 6px 8px;
+  }
+
+  .table .multi_select_column,
+  .table .actions_column {
+    width: 1%;
+    min-width: 0;
+    white-space: nowrap;
+  }
+}
+
+.ng-wizard .transfer-table .table .btn.fa-arrow-up,
+.ng-wizard .transfer-table .table .btn.fa-arrow-down {
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+}
