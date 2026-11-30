@@ -250,3 +250,16 @@ upstream. Vì vậy còn các hạn chế sau:
   cao + cuộn riêng ô này (chọn theo vị trí hay theo chữ dịch của `<dt>` đều dễ gãy),
   nên theme chỉ cho chữ xuống dòng (`overflow-wrap: anywhere` cho mọi `dd`), không
   đặt `max-height`.
+- **Ô tên có inline-edit** (`horizon/common/_data_table_cell.html`: link nằm trong
+  `.table_cell_wrapper > .table_cell_data_wrapper`, nút bút chì riêng): không khớp
+  `td.anchor > a`, nên **không có ellipsis và không có title** của theme; ô vẫn theo
+  upstream (chữ xuống dòng, chừa 35px bên phải cho bút chì). Trong cây này không
+  dashboard nào bật `update_action`, nhưng plugin có thể bật.
+- **Tên host ở Admin › Hypervisors**: JS của theme bọc link tên host cùng chấm trạng
+  thái trong `.mc-hv-host`, nên link không còn là con trực tiếp của `td.anchor` →
+  cũng không có ellipsis/title của theme (tên host xuống dòng).
+- **Cột tên = cột có link đầu tiên của hàng**: Horizon gắn class `anchor` cho mọi
+  `Column(link=...)`; theme chỉ coi cột `anchor` đầu tiên là cột tên (rộng ưu tiên
+  280px, tối thiểu 120px, ellipsis), các cột `anchor` sau (ví dụ Group, Encrypted
+  của Volumes) hiển thị như ô thường. Bảng nào có cột link khác đứng trước cột tên
+  thì cột đó nhận cách hiển thị của cột tên.

@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..8991b12c8
+index 000000000..a20d645b2
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,7390 @@
+@@ -0,0 +1,7442 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -2230,61 +2230,66 @@ index 000000000..8991b12c8
 +// Wizards opened with the modal-dialog-wizard window class size themselves
 +// (see the wizard rules below; Launch Instance has no such class); loading
 +// dialogs also keep their native geometry.
++// R9-01: the flex chain applies at EVERY width (it used to start at 768px,
++// so on a phone Launch Instance grew past the viewport and its footer fell
++// below the fold). Only the dialog margins differ: 24px top/bottom from
++// 768px, the 12px phone margin of the max-width 767px block further down,
++// which also sets the phone max-height (100vh − 2 × 12px).
 +@media (min-width: 768px) {
 +  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard) .modal-dialog {
 +    margin-top: 24px;
 +    margin-bottom: 24px;
 +  }
++}
 +
-+  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard) .modal-content {
-+    display: flex;
-+    flex-direction: column;
-+    max-height: calc(100vh - 48px);
-+    overflow: hidden;
-+  }
++.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard) .modal-content {
++  display: flex;
++  flex-direction: column;
++  max-height: calc(100vh - 48px);
++  overflow: hidden;
++}
 +
-+  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
-+    .modal-content > .modal-header,
-+  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
-+    .modal-content > .modal-footer {
-+    flex: 0 0 auto;
-+  }
++.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
++  .modal-content > .modal-header,
++.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
++  .modal-content > .modal-footer {
++  flex: 0 0 auto;
++}
 +
-+  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
-+    .modal-content > .modal-body {
-+    flex: 1 1 auto;
-+    min-height: 0;
-+    overflow-x: hidden;
-+    overflow-y: auto;
-+    overscroll-behavior: contain;
-+    scrollbar-gutter: stable;
-+  }
++.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
++  .modal-content > .modal-body {
++  flex: 1 1 auto;
++  min-height: 0;
++  overflow-x: hidden;
++  overflow-y: auto;
++  overscroll-behavior: contain;
++  scrollbar-gutter: stable;
++}
 +
-+  // Django ModalFormView places body/footer inside a form. Make that wrapper
-+  // participate in the same fixed-header/footer flex layout.
-+  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
-+    .modal-content > form {
-+    display: flex;
-+    flex: 1 1 auto;
-+    flex-direction: column;
-+    min-height: 0;
-+    overflow: hidden;
-+  }
++// Django ModalFormView places body/footer inside a form. Make that wrapper
++// participate in the same fixed-header/footer flex layout.
++.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
++  .modal-content > form {
++  display: flex;
++  flex: 1 1 auto;
++  flex-direction: column;
++  min-height: 0;
++  overflow: hidden;
++}
 +
-+  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
-+    .modal-content > form > .modal-body {
-+    flex: 1 1 auto;
-+    min-height: 0;
-+    overflow-x: hidden;
-+    overflow-y: auto;
-+    overscroll-behavior: contain;
-+    scrollbar-gutter: stable;
-+  }
++.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
++  .modal-content > form > .modal-body {
++  flex: 1 1 auto;
++  min-height: 0;
++  overflow-x: hidden;
++  overflow-y: auto;
++  overscroll-behavior: contain;
++  scrollbar-gutter: stable;
++}
 +
-+  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
-+    .modal-content > form > .modal-footer {
-+    flex: 0 0 auto;
-+  }
++.modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard)
++  .modal-content > form > .modal-footer {
++  flex: 0 0 auto;
 +}
 +
 +// Create Application Credential has a long explanatory column. Keep the
@@ -2375,7 +2380,7 @@ index 000000000..8991b12c8
 +// secondary-action treatment. The X icon is injected by decorateCancel().
 +.ng-wizard .modal-footer .btn.pull-left {
 +  height: auto !important;
-+  min-height: $mc-btn-h !important;
++  min-height: var(--mc-tr-size, #{$mc-btn-h}) !important;   // 44px on phones, like Back/Next/Launch
 +  padding: 0 14px !important;
 +  gap: 8px;
 +  background: $mc-surface !important;
@@ -4938,6 +4943,12 @@ index 000000000..8991b12c8
 +
 +@media (max-width: 767px) {
 +  .modal .modal-dialog { margin: 12px; }
++  // R9-01: phone cap for the modal flex chain above (12px dialog margin top
++  // and bottom); dvh follows the visible viewport when browser bars move.
++  .modal:not(.loading):not(.modal-wait-spinner):not(.modal-dialog-wizard) .modal-content {
++    max-height: calc(100vh - 24px);
++    max-height: calc(100dvh - 24px);
++  }
 +  .modal .modal-content { border-radius: 20px !important; }
 +  .modal .modal-footer {
 +    border-bottom-left-radius: 20px;
@@ -6356,6 +6367,24 @@ index 000000000..8991b12c8
 +  text-overflow: ellipsis;
 +  white-space: nowrap;
 +}
++// R9-03: Column(link=...) puts .anchor on EVERY linked column
++// (horizon/tables/base.py), e.g. Volumes Group / Encrypted. Only the first
++// linked column of a row is the name column; later ones (th/td siblings in
++// the same header row / data row, _data_table.html + _data_table_cell.html)
++// size and wrap like ordinary cells again.
++#content_body .table_wrapper table.datatable tr > th.anchor ~ th.anchor {
++  width: auto;
++}
++#content_body .table_wrapper table.datatable tr > td.anchor ~ td.anchor {
++  min-width: 0;
++  max-width: none;
++}
++#content_body .table_wrapper table.datatable tr > td.anchor ~ td.anchor > a {
++  display: inline;
++  overflow: visible;
++  text-overflow: clip;
++  white-space: normal;
++}
 +#content_body .table_wrapper table.datatable td.anchor .btn,
 +#content_body .table_wrapper table.datatable td.actions_column .btn-group {
 +  flex-shrink: 0;
@@ -7128,6 +7157,29 @@ index 000000000..8991b12c8
 +// no card conversion (amendment G). Touch targets reach 44px (amendment H).
 +@media (max-width: 600px) {
 +  :root { --mc-tr-size: #{$mc-touch-h}; }
++
++  // Angular wizard footer (framework/widgets/wizard/wizard.html: Cancel
++  // .pull-left, Back .back, Next .next, Launch .finish): Cancel / Back /
++  // Next share the first row, the primary action takes the second row in
++  // full width, 8px apart — no stray float / inline-block gaps.
++  .ng-wizard .modal-footer {
++    display: flex;
++    flex-wrap: wrap;
++    align-items: center;
++    justify-content: flex-end;
++    gap: 8px;
++  }
++  .ng-wizard .modal-footer > .btn {
++    margin: 0;
++  }
++  .ng-wizard .modal-footer > .btn.pull-left {
++    float: none;
++    margin-right: auto;
++  }
++  .ng-wizard .modal-footer > .btn.finish {
++    flex: 1 1 100%;
++    justify-content: center;
++  }
 +
 +  .modal .modal-header .close {
 +    width: $mc-touch-h;
