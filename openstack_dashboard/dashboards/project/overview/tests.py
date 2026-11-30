@@ -572,8 +572,8 @@ class AZChartsTests(test.TestCase):
 # The test settings do not enable horizon.themes.ThemeTemplateLoader or
 # ThemeMiddleware, so a request cannot be rendered with the MyCloud theme.
 # These tests render the MyCloud templates themselves through an engine
-# rooted at the theme's template directory, which is the directory the
-# theme loader searches first.
+# that searches the theme's template directory first (as the theme loader
+# does) and otherwise uses the configured backend's libraries.
 MYCLOUD_TEMPLATES = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), '..', '..', '..',
     'themes', 'mycloud', 'templates')
@@ -588,8 +588,15 @@ def _chart(chart_type, used, quota, name=None):
 class MyCloudOverviewTemplateTests(test.TestCase):
 
     def _render(self, template_name, context):
-        engine = template.Engine(dirs=[os.path.abspath(MYCLOUD_TEMPLATES)],
-                                 app_dirs=True)
+        # Same tag libraries and builtins as the configured Django backend
+        # (a bare Engine knows none of the installed apps' libraries), with
+        # the MyCloud template directory searched first.
+        configured = template.engines['django'].engine
+        engine = template.Engine(
+            dirs=[os.path.abspath(MYCLOUD_TEMPLATES)] + list(configured.dirs),
+            app_dirs=True,
+            libraries=configured.libraries,
+            builtins=configured.builtins)
         return engine.get_template(template_name).render(
             template.Context(context))
 
