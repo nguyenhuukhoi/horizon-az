@@ -506,7 +506,7 @@ window.addEventListener('beforeunload', function () {
     var links = bc ? bc.querySelectorAll('a') : [];
     var t = links.length ? (links[links.length - 1].textContent || '').trim() : '';
     if (!t) return u ? u.t('details', 'Details') : 'Details';
-    if (!/^en/i.test((u && u.lang()) || 'en')) return t;
+    if (!/^en(?:-|$)/i.test((u && u.lang()) || 'en')) return t;
     if (/ies$/i.test(t)) return t.replace(/ies$/i, 'y');
     if (/s$/i.test(t)) return t.replace(/s$/i, '');
     return t;
