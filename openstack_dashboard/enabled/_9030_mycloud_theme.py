@@ -25,4 +25,9 @@
 # in AVAILABLE_THEMES. If the theme is removed from AVAILABLE_THEMES, or
 # THEME_COLLECTION_DIR is changed, disable or adapt this file as well
 # (e.g. a copy in openstack_dashboard/local/enabled/ with DISABLED = True).
+# Required for an enabled file that only adds assets: without DASHBOARD,
+# PANEL, PANEL_GROUP or FEATURE, update_dashboards() skips the file
+# (openstack_dashboard/utils/settings.py, import_dashboard_config).
+FEATURE = True
+
 ADD_JS_FILES = ['themes/mycloud/js/mycloud.js']

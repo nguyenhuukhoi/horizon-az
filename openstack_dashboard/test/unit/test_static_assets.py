@@ -13,6 +13,11 @@
 import os
 import unittest
 
+from django.conf import settings
+
+from openstack_dashboard import enabled as enabled_modules
+from openstack_dashboard.utils import settings as settings_utils
+
 
 DASHBOARD_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__),
                                               '..', '..'))
@@ -46,10 +51,23 @@ class StaticAssetTests(unittest.TestCase):
         enabled = _read(DASHBOARD_ROOT, 'enabled', '_9030_mycloud_theme.py')
         self.assertIn("ADD_JS_FILES = ['themes/mycloud/js/mycloud.js']",
                       enabled)
+        # Without FEATURE (or DASHBOARD/PANEL/PANEL_GROUP) Horizon skips the
+        # file and ADD_JS_FILES is never read.
+        self.assertIn('FEATURE = True', enabled)
         # The script ships with every theme, so it must check that the page
         # was rendered by MyCloud before doing anything.
         script = _read(MYCLOUD_ROOT, 'static', 'js', 'mycloud.js')
         self.assertIn("getElementById('mc-i18n')", script)
+
+    def test_mycloud_js_reaches_horizon_js_files(self):
+        # Load the enabled directory the way Horizon does and check that
+        # the theme script ends up in the common JS bundle list.
+        configs = dict(settings_utils.import_dashboard_config([enabled_modules]))
+        self.assertIn('_9030_mycloud_theme', configs)
+        self.assertIn('themes/mycloud/js/mycloud.js',
+                      configs['_9030_mycloud_theme']['ADD_JS_FILES'])
+        self.assertIn('themes/mycloud/js/mycloud.js',
+                      settings.HORIZON_CONFIG['js_files'])
 
     def test_mycloud_has_no_compress_template_override(self):
         # Offline compression generates each {% compress %} block once per
