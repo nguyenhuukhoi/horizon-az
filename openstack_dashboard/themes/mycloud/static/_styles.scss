@@ -6306,7 +6306,11 @@ input[type="radio"] {
 // R7-09: a nowrap link's min-content IS its cap, and the auto-layout table
 // can never make the column narrower than that. A fixed 280px cap pushed
 // Project/Admin › Volumes to 1204/1244px in a 1106px card at 1440px, so the
-// cap follows the viewport: 14vw (~200px at 1440px), between 120px and 280px.
+// cap follows the viewport: 10vw (144px at 1440px, 192px at 1920px), between
+// 120px and 280px. Measured on the lab at 1440px (table / card): Project
+// Volumes 1106/1106, Admin Volumes 1106/1106, Admin Metadata Definitions
+// 1106/1106 (its Description holds a ~430px unbreakable token), Admin
+// Instances 1106/1106, Admin Networks fits.
 #content_body .table_wrapper table.datatable td.anchor {
   min-width: 0;
 }
@@ -6340,13 +6344,10 @@ input[type="radio"] {
 // Word breaking stays upstream's: a WrappingColumn cell (td.word-break, e.g.
 // Identity › Domains name, which has no link) keeps `word-break: break-all`
 // so a long unbroken name wraps inside the card; linked names (td.anchor > a)
-// are cut with an ellipsis above instead. Other text cells (Description,
-// Attached To, Resource Types …) may break inside a long token only when the
-// table would otherwise be wider than its card (`overflow-wrap: anywhere`
-// lowers the min-content width; with room to spare nothing changes). Pills,
-// buttons and name links are nowrap and unaffected. Measured on r7 + this
-// rule at 1440px: Admin › Metadata Definitions 1195 → 1106, Admin › Networks
-// 1108 → 1106 (card 1106).
+// are cut with an ellipsis above instead. No blanket `overflow-wrap:
+// anywhere` on the cells: it lets the auto layout squeeze short values
+// ("20G|iB", "__DE|FAUL|T__") whenever the table is tight; the name cap
+// above is what keeps the tables inside their card.
 #content_body .table_wrapper table.datatable > thead > tr.table_column_header > th,
 #content_body .mc-hv-tabs-shell table.datatable > thead > tr.table_column_header > th {
   padding-left: 8px;
@@ -6358,7 +6359,6 @@ input[type="radio"] {
   padding-left: 8px;
   padding-right: 8px;
   font-size: $mc-fs-body;
-  overflow-wrap: anywhere;
 }
 #content_body .table_wrapper table.datatable .mc-stat-badge {
   white-space: nowrap;
