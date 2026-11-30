@@ -10,6 +10,7 @@
 # License for the specific language governing permissions and limitations
 # under the License.
 
+import json
 import math
 
 from django import template
@@ -93,6 +94,25 @@ _HYPERVISOR_FIELDS = ('memory_mb_used', 'memory_mb',
                       'local_gb_used', 'local_gb')
 
 
+def _provider_entry(provider):
+    entry = {'uuid': _field(provider, 'uuid'),
+             'name': _field(provider, 'name')}
+    for name in _PROVIDER_FIELDS:
+        entry[name] = _number(_field(provider, name))
+    return entry
+
+
+@register.filter
+def mycloud_provider_json(provider):
+    """Raw numbers of one Placement provider as JSON for a data attribute.
+
+    Used by the theme's table row template for the Resource Provider tab,
+    which Horizon loads by AJAX; the output is HTML-escaped by the template.
+    A null capacity means the provider has no such inventory; 0 is a value.
+    """
+    return json.dumps(_provider_entry(provider))
+
+
 def _hypervisor_rows(tab_group):
     """Raw numbers of the rows shown in the Hypervisor tab's table.
 
@@ -137,13 +157,7 @@ def mycloud_hv_data(stats=None, providers=None, tab_group=None):
     for name in ('count', 'running_vms', 'vcpus', 'vcpus_used', 'memory_mb',
                  'memory_mb_used', 'local_gb', 'local_gb_used'):
         phys[name] = _number(_field(stats, name)) if stats else None
-    prov = []
-    for provider in providers or []:
-        entry = {'uuid': _field(provider, 'uuid'),
-                 'name': _field(provider, 'name')}
-        for name in _PROVIDER_FIELDS:
-            entry[name] = _number(_field(provider, name))
-        prov.append(entry)
+    prov = [_provider_entry(provider) for provider in providers or []]
     totals = {}
     for name in ('vcpus_used', 'vcpus_capacity', 'pcpus_used',
                  'pcpus_capacity', 'memory_mb_used', 'memory_mb_capacity'):

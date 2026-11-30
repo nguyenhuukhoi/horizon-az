@@ -805,8 +805,6 @@ window.addEventListener('beforeunload', function () {
   var PROV = u.readJson('mc-hv-prov') || [];
   var HV = {};
   (u.readJson('mc-hv-list') || []).forEach(function (h) { HV[h.id] = h; });
-  var PROV_BY_UUID = {};
-  PROV.forEach(function (p) { PROV_BY_UUID[p.uuid] = p; });
   var NONE = '–';
 
   function isNum(v) { return typeof v === 'number' && isFinite(v); }
@@ -859,7 +857,7 @@ window.addEventListener('beforeunload', function () {
   // provider) is the denominator when known; otherwise the physical total,
   // shown neutral with a "physical" note.
   function capacityMeter(used, physical, committed, fmt) {
-    if (isNum(committed) && committed > 0) {
+    if (isNum(committed)) {
       return meterHtml(fmt(isNum(used) ? used : 0), fmt(committed),
                        pct(isNum(used) ? used : 0, committed), 'mc-hv-meter');
     }
@@ -1036,41 +1034,66 @@ window.addEventListener('beforeunload', function () {
       label: ['hv_disk_group', 'Storage (used / committed · reserved · ratio)'], fmt: fmtGB }
   ];
 
+  // Raw Placement numbers of one provider row. The Resource Provider tab is
+  // not preloaded (Horizon fetches it by AJAX when opened), so the numbers
+  // come from the row itself (data-mc-raw, written by the theme's
+  // horizon/common/_data_table_row.html), never from the page-load JSON,
+  // which may be stale or miss providers that appeared since.
+  function providerRowData(tr) {
+    var raw = tr.getAttribute('data-mc-raw');
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (err) { return null; }
+  }
+
+  // Each resource is handled on its own: a null capacity means "no such
+  // inventory / unknown" (the cell keeps Horizon's text), while 0 is real
+  // data (shown, without a percentage).
   function decorateProviders(table) {
-    if (table.classList.contains('mc-hv-provider-enhanced')) return;
+    if (table.classList.contains('mc-hv-provider-enhanced') ||
+        table.classList.contains('mc-hv-provider-raw-missing')) return false;
     var cols = columns(table);
-    if (cols.name === undefined) return;
+    if (cols.name === undefined) return false;
+    var rows = dataRows(table);
+    var data = rows.map(providerRowData);
+    // Without raw numbers for every row, leave Horizon's table untouched
+    // rather than hiding columns or overwriting values.
+    if (data.some(function (d) { return d === null; })) {
+      table.classList.add('mc-hv-provider-raw-missing');
+      return false;
+    }
     table.classList.add('mc-hv-provider-enhanced');
     insertPanelHead(table, t('hv_resource_providers', 'Resource Providers'), '', true);
 
-    var rows = dataRows(table);
     for (var g = 0; g < PROVIDER_GROUPS.length; g++) {
       var grp = PROVIDER_GROUPS[g];
       var usedIdx = cols[grp.cols[0]];
       if (usedIdx === undefined) continue;
-      setHeader(table, usedIdx, t(grp.label[0], grp.label[1]));
+      var decorated = false;
       for (var r = 0; r < rows.length; r++) {
         var cell = rows[r].children[usedIdx];
-        if (!cell) continue;
-        var p = PROV_BY_UUID[rows[r].getAttribute('data-object-id')];
-        if (!p) { cell.textContent = NONE; continue; }
-        var used = p[grp.key + '_used'];
+        var p = data[r];
         var capacity = p[grp.key + '_capacity'];
-        if (!isNum(capacity)) { cell.textContent = NONE; continue; }
+        if (!cell || !isNum(capacity)) continue;
+        var used = isNum(p[grp.key + '_used']) ? p[grp.key + '_used'] : 0;
         // Placement schedules against the committed capacity
         // (total x allocation ratio), not the raw physical total.
-        var meta = u.fmt(t('hv_reserved_ratio', 'reserved %(reserved)s · ratio %(ratio)s'), {
+        var meta = u.fmt(t('hv_reserved_ratio', 'reserved %(reserved)s \u00b7 ratio %(ratio)s'), {
           reserved: grp.fmt(p[grp.key + '_reserved']),
           ratio: fmtNum(p[grp.key + '_ar'], 2)
         });
-        cell.innerHTML = meterHtml(grp.fmt(isNum(used) ? used : 0), grp.fmt(capacity),
-                                   pct(isNum(used) ? used : 0, capacity),
+        cell.innerHTML = meterHtml(grp.fmt(used), grp.fmt(capacity), pct(used, capacity),
                                    'mc-hv-provider-meter', meta);
+        decorated = true;
       }
+      // Only fold the reserved/total/ratio columns into the meter when at
+      // least one row of this resource got a meter; otherwise keep them.
+      if (!decorated) continue;
+      setHeader(table, usedIdx, t(grp.label[0], grp.label[1]));
       hideColumn(table, cols[grp.cols[1]]);
       hideColumn(table, cols[grp.cols[2]]);
       hideColumn(table, cols[grp.cols[3]]);
     }
+    return true;
   }
 
   // Horizon marks status=True cells with status_up / status_down.
@@ -1113,57 +1136,69 @@ window.addEventListener('beforeunload', function () {
     }
   }
 
-  // Summary cards. Hypervisor / Compute Host tabs: Nova usage against the
-  // committed Placement capacity when it is known, else against the physical
-  // total, shown neutral with a "physical" note (same rule as the meters).
-  // Resource Provider tab: Placement usage against committed capacity;
-  // without Placement data it says so instead of showing physical numbers.
+  // Summary cards, vCPU and RAM handled independently.
+  // Hypervisor / Compute Host tabs: Nova usage against the committed
+  // Placement capacity when it is known (0 included), else against the
+  // physical total, shown neutral with a "physical" note (same rule as the
+  // meters). Resource Provider tab: Placement usage against committed
+  // capacity of the providers actually listed in that tab (the page-load
+  // JSON until the tab has been fetched); a resource without capacity data
+  // says "Placement data unavailable" instead of showing physical numbers.
+  // Unchanged values are not rewritten: writing text is a DOM mutation that
+  // would wake the shared observer again.
   function setText(id, value) {
     var el = document.getElementById(id);
-    if (el) el.textContent = value;
+    if (el && el.textContent !== String(value)) el.textContent = value;
   }
   function setTrend(id, value, text, neutral) {
     var el = document.getElementById(id);
     if (!el) return;
     el.classList.remove('is-ok', 'is-warn', 'is-danger');
-    if (text !== undefined) { el.textContent = text; return; }
-    if (value === null) { el.textContent = NONE; return; }
-    el.textContent = value + '%' + (neutral ? ' ' + t('hv_physical', 'physical') : '');
-    if (!neutral) el.classList.add(meterClass(value));
+    var label = text !== undefined ? text : value === null ? NONE :
+      value + '%' + (neutral ? ' ' + t('hv_physical', 'physical') : '');
+    if (el.textContent !== label) el.textContent = label;
+    if (text === undefined && value !== null && !neutral) el.classList.add(meterClass(value));
   }
-  function renderCapacity(d) {
-    setText('mc-hv-vcpu-used', fmtNum(d.vu));
-    setText('mc-hv-vcpu-total', fmtNum(d.vt));
-    setTrend('mc-hv-vcpu-pct', pct(d.vu, d.vt), d.vpct, d.vNeutral);
-    setText('mc-hv-ram-used', fmtMB(d.mu));
-    setText('mc-hv-ram-total', fmtMB(d.mt));
-    setTrend('mc-hv-ram-pct', pct(d.mu, d.mt), d.mpct, d.mNeutral);
+  // c: {used, total, neutral, unavailable}
+  function renderCard(prefix, c, fmt) {
+    if (c.unavailable) {
+      setText(prefix + '-used', NONE);
+      setText(prefix + '-total', NONE);
+      setTrend(prefix + '-pct', null, t('hv_placement_unavailable', 'Placement data unavailable'));
+      return;
+    }
+    setText(prefix + '-used', fmt(c.used));
+    setText(prefix + '-total', fmt(c.total));
+    setTrend(prefix + '-pct', pct(c.used, c.total), undefined, c.neutral);
   }
-  function sum(key) {
+  function sum(list, key) {
     var s = null;
-    for (var i = 0; i < PROV.length; i++) {
-      if (isNum(PROV[i][key])) s = (s || 0) + PROV[i][key];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] && isNum(list[i][key])) s = (s || 0) + list[i][key];
     }
     return s;
+  }
+  function currentProviders() {
+    var table = document.querySelector('#content_body .mc-hv-tabs-shell table#providers');
+    if (!table) return PROV;
+    return dataRows(table).map(providerRowData).filter(function (d) { return d !== null; });
   }
   function syncCapacity() {
     var active = document.querySelector('.mc-hv-tabs-shell .nav-tabs li.active a');
     var target = active ? (active.getAttribute('data-target') || active.getAttribute('href') || '') : '';
-    var vc = sum('vcpus_capacity'), mc = sum('memory_mb_capacity');
+    var providers = currentProviders();
+    var vc = sum(providers, 'vcpus_capacity'), mc = sum(providers, 'memory_mb_capacity');
     if (target.indexOf('__provider') === -1) {
-      var vOk = isNum(vc) && vc > 0, mOk = isNum(mc) && mc > 0;
-      renderCapacity({
-        vu: PHYS.vcpus_used, vt: vOk ? vc : PHYS.vcpus, vNeutral: !vOk,
-        mu: PHYS.memory_mb_used, mt: mOk ? mc : PHYS.memory_mb, mNeutral: !mOk
-      });
+      renderCard('mc-hv-vcpu', isNum(vc) ? { used: PHYS.vcpus_used, total: vc } :
+                 { used: PHYS.vcpus_used, total: PHYS.vcpus, neutral: true }, fmtNum);
+      renderCard('mc-hv-ram', isNum(mc) ? { used: PHYS.memory_mb_used, total: mc } :
+                 { used: PHYS.memory_mb_used, total: PHYS.memory_mb, neutral: true }, fmtMB);
       return;
     }
-    if (isNum(vc) && vc > 0 && isNum(mc) && mc > 0) {
-      renderCapacity({ vu: sum('vcpus_used') || 0, vt: vc, mu: sum('memory_mb_used') || 0, mt: mc });
-    } else {
-      var na = t('hv_placement_unavailable', 'Placement data unavailable');
-      renderCapacity({ vu: null, vt: null, mu: null, mt: null, vpct: na, mpct: na });
-    }
+    renderCard('mc-hv-vcpu', isNum(vc) ? { used: sum(providers, 'vcpus_used') || 0, total: vc } :
+               { unavailable: true }, fmtNum);
+    renderCard('mc-hv-ram', isNum(mc) ? { used: sum(providers, 'memory_mb_used') || 0, total: mc } :
+               { unavailable: true }, fmtMB);
   }
 
   function run() {
@@ -1171,7 +1206,8 @@ window.addEventListener('beforeunload', function () {
     var hv = document.querySelector(shell + 'table#hypervisors');
     if (hv) decorateHypervisors(hv);
     var prov = document.querySelector(shell + 'table#providers');
-    if (prov) decorateProviders(prov);
+    // Newly decorated = the tab content just arrived: refresh the cards.
+    if (prov && decorateProviders(prov)) syncCapacity();
     var hosts = document.querySelector(shell + 'table#compute_host');
     if (hosts) decorateComputeHosts(hosts);
   }

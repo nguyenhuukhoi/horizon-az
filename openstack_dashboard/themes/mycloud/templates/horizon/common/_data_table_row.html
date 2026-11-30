@@ -1,0 +1,13 @@
+{% load mycloud_filters %}{% comment %}
+  MyCloud: same row as Horizon (nothing is output before <tr>). Rows of the
+  Admin > Hypervisors > Resource Provider table also carry their raw
+  Placement numbers (data-mc-raw), so the theme JavaScript never parses
+  localized cell text and always uses the data of this response (the tab is
+  loaded by AJAX).
+{% endcomment %}<tr{{ row.attr_string|safe }}{% if row.table.name == "providers" %} data-mc-raw="{{ row.datum|mycloud_provider_json }}"{% endif %}>
+    {% spaceless %}
+        {% for cell in row %}
+            {% include "horizon/common/_data_table_cell.html" %}
+        {% endfor %}
+    {% endspaceless %}
+</tr>
