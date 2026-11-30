@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..8df4a2d0d
+index 000000000..8991b12c8
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,7361 @@
+@@ -0,0 +1,7390 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -3974,9 +3974,12 @@ index 000000000..8df4a2d0d
 +  border-bottom-right-radius: $mc-radius-card;
 +}
 +
++// Phones read --mc-tr-size (44px, set on :root at ≤ 600px): every modal /
++// wizard button, the step-list toggle (.wizard-nav-toggle) included, reaches
++// the touch target; 36px ($mc-btn-h) elsewhere.
 +.modal .btn,
 +.ng-wizard .btn {
-+  min-height: 36px !important;
++  min-height: var(--mc-tr-size, #{$mc-btn-h}) !important;
 +  padding-top: 7px;
 +  padding-bottom: 7px;
 +}
@@ -4322,8 +4325,8 @@ index 000000000..8df4a2d0d
 +.mc-ctx-pill .dropdown-menu li > a:focus,
 +.mc-region-pill .dropdown-menu li > a:hover,
 +.mc-region-pill .dropdown-menu li > a:focus,
-+.mc-topbar-right .dropdown-menu li > a:hover,
-+.mc-topbar-right .dropdown-menu li > a:focus,
++.mc-topbar-right .dropdown-menu li > a:not(.dropdown-selected):hover,
++.mc-topbar-right .dropdown-menu li > a:not(.dropdown-selected):focus,
 +.user-menu .dropdown-menu li > a:not(.dropdown-selected):hover,
 +.user-menu .dropdown-menu li > a:not(.dropdown-selected):focus {
 +  background-color: $mc-bg !important;
@@ -6306,27 +6309,52 @@ index 000000000..8df4a2d0d
 +#content_body .table_wrapper table.datatable > tbody > tr.warning > td {
 +  background-color: $state-warning-bg;
 +}
++// Failed rows (.status_down) have no upstream colour: they keep the plain
++// $table-bg, also under the pointer — upstream's own hover
++// (dashboard/scss/components/_tables.scss: .table-striped.datatable tbody
++// tr.odd:hover td, 0,4,3) is outranked here by the #content_body anchor.
++// ($mc-neutral-bg is not used: it equals the hover colour $mc-bg.)
++#content_body .table_wrapper table.datatable > tbody > tr.status_down > td,
++#content_body .table_wrapper table.datatable > tbody > tr.status_down:hover > td {
++  background-color: $table-bg;
++}
++// Angular rows in a transitional state (hz-dynamic-table.html ng-class
++// 'warning'): upstream's stripes (framework/widgets/table/table.scss,
++// tr:nth-child(2n+1) > td 0,4,3 and the detail-row pair 0,6,4) outrank
++// Bootstrap's tr.warning colour; the #content_body anchor puts the state
++// colour back above the stripes. The selected-row colour stays on top.
++#content_body table.table-rsp > tbody > tr.warning > td {
++  background-color: $state-warning-bg;
++}
 +
 +// Name links: one line with an ellipsis; the full text stays in the DOM and
 +// the theme JS copies it into title (Django tables only — Angular names wrap).
-+// R7-09: a nowrap link's min-content IS its cap, and the auto-layout table
-+// can never make the column narrower than that. A fixed 280px cap pushed
-+// Project/Admin › Volumes to 1204/1244px in a 1106px card at 1440px, so the
-+// cap follows the viewport: 10vw (144px at 1440px, 192px at 1920px), between
-+// 120px and 280px. Measured on the lab at 1440px (table / card): Project
-+// Volumes 1106/1106, Admin Volumes 1106/1106, Admin Metadata Definitions
-+// 1106/1106 (its Description holds a ~430px unbreakable token), Admin
-+// Instances 1106/1106, Admin Networks fits.
++// R8-01: a flexible name column instead of a fixed cap. A nowrap link's
++// min-content is its whole text (or its cap), and the auto-layout table never
++// makes a column narrower than that: a fixed 280px cap pushed Project/Admin ›
++// Volumes to 1204/1244px in a 1106px card (r7), a 10vw cap cut names to
++// 144px even on roomy tables (r8). Here the cell contributes no min-content
++// of its own (max-width: 0) but never goes below $mc-name-min, the header
++// asks for $mc-name-max as a PREFERRED width (a percentage would grow the
++// table), and the block link fills whatever the column gets, with an
++// ellipsis. Measured on the r8 lab with this CSS injected, 1440px, table /
++// card and name column: Project Volumes 1106/1106 141px, Admin Volumes
++// 1106/1106 144px, Metadata Definitions 1106/1106 161px, Admin Instances
++// 1106/1106 151px, Project Instances 1106/1106 164px, Identity Projects
++// 1121/1121 280px.
 +#content_body .table_wrapper table.datatable td.anchor {
-+  min-width: 0;
++  min-width: $mc-name-min;
++  max-width: 0;
++}
++#content_body .table_wrapper table.datatable th.anchor {
++  width: $mc-name-max;
 +}
 +#content_body .table_wrapper table.datatable td.anchor > a {
-+  display: inline-block;
-+  max-width: clamp(#{$mc-name-min}, #{$mc-name-vw}, #{$mc-name-max});
++  display: block;
++  min-width: 0;
 +  overflow: hidden;
 +  text-overflow: ellipsis;
 +  white-space: nowrap;
-+  vertical-align: bottom;
 +}
 +#content_body .table_wrapper table.datatable td.anchor .btn,
 +#content_body .table_wrapper table.datatable td.actions_column .btn-group {
@@ -7264,6 +7292,7 @@ index 000000000..8df4a2d0d
 +  vertical-align: middle;
 +}
 +.themable-radio input[type=radio]:checked + label::before {
++  content: "";   // upstream's checked rule (0,3,2) sets the dot glyph
 +  border: 5px solid $mc-accent;
 +}
 +.themable-radio input[type=radio][disabled] + label {
@@ -7367,10 +7396,10 @@ index 000000000..8df4a2d0d
 +}
 diff --git a/openstack_dashboard/themes/mycloud/static/_variables.scss b/openstack_dashboard/themes/mycloud/static/_variables.scss
 new file mode 100644
-index 000000000..c1e3c9416
+index 000000000..3f53c8282
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_variables.scss
-@@ -0,0 +1,312 @@
+@@ -0,0 +1,311 @@
 +//
 +// MyCloud theme — design tokens + Bootstrap variable overrides
 +// Style: "Clean Corporate + Dark Sidebar", blue accent.
@@ -7499,9 +7528,8 @@ index 000000000..c1e3c9416
 +$mc-icon-btn:  32px;   // round icon buttons (close, help)
 +$mc-check-size: 16px;  // drawn checkbox / radio glyph
 +$mc-touch-h:   44px;   // minimum touch target on phones
-+$mc-name-max:  280px;  // widest name link in a table before it ellipsises
-+$mc-name-min:  120px;  // narrowest name link cap (phones, narrow cards)
-+$mc-name-vw:   10vw;   // preferred name link cap: 144px at a 1440px viewport
++$mc-name-max:  280px;  // preferred width of a table's name column
++$mc-name-min:  120px;  // narrowest a table's name column may get
 +
 +// ----- Layout -----
 +$mc-section-gap:   16px;
