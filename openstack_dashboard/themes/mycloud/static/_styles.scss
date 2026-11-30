@@ -7327,7 +7327,7 @@ body.mc-ngdetail .page-header h1 {
 }
 
 // Rickshaw legend (horizon.d3linechart.js; no in-tree panel uses it on
-// 2026.1, kept for plugins): upstream paints it white / #404040.
+// 2026.1, kept for plugins): upstream hard-codes a white box, dark grey text.
 .rickshaw_legend {
   border: 1px solid $mc-border;
   border-radius: $mc-radius-control;
