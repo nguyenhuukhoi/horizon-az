@@ -2725,32 +2725,37 @@ body.mc-spinner-modal-open .modal-backdrop {
 .fa-calculator::before { -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='16' height='20' x='4' y='2' rx='2'/> <line x1='8' x2='16' y1='6' y2='6'/> <line x1='16' x2='16' y1='14' y2='18'/> <path d='M16 10h.01'/> <path d='M12 10h.01'/> <path d='M8 10h.01'/> <path d='M12 14h.01'/> <path d='M8 14h.01'/> <path d='M12 18h.01'/> <path d='M8 18h.01'/></svg>") center/contain no-repeat; mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect width='16' height='20' x='4' y='2' rx='2'/> <line x1='8' x2='16' y1='6' y2='6'/> <line x1='16' x2='16' y1='14' y2='18'/> <path d='M16 10h.01'/> <path d='M12 10h.01'/> <path d='M8 10h.01'/> <path d='M12 14h.01'/> <path d='M8 14h.01'/> <path d='M12 18h.01'/> <path d='M8 18h.01'/></svg>") center/contain no-repeat; }
 .fa-bug::before { -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 20v-9'/> <path d='M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z'/> <path d='M14.12 3.88 16 2'/> <path d='M21 21a4 4 0 0 0-3.81-4'/> <path d='M21 5a4 4 0 0 1-3.55 3.97'/> <path d='M22 13h-4'/> <path d='M3 21a4 4 0 0 1 3.81-4'/> <path d='M3 5a4 4 0 0 0 3.55 3.97'/> <path d='M6 13H2'/> <path d='m8 2 1.88 1.88'/> <path d='M9 7.13V6a3 3 0 1 1 6 0v1.13'/></svg>") center/contain no-repeat; mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M12 20v-9'/> <path d='M14 7a4 4 0 0 1 4 4v3a6 6 0 0 1-12 0v-3a4 4 0 0 1 4-4z'/> <path d='M14.12 3.88 16 2'/> <path d='M21 21a4 4 0 0 0-3.81-4'/> <path d='M21 5a4 4 0 0 1-3.55 3.97'/> <path d='M22 13h-4'/> <path d='M3 21a4 4 0 0 1 3.81-4'/> <path d='M3 5a4 4 0 0 0 3.55 3.97'/> <path d='M6 13H2'/> <path d='m8 2 1.88 1.88'/> <path d='M9 7.13V6a3 3 0 1 1 6 0v1.13'/></svg>") center/contain no-repeat; }
 
-// NOTE: do NOT force flex/max-height/overflow on .ng-wizard or its
-// .modal-body — the Angular Launch Instance wizard measures element heights
-// (magic-search / transfer tables), and overriding them triggers a reflow
-// loop that lags or freezes the UI. Leave the wizard layout to Angular.
-//
-// Stable wizard size: fix the body height so the modal does not resize as
-// the user moves between steps (Details is short, Source/Flavor are tall);
-// taller steps scroll internally. The wizard/transfer-table/magic-search
-// widgets don't read element heights in JS, so this pure-CSS height is
-// one-pass and cannot reintroduce the reflow lag.
-.ng-wizard .modal-body {
-  height: calc(100vh - 19rem);
-  overflow-y: auto;
-  overflow-x: hidden;
+// Launch Instance wizard: one scroll area. The wizard frame is capped to
+// the viewport (matching the 36px top/bottom margins of .modal-dialog-wizard)
+// and only the body scrolls; header and footer (Launch/Cancel) stay visible.
+// The body is not given a fixed height and the transfer tables are not given
+// their own scroll boxes, so the Available list shows as many rows as fit,
+// like the default theme. Do not hide horizontal overflow: the allocate
+// button is the last column and must stay reachable.
+.modal-dialog-wizard .ng-wizard {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 72px);
 }
 
-// Long "Available"/"Allocated" lists scroll inside their own box so the
-// rest of the step (description, Allocated heading) stays fixed.
+.modal-dialog-wizard .ng-wizard > .modal-header,
+.modal-dialog-wizard .ng-wizard > .modal-footer {
+  flex: 0 0 auto;
+}
+
+.modal-dialog-wizard .ng-wizard > .modal-body {
+  flex: 0 1 auto;
+  height: auto;
+  min-height: 0;
+  overflow: auto;
+}
+
 .modal .transfer-available,
 .modal .transfer-allocated {
-  max-height: 36vh;
-  overflow-y: auto;
-  // was hidden — let the row scroll so the allocate (up) button is reachable
-  // on narrow modals instead of being clipped off-screen
-  overflow-x: auto;
+  max-height: none;
+  overflow: visible;
 }
+
 // Tighter cells so the flavor/source table fits the modal more often (the
 // allocate button is the last column and was overflowing off-screen).
 .modal .transfer-table .table > tbody > tr > td,
