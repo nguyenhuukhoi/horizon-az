@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..06e8c228c
+index 000000000..e262441e5
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,7469 @@
+@@ -0,0 +1,7475 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -5337,9 +5337,15 @@ index 000000000..06e8c228c
 +  body.mc-project-instances-page #instances th:nth-child(9), body.mc-project-instances-page #instances td:nth-child(9),
 +  body.mc-project-instances-page #instances th:nth-child(10), body.mc-project-instances-page #instances td:nth-child(10),
 +  body.mc-project-instances-page #instances th:nth-child(11), body.mc-project-instances-page #instances td:nth-child(11),
-+  body.mc-project-instances-page #instances th:nth-child(12), body.mc-project-instances-page #instances td:nth-child(12),
 +  body.mc-project-instances-page #instances th:nth-child(13), body.mc-project-instances-page #instances td:nth-child(13) {
 +    white-space: nowrap;
++  }
++
++  // R11-03: Age ("5 days, 12 hours") wraps at its spaces instead of holding
++  // one line. On one line it was 119 px wide and the table overflowed its
++  // card by 31 px at 1366 px (r11 lab); wrapped it is 85 px and fits.
++  body.mc-project-instances-page #instances td:nth-child(12) {
++    white-space: normal;
 +  }
 +
 +  // Upstream density (13px text, 8px cell padding, as Horizon's default
