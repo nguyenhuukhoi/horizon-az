@@ -691,17 +691,22 @@ window.addEventListener('beforeunload', function () {
   // The Compute Host table has its own badges (Hypervisors module).
   var TABLES = '#content_body .table_wrapper table.datatable:not(#compute_host)';
 
-  // Colour rule: Horizon's own status classes come first. Cells of a
-  // status=True column carry status_up / status_down / warning (the
-  // column's status_choices: stable-ok / failed / in progress or unknown),
-  // which do not depend on the language. Only cells without one of those
-  // classes (e.g. Power State, a display-only column) fall back to
-  // classify(), which matches the English values and otherwise returns a
-  // neutral colour.
+  // Colour rule. Cells of a status=True column carry Horizon's class for
+  // the column's status_choices: status_down (failed), warning (not in
+  // status_choices: transitional/unknown, e.g. build, resize, migrating;
+  // the row gets the same class) or status_up. status_up only means
+  // "stable", not "healthy": SHUTOFF, PAUSED, SUSPENDED, SHELVED... are
+  // status_up too, so it is never shown green on its own.
+  //   1. status_down          -> err  (red)
+  //   2. warning / unknown    -> info (blue, transitional)
+  //   3. otherwise classify() on the English value (green/amber/...);
+  //      anything it does not know stays muted (grey), status_up included.
+  // classify() only knows English, so other locales get red/blue/grey.
   function kind(cell, label) {
     if (cell.classList.contains('status_down')) return 'err';
-    if (cell.classList.contains('status_up')) return 'ok';
-    if (cell.classList.contains('warning')) return 'warn';
+    if (cell.classList.contains('warning') || cell.classList.contains('status_unknown')) {
+      return 'info';
+    }
     return classify(label);
   }
   function badgeTable(table) {
@@ -1136,6 +1141,9 @@ window.addEventListener('beforeunload', function () {
     insertPanelHead(table, t('hv_compute_hosts', 'Compute Hosts'), '', true);
 
     var up = 0, down = 0;
+    // Own rule, not the shared status-pill one: here status_up/status_down
+    // come from two-value choices (service enabled/disabled, state up/down),
+    // where "up" really means the service is running, so up stays green.
     var rows = dataRows(table);
     for (var r = 0; r < rows.length; r++) {
       var cells = rows[r].children;
