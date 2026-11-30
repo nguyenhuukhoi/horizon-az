@@ -10,10 +10,19 @@
 # License for the specific language governing permissions and limitations
 # under the License.
 
+import html
 import json
+import os
+import re
 import unittest
 
+from django import template
+
 from openstack_dashboard.templatetags import mycloud_filters
+
+
+MYCLOUD_TEMPLATES = os.path.abspath(os.path.join(
+    os.path.dirname(__file__), '..', '..', 'themes', 'mycloud', 'templates'))
 
 
 def _provider(**values):
@@ -61,3 +70,46 @@ class MyCloudHypervisorDataTests(unittest.TestCase):
         self.assertEqual(3, entry['vcpus_used'])
         self.assertEqual(48, entry['vcpus_capacity'])
         self.assertIsNone(entry['memory_mb_capacity'])
+
+
+class _FakeTable(object):
+    name = 'providers'
+
+
+class _FakeRow(object):
+    attr_string = ' id="providers__row__u-1"'
+    table = _FakeTable()
+
+    def __init__(self, datum):
+        self.datum = datum
+
+    def __iter__(self):
+        return iter([])
+
+
+class MyCloudProviderRowTemplateTests(unittest.TestCase):
+
+    def test_data_mc_raw_is_escaped(self):
+        # Render the theme's row template through an engine with the
+        # configured tag libraries, the MyCloud templates searched first.
+        configured = template.engines['django'].engine
+        engine = template.Engine(
+            dirs=[MYCLOUD_TEMPLATES] + list(configured.dirs),
+            app_dirs=True,
+            libraries=configured.libraries,
+            builtins=configured.builtins)
+        name = 'a"b\'c<d>&e'
+        row = _FakeRow(_provider(name=name, vcpus_capacity=4))
+        row_template = engine.get_template(
+            'horizon/common/_data_table_row.html')
+        out = row_template.render(template.Context({'row': row}))
+
+        match = re.search(r'data-mc-raw="([^"]*)"', out)
+        self.assertIsNotNone(match)
+        attr = match.group(1)
+        self.assertNotIn('<', attr)
+        self.assertNotIn('>', attr)
+        self.assertTrue(out.lstrip().startswith('<tr'))
+        entry = json.loads(html.unescape(attr))
+        self.assertEqual(name, entry['name'])
+        self.assertEqual(4, entry['vcpus_capacity'])

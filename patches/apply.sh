@@ -18,6 +18,9 @@
 set -uo pipefail
 
 PATCH_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Absolute path of this script: BASH_SOURCE may be relative and the script
+# changes directory to the target below, so never use BASH_SOURCE after that.
+SELF="$PATCH_DIR/$(basename "${BASH_SOURCE[0]}")"
 MANIFEST_NAME=".mycloud-patches.applied"
 MODE="apply"
 TARGET=""
@@ -33,7 +36,7 @@ warn(){ printf "  ${YEL}SKIP${RST}  %s\n" "$*"; }
 err(){  printf "  ${RED}FAIL${RST}  %s\n" "$*"; }
 head_(){ printf "\n${BLD}%s${RST}\n" "$*"; }
 
-usage(){ sed -n '3,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 1; }
+usage(){ sed -n '3,17p' "$SELF" | sed 's/^# \{0,1\}//'; exit 1; }
 
 for a in "$@"; do
   case "$a" in
@@ -70,7 +73,7 @@ if [ ! -f openstack_dashboard/defaults.py ] || [ ! -d horizon ]; then
   exit 1
 fi
 $GIT rev-parse --git-dir >/dev/null 2>&1 || { err "not a git repo (needed for git apply)"; exit 1; }
-[ -n "$(sha_of "${BASH_SOURCE[0]}" 2>/dev/null)" ] || { err "no sha256sum, shasum or openssl found"; exit 1; }
+[ -n "$(sha_of "$SELF" 2>/dev/null)" ] || { err "no sha256sum, shasum or openssl found"; exit 1; }
 
 VER="$(sed -n 's/^ *version *= *//p' setup.cfg 2>/dev/null | head -1)"
 BR="$($GIT rev-parse --abbrev-ref HEAD 2>/dev/null)"

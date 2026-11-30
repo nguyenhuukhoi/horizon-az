@@ -72,8 +72,9 @@ git -c core.longpaths=true apply /path/to/patches/0*.patch
 ### Khi một patch xung đột
 
 ```bash
-git apply --3way patches/03-feature-az-usage.patch    # để lại marker <<<< >>>>
-git apply --reject patches/03-feature-az-usage.patch  # sinh file .rej để soi
+# trong cây Horizon đích
+git apply --3way /đường/dẫn/horizon-az/patches/03-feature-az-usage.patch   # để lại marker <<<< >>>>
+git apply --reject /đường/dẫn/horizon-az/patches/03-feature-az-usage.patch # sinh file .rej để soi
 find . -name "*.rej"
 ```
 
