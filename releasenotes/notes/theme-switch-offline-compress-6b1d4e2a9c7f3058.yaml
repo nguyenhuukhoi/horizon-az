@@ -1,0 +1,9 @@
+---
+fixes:
+  - |
+    Fixes theme switching with ``COMPRESS_OFFLINE``: the SCSS bundles in
+    ``_stylesheets.html`` rendered the same block content for every theme,
+    so the offline manifest kept a single compiled stylesheet and a user
+    who selected another theme still got the last compiled theme's CSS.
+    The blocks now include the theme name, giving each theme its own
+    manifest entry.

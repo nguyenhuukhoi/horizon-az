@@ -6,13 +6,20 @@
 <link href="{{ STATIC_URL }}horizon/lib/rickshaw/rickshaw.css" type="text/css" media="screen" rel="stylesheet" />
 {% endcompress %}
 
+{% comment %}
+  The SCSS below compiles differently per theme, but the offline manifest is
+  keyed by the rendered block content. Put the theme name (THEME, also set by
+  the offline context for each theme) into the blocks so every theme gets
+  its own key; otherwise switching theme serves the last compiled theme.
+{% endcomment %}
+{% current_theme as THEME %}
 {% compress css %}
-<link type="text/scss" href="{{ STATIC_URL }}dashboard/scss/themes.scss" rel="stylesheet" />
+<link type="text/scss" href="{{ STATIC_URL }}dashboard/scss/themes.scss" rel="stylesheet" data-theme="{{ THEME }}" />
 {% endcompress %}
 
 {% compress css %}
 {% for file in HORIZON_CONFIG.scss_files %}
-<link type="text/scss" href="{{ STATIC_URL }}{{ file }}" rel="stylesheet" />
+<link type="text/scss" href="{{ STATIC_URL }}{{ file }}" rel="stylesheet" data-theme="{{ THEME }}" />
 {% endfor %}
 {% endcompress %}
 
