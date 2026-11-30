@@ -72,12 +72,23 @@ def _list_servers(request):
     return [api.nova.Server(s, request) for s in servers]
 
 
+def _flavor_needs_lookup(server):
+    flavor = getattr(server, 'flavor', None) or {}
+    return not ('vcpus' in flavor and 'ram' in flavor)
+
+
 def _collect_compute(request):
     usage = collections.defaultdict(lambda: dict.fromkeys(COMPUTE_KEYS, 0))
     servers = _list_servers(request)
     if not servers:
         return usage
-    flavors = {f.id: f for f in api.nova.flavor_list(request)}
+    # Nova >= 2.47 embeds the flavor (vcpus, ram, ...) in each server;
+    # older microversions only give its id. The flavor catalogue is fetched
+    # only when some server needs it, so a flavor-list failure cannot hide
+    # usage that is already known.
+    flavors = {}
+    if any(_flavor_needs_lookup(server) for server in servers):
+        flavors = {f.id: f for f in api.nova.flavor_list(request)}
     for server in servers:
         zone = getattr(server, 'OS-EXT-AZ:availability_zone', None) or \
             UNASSIGNED_AZ
@@ -196,5 +207,12 @@ def build_az_charts(request, limits):
                 })
             if charts:
                 sections.append({'title': section['title'], 'charts': charts})
-        az_charts.append({'zone': zone, 'charts': sections})
+        # An AZ without any chart to show (e.g. the matching limits are
+        # missing) is left out rather than rendered as an empty card.
+        if sections:
+            az_charts.append({
+                'zone': zone,
+                'charts': sections,
+                'types': [c['type'] for s in sections for c in s['charts']],
+            })
     return az_charts, errors

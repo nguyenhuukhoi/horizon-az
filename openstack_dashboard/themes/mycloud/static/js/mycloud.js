@@ -438,9 +438,19 @@ window.addEventListener('beforeunload', function () {
 // MyCloud: title the Octavia LBaaS detail card with its resource type (e.g.
 // "Load Balancer"), read from hz-resource-property-list's resource-type-name.
 (function () {
+  // Translated heading per Octavia resource type; the CamelCase split of
+  // the type name is only a fallback for types not listed here.
+  var TITLE_KEYS = {
+    LoadBalancer: 'title_load_balancer', Listener: 'title_listener',
+    Pool: 'title_pool', Member: 'title_member',
+    HealthMonitor: 'title_health_monitor', L7Policy: 'title_l7_policy',
+    L7Rule: 'title_l7_rule', Flavor: 'title_flavor'
+  };
   function label(rt) {
     var t = (rt || '').split('::').pop();                 // "LoadBalancer"
-    return t.replace(/([a-z0-9])([A-Z])/g, '$1 $2').trim(); // "Load Balancer"
+    var fallback = t.replace(/([a-z0-9])([A-Z])/g, '$1 $2').trim(); // "Load Balancer"
+    var key = TITLE_KEYS[t];
+    return key && window._mcUtil ? window._mcUtil.t(key, fallback) : fallback;
   }
   function run() {
     if (!document.body.classList.contains('mc-lbaas-page')) return;
@@ -491,7 +501,9 @@ window.addEventListener('beforeunload', function () {
       var links = bc ? bc.querySelectorAll('a') : [];
       var url = links.length ? links[links.length - 1].getAttribute('href') : null;
       var safe = false;
-      try { var u = new URL(url, location.origin); safe = u.host === location.host; } catch (e) {}
+      if (url) {
+        try { var u = new URL(url, location.origin); safe = u.host === location.host; } catch (e) {}
+      }
       if (safe) { location.href = url; } else { history.back(); }
     });
     row.appendChild(a);
@@ -679,12 +691,18 @@ window.addEventListener('beforeunload', function () {
   // The Compute Host table has its own badges (Hypervisors module).
   var TABLES = '#content_body .table_wrapper table.datatable:not(#compute_host)';
 
+  // Colour rule: Horizon's own status classes come first. Cells of a
+  // status=True column carry status_up / status_down / warning (the
+  // column's status_choices: stable-ok / failed / in progress or unknown),
+  // which do not depend on the language. Only cells without one of those
+  // classes (e.g. Power State, a display-only column) fall back to
+  // classify(), which matches the English values and otherwise returns a
+  // neutral colour.
   function kind(cell, label) {
-    var k = classify(label);
-    // classify() knows the English values; a translated value still turns
-    // red when Horizon marked the cell as status_down.
-    if (k === 'muted' && cell.classList.contains('status_down')) k = 'err';
-    return k;
+    if (cell.classList.contains('status_down')) return 'err';
+    if (cell.classList.contains('status_up')) return 'ok';
+    if (cell.classList.contains('warning')) return 'warn';
+    return classify(label);
   }
   function badgeTable(table) {
     var headers = table.querySelectorAll('thead tr.table_column_header > th');

@@ -11,6 +11,7 @@
 # under the License.
 
 import json
+import logging
 import math
 
 from django import template
@@ -19,6 +20,8 @@ from django.utils.translation import gettext as _
 
 from horizon.utils.filters import parse_isotime
 
+
+LOG = logging.getLogger(__name__)
 
 register = template.Library()
 register.filter('parse_isotime', parse_isotime)
@@ -59,6 +62,15 @@ def mycloud_i18n():
         'title_keypair': _("Key Pair"),
         'title_server_group': _("Server Group"),
         'title_trunk': _("Trunk"),
+        # Octavia (Load Balancers) detail card headings
+        'title_flavor': _("Flavor"),
+        'title_health_monitor': _("Health Monitor"),
+        'title_l7_policy': _("L7 Policy"),
+        'title_l7_rule': _("L7 Rule"),
+        'title_listener': _("Listener"),
+        'title_load_balancer': _("Load Balancer"),
+        'title_member': _("Member"),
+        'title_pool': _("Pool"),
     }
 
 
@@ -116,14 +128,17 @@ def mycloud_provider_json(provider):
 def _hypervisor_rows(tab_group):
     """Raw numbers of the rows shown in the Hypervisor tab's table.
 
-    The table data is loaded by TabView.get_context_data() (load_tab_data)
-    for preloaded tabs, and in any case by tab_group.render; the template
-    calls this tag after rendering the tab group so both paths are covered.
+    The table comes from the tab's public context (TableTab provides
+    "<table name>_table" and loads its data only once). The template calls
+    this tag after rendering the tab group, so the data is already loaded.
     """
     try:
-        table = tab_group.get_tab('hypervisor')._tables['hypervisors']
+        tab = tab_group.get_tab('hypervisor')
+        table = tab.get_context_data(tab.request)['hypervisors_table']
         hypervisors = table.data or []
-    except Exception:
+    except (KeyError, AttributeError) as e:
+        # No Hypervisor tab (not allowed/enabled) or no such table.
+        LOG.debug("MyCloud: no hypervisor table data: %s", e)
         return []
     rows = []
     for hypervisor in hypervisors:

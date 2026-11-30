@@ -2,7 +2,8 @@
   MyCloud - Usage by Availability Zone panel: vCPU, RAM and volume size per
   AZ. Every meter compares the AZ with the PROJECT quota (shared by all
   AZs); it is not an AZ capacity, so no per-AZ health badge is shown.
-  Charts are picked by chart.type; unlimited quotas show "No limit".
+  Charts are picked by chart.type; unlimited quotas show "No limit". An AZ
+  without a vCPU, RAM or volume-size chart gets no card.
 {% endcomment %}
 {% load i18n horizon %}
 
@@ -26,6 +27,7 @@
           {% if az_charts %}
             <div class="mc-az-grid">
               {% for az in az_charts %}
+                {% if 'cores' in az.types or 'ram' in az.types or 'gigabytes' in az.types %}
                 <div class="mc-az-card">
                   <div class="mc-az-h">
                     <div class="mc-az-name-inline">
@@ -63,6 +65,7 @@
                     {% endfor %}
                   {% endfor %}
                 </div>
+                {% endif %}
               {% endfor %}
             </div>
           {% elif not az_usage_partial %}
