@@ -47,16 +47,18 @@ class StaticAssetTests(unittest.TestCase):
 
     def test_mycloud_js_is_static_and_bundled(self):
         self.assertTrue(os.path.isfile(
-            os.path.join(MYCLOUD_ROOT, 'static', 'js', 'mycloud.js')))
+            os.path.join(DASHBOARD_ROOT, 'static', 'dashboard', 'js',
+                         'mycloud-theme.js')))
         enabled = _read(DASHBOARD_ROOT, 'enabled', '_9030_mycloud_theme.py')
-        self.assertIn("ADD_JS_FILES = ['themes/mycloud/js/mycloud.js']",
+        self.assertIn("ADD_JS_FILES = ['dashboard/js/mycloud-theme.js']",
                       enabled)
         # Without FEATURE (or DASHBOARD/PANEL/PANEL_GROUP) Horizon skips the
         # file and ADD_JS_FILES is never read.
         self.assertIn('FEATURE = True', enabled)
         # The script ships with every theme, so it must check that the page
         # was rendered by MyCloud before doing anything.
-        script = _read(MYCLOUD_ROOT, 'static', 'js', 'mycloud.js')
+        script = _read(DASHBOARD_ROOT, 'static', 'dashboard', 'js',
+                       'mycloud-theme.js')
         self.assertIn("getElementById('mc-i18n')", script)
 
     def test_mycloud_js_reaches_horizon_js_files(self):
@@ -65,9 +67,9 @@ class StaticAssetTests(unittest.TestCase):
         configs = dict(
             settings_utils.import_dashboard_config([enabled_modules]))
         self.assertIn('_9030_mycloud_theme', configs)
-        self.assertIn('themes/mycloud/js/mycloud.js',
+        self.assertIn('dashboard/js/mycloud-theme.js',
                       configs['_9030_mycloud_theme']['ADD_JS_FILES'])
-        self.assertIn('themes/mycloud/js/mycloud.js',
+        self.assertIn('dashboard/js/mycloud-theme.js',
                       settings.HORIZON_CONFIG['js_files'])
 
     def test_mycloud_has_no_compress_template_override(self):

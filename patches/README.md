@@ -11,8 +11,8 @@ này**: diff nội dung giữa commit upstream làm gốc và `HEAD`, tách theo
 
 | Patch | Nội dung | Phạm vi |
 |---|---|---|
-| `01-theme-mycloud.patch` | Toàn bộ theme MyCloud: scss, JS tĩnh `static/js/mycloud.js`, template override, font woff2, logo `img/logo.svg` (binary) | **Chỉ file mới** trong `openstack_dashboard/themes/mycloud/` |
-| `02-core-theme-integration.patch` | `enabled/_9030_mycloud_theme.py` (nạp `mycloud.js` qua `ADD_JS_FILES`), đăng ký theme trong `defaults.py` (kèm giá trị mặc định `OVERVIEW_SHOW_AZ_USAGE = False`), `templatetags/mycloud_filters.py` (nhãn dịch + dữ liệu JSON cho JS của theme), `test/unit/test_static_assets.py`, `test/unit/test_mycloud_filters.py`, `_icons.scss` (giữ `fa-spin` chạy sau khi lên Font Awesome 6) | Core — nhỏ, chỉ thêm |
+| `01-theme-mycloud.patch` | Toàn bộ theme MyCloud: scss, template override, font woff2, logo `img/logo.svg` (binary) | **Chỉ file mới** trong `openstack_dashboard/themes/mycloud/` |
+| `02-core-theme-integration.patch` | JS của theme `static/dashboard/js/mycloud-theme.js` + `enabled/_9030_mycloud_theme.py` (nạp nó qua `ADD_JS_FILES`), đăng ký theme trong `defaults.py` (kèm giá trị mặc định `OVERVIEW_SHOW_AZ_USAGE = False`), `templatetags/mycloud_filters.py` (nhãn dịch + dữ liệu JSON cho JS của theme), `test/unit/test_static_assets.py`, `test/unit/test_mycloud_filters.py`, `_icons.scss` (giữ `fa-spin` chạy sau khi lên Font Awesome 6) | Core — nhỏ, chỉ thêm |
 | `03-feature-az-usage.patch` | Usage theo Availability Zone ở Project Overview: `usage/az.py`, template `_az_limit_summary.html`, view + tests Overview, `_quota.scss`, tài liệu `OVERVIEW_SHOW_AZ_USAGE` trong `doc/source/configuration/settings.rst`, release note | Core — chủ yếu thêm |
 
 **Thứ tự apply: 01 → 03.** Template của theme (01) dùng template tag ở 02, nên áp đủ cả
@@ -95,7 +95,8 @@ DEFAULT_THEME = 'mycloud'
 `('mycloud', 'MyCloud', 'themes/mycloud')` vào đó.
 
 ### 3.2 Static files — giữ nguyên offline compress
-JS của theme (`static/js/mycloud.js`) được thêm vào bundle JS chung của Horizon bằng
+JS của theme (`openstack_dashboard/static/dashboard/js/mycloud-theme.js`) được thêm vào
+bundle JS chung của Horizon bằng
 `openstack_dashboard/enabled/_9030_mycloud_theme.py` (`ADD_JS_FILES`), nên được nạp
 với mọi theme; script tự thoát ngay nếu trang không do theme MyCloud render. SCSS nằm
 trong bundle CSS của theme.
@@ -106,10 +107,11 @@ trong bundle CSS của theme.
 > thì bundle của các theme khác không được sinh → đổi theme là HTTP 500
 > (`OfflineGenerationError ... missing from offline manifest`).
 >
-> File JS chỉ được collect khi `mycloud` có trong `AVAILABLE_THEMES` (đường dẫn
-> `themes/mycloud/js/mycloud.js` theo `THEME_COLLECTION_DIR` mặc định). Bỏ theme khỏi
-> `AVAILABLE_THEMES` thì tắt luôn file enabled này (bản copy trong
-> `openstack_dashboard/local/enabled/` với `DISABLED = True`).
+> File JS nằm trong static của chính `openstack_dashboard` (`dashboard/js/`), không
+> nằm trong static của theme: static của theme chỉ được collect cho theme có trong
+> `AVAILABLE_THEMES` (và unit test không collect), nên `ADD_JS_FILES` phải trỏ tới chỗ
+> mọi cấu hình đều phục vụ. Muốn tắt hẳn thì đặt bản copy của file enabled trong
+> `openstack_dashboard/local/enabled/` với `DISABLED = True`.
 
 **Không cần tắt `COMPRESS_OFFLINE`.** Chỉ cần sinh lại static bằng đúng settings mà
 server dùng:
@@ -160,6 +162,7 @@ git diff --binary $UP HEAD -- openstack_dashboard/themes/mycloud \
 
 git diff $UP HEAD -- \
   openstack_dashboard/enabled/_9030_mycloud_theme.py \
+  openstack_dashboard/static/dashboard/js/mycloud-theme.js \
   openstack_dashboard/defaults.py \
   openstack_dashboard/templatetags/mycloud_filters.py \
   openstack_dashboard/test/unit/test_static_assets.py \
@@ -207,7 +210,7 @@ bản upstream — theme chỉ thêm CSS theo id form upstream, không override 
 
 Ảnh hưởng tới mọi theme, cần biết khi apply cho môi trường không dùng MyCloud:
 
-0. `enabled/_9030_mycloud_theme.py` — `mycloud.js` nằm trong bundle JS chung của mọi
+0. `enabled/_9030_mycloud_theme.py` — `mycloud-theme.js` nằm trong bundle JS chung của mọi
    theme (tự thoát khi không phải trang MyCloud).
 
 1. `static/dashboard/scss/components/_icons.scss` — thêm `@keyframes fa-spin` global

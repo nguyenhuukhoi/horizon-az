@@ -20,14 +20,15 @@
 # their bundle. The script is loaded with every theme and returns at once
 # unless the page was rendered by the MyCloud theme.
 #
-# The path is relative to STATIC_URL: theme static files are collected under
-# THEME_COLLECTION_DIR ('themes' by default) only while 'mycloud' is listed
-# in AVAILABLE_THEMES. If the theme is removed from AVAILABLE_THEMES, or
-# THEME_COLLECTION_DIR is changed, disable or adapt this file as well
-# (e.g. a copy in openstack_dashboard/local/enabled/ with DISABLED = True).
+# The file lives in the dashboard's own static directory
+# (openstack_dashboard/static/dashboard/js/), not in the theme's static
+# directory: theme static files are only collected for themes listed in
+# AVAILABLE_THEMES (and not at all by the unit test settings), so this path
+# resolves under any theme configuration.
+
 # Required for an enabled file that only adds assets: without DASHBOARD,
 # PANEL, PANEL_GROUP or FEATURE, update_dashboards() skips the file
 # (openstack_dashboard/utils/settings.py, import_dashboard_config).
 FEATURE = True
 
-ADD_JS_FILES = ['themes/mycloud/js/mycloud.js']
+ADD_JS_FILES = ['dashboard/js/mycloud-theme.js']

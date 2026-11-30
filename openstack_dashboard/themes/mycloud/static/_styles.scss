@@ -874,7 +874,7 @@ button.mc-create-btn {
   color: #fff;
 }
 
-// Semantic SVG icon added to Create / toolbar buttons (static/js/mycloud.js).
+// Semantic SVG icon added to Create / toolbar buttons (static/dashboard/js/mycloud-theme.js).
 // Horizon's own icon node stays in the button (the Launch Instance finish icon
 // carries the Angular spinner binding): hide it while idle, and hide our icon
 // while it spins.
@@ -5927,7 +5927,7 @@ body#splash {
     border-color: $brand-danger;
   }
 
-  // Show/hide password button added by static/js/mycloud.js; it replaces
+  // Show/hide password button added by static/dashboard/js/mycloud-theme.js; it replaces
   // Horizon's non-focusable .password-icon only when it is present.
   form.mc-has-eye {
     .form-group > div {
