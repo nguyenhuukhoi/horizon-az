@@ -1,6 +1,6 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..dbb0ce5cf
+index 000000000..f7e8e3589
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
 @@ -0,0 +1,7361 @@
@@ -7333,7 +7333,7 @@ index 000000000..dbb0ce5cf
 +}
 +
 +// Rickshaw legend (horizon.d3linechart.js; no in-tree panel uses it on
-+// 2026.1, kept for plugins): upstream paints it white / #404040.
++// 2026.1, kept for plugins): upstream hard-codes a white box, dark grey text.
 +.rickshaw_legend {
 +  border: 1px solid $mc-border;
 +  border-radius: $mc-radius-control;
