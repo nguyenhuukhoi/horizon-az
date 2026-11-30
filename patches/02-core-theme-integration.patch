@@ -2191,6 +2191,33 @@ index 441659ea3..a85896125 100644
  .wizard-nav .hz-icon-required,
  .form-group:not(.has-error):not(.has-warning):not(.has-success) .hz-icon-required {
    color: $brand-primary;
+diff --git a/openstack_dashboard/templates/_stylesheets.html b/openstack_dashboard/templates/_stylesheets.html
+index 646f81391..7dbe81911 100644
+--- a/openstack_dashboard/templates/_stylesheets.html
++++ b/openstack_dashboard/templates/_stylesheets.html
+@@ -6,13 +6,20 @@
+ <link href="{{ STATIC_URL }}horizon/lib/rickshaw/rickshaw.css" type="text/css" media="screen" rel="stylesheet" />
+ {% endcompress %}
+ 
++{% comment %}
++  The SCSS below compiles differently per theme, but the offline manifest is
++  keyed by the rendered block content. Put the theme name (THEME, also set by
++  the offline context for each theme) into the blocks so every theme gets
++  its own key; otherwise switching theme serves the last compiled theme.
++{% endcomment %}
++{% current_theme as THEME %}
+ {% compress css %}
+-<link type="text/scss" href="{{ STATIC_URL }}dashboard/scss/themes.scss" rel="stylesheet" />
++<link type="text/scss" href="{{ STATIC_URL }}dashboard/scss/themes.scss" rel="stylesheet" data-theme="{{ THEME }}" />
+ {% endcompress %}
+ 
+ {% compress css %}
+ {% for file in HORIZON_CONFIG.scss_files %}
+-<link type="text/scss" href="{{ STATIC_URL }}{{ file }}" rel="stylesheet" />
++<link type="text/scss" href="{{ STATIC_URL }}{{ file }}" rel="stylesheet" data-theme="{{ THEME }}" />
+ {% endfor %}
+ {% endcompress %}
+ 
 diff --git a/openstack_dashboard/templatetags/mycloud_filters.py b/openstack_dashboard/templatetags/mycloud_filters.py
 new file mode 100644
 index 000000000..f326d89e4
@@ -2608,3 +2635,18 @@ index 000000000..751f29b57
 +            '{% mycloud_hv_data stats providers tab_group as mc_hv %}')
 +        self.assertLess(render_at, rows_at)
 +        self.assertLess(rows_at, content.index('json_script:"mc-hv-list"'))
+diff --git a/releasenotes/notes/theme-switch-offline-compress-6b1d4e2a9c7f3058.yaml b/releasenotes/notes/theme-switch-offline-compress-6b1d4e2a9c7f3058.yaml
+new file mode 100644
+index 000000000..bcb8f3cf1
+--- /dev/null
++++ b/releasenotes/notes/theme-switch-offline-compress-6b1d4e2a9c7f3058.yaml
+@@ -0,0 +1,9 @@
++---
++fixes:
++  - |
++    Fixes theme switching with ``COMPRESS_OFFLINE``: the SCSS bundles in
++    ``_stylesheets.html`` rendered the same block content for every theme,
++    so the offline manifest kept a single compiled stylesheet and a user
++    who selected another theme still got the last compiled theme's CSS.
++    The blocks now include the theme name, giving each theme its own
++    manifest entry.
