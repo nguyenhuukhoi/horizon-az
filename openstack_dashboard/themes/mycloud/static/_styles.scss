@@ -7025,3 +7025,66 @@ body.mc-ngdetail .page-header h1 {
     min-height: $mc-touch-h;
   }
 }
+
+// =====================================================================
+//  §8 Long names (visual spec r2 §8): one line + ellipsis, full text kept in
+//  the DOM (and in a title where the theme template renders one).
+// =====================================================================
+.mc-ctx-pill .context-overview {
+  display: inline-block;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.user-menu .user-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.user-menu .mc-user-name-text {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Breadcrumb: the last crumb (current resource) stops at 420px.
+#content_body .breadcrumb > li:last-child {
+  display: inline-block;
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+// Modal title on one line; the close / help buttons are never pushed out.
+.modal .modal-header .modal-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.modal .modal-header .close {
+  flex-shrink: 0;
+}
+
+// Project context menu: at most 320px, long project names ellipsise.
+.mc-ctx-pill .dropdown-menu.context-selection {
+  max-width: 320px;
+
+  li > a {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// Transfer tables (Angular): names wrap anywhere so the allocate button keeps
+// its column (Angular tables get no ellipsis / title, amendment C).
+.ng-wizard .transfer-table .table > tbody > tr > td:not(.actions_column) {
+  overflow-wrap: anywhere;
+}
