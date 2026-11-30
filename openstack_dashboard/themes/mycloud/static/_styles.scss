@@ -6300,6 +6300,23 @@ input[type="radio"] {
 #content_body .table_wrapper table.datatable > tbody > tr.warning > td {
   background-color: $state-warning-bg;
 }
+// Failed rows (.status_down) have no upstream colour: they keep the plain
+// $table-bg, also under the pointer — upstream's own hover
+// (dashboard/scss/components/_tables.scss: .table-striped.datatable tbody
+// tr.odd:hover td, 0,4,3) is outranked here by the #content_body anchor.
+// ($mc-neutral-bg is not used: it equals the hover colour $mc-bg.)
+#content_body .table_wrapper table.datatable > tbody > tr.status_down > td,
+#content_body .table_wrapper table.datatable > tbody > tr.status_down:hover > td {
+  background-color: $table-bg;
+}
+// Angular rows in a transitional state (hz-dynamic-table.html ng-class
+// 'warning'): upstream's stripes (framework/widgets/table/table.scss,
+// tr:nth-child(2n+1) > td 0,4,3 and the detail-row pair 0,6,4) outrank
+// Bootstrap's tr.warning colour; the #content_body anchor puts the state
+// colour back above the stripes. The selected-row colour stays on top.
+#content_body table.table-rsp > tbody > tr.warning > td {
+  background-color: $state-warning-bg;
+}
 
 // Name links: one line with an ellipsis; the full text stays in the DOM and
 // the theme JS copies it into title (Django tables only — Angular names wrap).
