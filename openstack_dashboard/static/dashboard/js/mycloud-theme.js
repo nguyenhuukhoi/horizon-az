@@ -496,6 +496,9 @@
         document.body.classList.toggle(
       'mc-project-instances-page',
       /\/project\/instances(?:\/|$)/.test(path));
+        document.body.classList.toggle(
+      'mc-admin-instances-page',
+      /\/admin\/instances(?:\/|$)/.test(path));
     // Angular routed-detail pages we card-ify (ngdetails/<TYPE>). Set from the
     // URL on first paint so the header styling applies before Angular renders
     // the breadcrumb — no raw "Back" flash on refresh. Decode in case :: is
@@ -1041,11 +1044,12 @@
     })();
 
 // MyCloud: name links of Django tables are cut with an ellipsis by the theme
-// CSS (td.anchor > a); expose the full name as the link's tooltip. Adds a
-// title where none exists and keeps its own titles in step with the text;
-// never changes the text, the DOM structure or an upstream title, and
-// leaves Angular tables alone (their names wrap). Attribute writes do not wake
-// the shared observer (it watches childList/characterData only).
+// CSS (td.anchor > a); expose the full name as the link's tooltip. The same
+// goes for the plain-text Host and Image Name cells of Admin > Instances
+// (R13-15). Adds a title where none exists and keeps its own titles in step
+// with the text; never changes the text, the DOM structure or an upstream
+// title, and leaves Angular tables alone (their names wrap). Attribute writes
+// do not wake the shared observer (it watches childList/characterData only).
     (function () {
       var u = window._mcUtil;
       if (!u) {
@@ -1058,27 +1062,65 @@
       // (data-mc-title is already the detail-card heading label used by the
       // CSS content: attr() rules, so the marker has its own name.)
       var MARK = 'data-mc-name-title';
+      // Admin > Instances: columns found by their Horizon column name
+      // (th[data-mc-col], the theme's horizon/common/_data_table.html).
+      var CELL_TABLES = 'body.mc-admin-instances-page #content_body ' +
+        '.table_wrapper table#instances.datatable';
+      var CELL_COLS = ['host', 'image_name'];
+      // Cells holding links, controls or Angular directives are not plain text.
+      var NOT_PLAIN = 'a, button, input, select, textarea, [ng-bind], [ng-if]';
+      // minLen: shorter texts (e.g. the "-" of a volume-booted instance) get no
+      // title, and a title written here earlier is removed.
+      function title(el, minLen) {
+        var owned = el.getAttribute(MARK) === '1';
+        if (el.hasAttribute('title') && !owned) {
+          return;
+        }
+        var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+        if (txt.length < minLen) {
+          if (owned) {
+            el.removeAttribute('title');
+            el.removeAttribute(MARK);
+          }
+          return;
+        }
+        if (el.getAttribute('title') !== txt) {
+          el.setAttribute('title', txt);
+        }
+        if (!owned) {
+          el.setAttribute(MARK, '1');
+        }
+      }
+      function plainCells(table) {
+        var hs = table.querySelectorAll('thead tr.table_column_header > th');
+        var idx = [];
+        for (var i = 0; i < hs.length; i++) {
+          if (CELL_COLS.indexOf(hs[i].getAttribute('data-mc-col')) >= 0) {
+            idx.push(i);
+          }
+        }
+        var out = [];
+        var rows = idx.length ? table.querySelectorAll('tbody > tr:not(.empty)') : [];
+        for (var r = 0; r < rows.length; r++) {
+          for (var c = 0; c < idx.length; c++) {
+            var cell = rows[r].children[idx[c]];
+            if (cell && cell.tagName === 'TD' && !cell.querySelector(NOT_PLAIN)) {
+              out.push(cell);
+            }
+          }
+        }
+        return out;
+      }
       function run() {
         var links = document.querySelectorAll(LINKS);
         for (var i = 0; i < links.length; i++) {
-          var a = links[i];
-          var owned = a.getAttribute(MARK) === '1';
-          if (a.hasAttribute('title') && !owned) {
-            continue;
-          }
-          var txt = (a.textContent || '').replace(/\s+/g, ' ').trim();
-          if (!txt) {
-            if (owned) {
-              a.removeAttribute('title');
-              a.removeAttribute(MARK);
-            }
-            continue;
-          }
-          if (a.getAttribute('title') !== txt) {
-            a.setAttribute('title', txt);
-          }
-          if (!owned) {
-            a.setAttribute(MARK, '1');
+          title(links[i], 1);
+        }
+        var tables = document.querySelectorAll(CELL_TABLES);
+        for (var t = 0; t < tables.length; t++) {
+          var cells = plainCells(tables[t]);
+          for (var c = 0; c < cells.length; c++) {
+            title(cells[c], 2);
           }
         }
       }

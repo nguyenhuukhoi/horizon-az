@@ -265,3 +265,10 @@ upstream. Vì vậy còn các hạn chế sau:
   thì cột đó nhận cách hiển thị của cột tên.
   Ví dụ đã biết: Admin › Flavors — cột link đầu tiên là Metadata (extra specs,
   `admin/flavors/tables.py`), không phải Flavor Name (cột tên không có link).
+- **Cửa sổ 1200–1279px của bảng Instances**: Admin › Instances có thể tràn card vài
+  chục px, nút caret Actions phải cuộn ngang mới thấy; từ 1280px trở lên bảng vừa card.
+  Theme không ẩn thêm cột trong dải này. Đo trên lab (20 hàng, theme mycloud):
+  Admin 1200px tràn 76px (trang cuộn ngang 49px), 1240px tràn 36px (9px), 1280px
+  vừa. Project › Instances vừa card ở cả 1200px và 1240px. Bậc ẩn cột của Admin ›
+  Instances: dưới 1600px ẩn Image Name; 1200–1439px ẩn thêm Task; 1200–1365px ẩn
+  thêm Age. Host co giãn, tên dài bị "…" và có title đầy đủ.

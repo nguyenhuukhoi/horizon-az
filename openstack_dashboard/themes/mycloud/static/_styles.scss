@@ -5392,6 +5392,66 @@ body.mc-project-instances-page #instances > tbody > tr > td:last-child {
   }
 }
 
+// R13-15: Admin > Instances (body class set by mycloud-theme.js). Columns:
+// 1 select, 2 Project, 3 Host, 4 Name, 5 Image Name, 6 IP, 7 Flavor,
+// 8 Status, 9 lock, 10 Task, 11 Power State, 12 Age, 13 Actions. Host (and
+// Image Name from 1600 px) is flexible like the name column: the same
+// preferred width, a floor and a one-line ellipsis; mycloud-theme.js puts the
+// full text in its title. Measured on the r12 lab (13 columns overflowed the
+// card by 57 px at 1366 px, Host and Image broke inside words):
+//   < 1600:     Image Name hidden (it is on the instance detail page)
+//   1200-1439:  Task hidden as well
+//   1200-1365:  Age hidden as well (same step as Project Instances)
+//   >= 1200:    Age wraps at its spaces
+// 1200-1279 px may still overflow (see patches/README.md section 7).
+body.mc-admin-instances-page #instances > thead > tr.table_column_header > th:nth-child(3) {
+  width: $mc-name-max;
+}
+body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
+  min-width: $mc-host-min;
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1599px) {
+  body.mc-admin-instances-page #instances th:nth-child(5), body.mc-admin-instances-page #instances td:nth-child(5) {
+    display: none;
+  }
+}
+
+@media (min-width: 1600px) {
+  body.mc-admin-instances-page #instances > thead > tr.table_column_header > th:nth-child(5) {
+    width: $mc-name-max;
+  }
+  body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(5) {
+    min-width: $mc-image-min;
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1200px) {
+  body.mc-admin-instances-page #instances td:nth-child(12) {
+    white-space: normal;
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1439px) {
+  body.mc-admin-instances-page #instances th:nth-child(10), body.mc-admin-instances-page #instances td:nth-child(10) {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1365px) {
+  body.mc-admin-instances-page #instances th:nth-child(12), body.mc-admin-instances-page #instances td:nth-child(12) {
+    display: none;
+  }
+}
+
 // =====================================================================
 //  MD3 wizard data tables
 //  Presentation only: retain Horizon's DOM, actions, selection state,
