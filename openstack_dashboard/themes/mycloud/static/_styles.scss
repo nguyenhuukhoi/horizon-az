@@ -726,7 +726,7 @@ dl.dl-horizontal dt {
   font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
-  padding: 3px 8px;
+  padding: 2px 8px;
   border-radius: 20px;
   white-space: nowrap;
 
@@ -5248,11 +5248,30 @@ body.mc-project-instances-page #instances > tbody > tr > td:last-child {
     white-space: nowrap;
   }
 
-  // Instance names and addresses are not broken inside a word (a name
-  // split over two lines left a dead click area between the lines).
-  body.mc-project-instances-page #instances td.anchor a,
-  body.mc-project-instances-page #instances td:nth-child(4) {
+  // Upstream density (13px text, 8px cell padding, as Horizon's default
+  // theme), so the table fits its card at 1440 px.
+  body.mc-project-instances-page #instances > thead > tr.table_column_header > th,
+  body.mc-project-instances-page #instances > tbody > tr > td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  body.mc-project-instances-page #instances > tbody > tr > td {
+    font-size: 13px;
+  }
+
+  // Instance names are not broken inside a word (a name split over two
+  // lines left a dead click area between the lines). The IP column wraps
+  // like upstream, only at spaces ("network-name 10.0.0.5"), never inside
+  // an address.
+  body.mc-project-instances-page #instances td.anchor a {
     white-space: nowrap;
+  }
+
+  body.mc-project-instances-page #instances td:nth-child(4) {
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
   }
 
   body.mc-project-instances-page #instances td:nth-child(3),
