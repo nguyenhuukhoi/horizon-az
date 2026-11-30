@@ -838,6 +838,26 @@ will be from the beginning of the current month until the current date. The
 legacy behaviour is not recommended for large deployments as Horizon suffers
 significant lag in this case.
 
+OVERVIEW_SHOW_AZ_USAGE
+----------------------
+
+.. versionadded:: TBD
+
+Default: ``False``
+
+When set to ``True``, the Project Overview panel shows the project's
+resource usage per availability zone: instances, vCPUs and RAM from Nova, and
+volumes, volume snapshots and volume size (GB) from Cinder. The values are
+compared with the project quota, which is shared by all availability zones;
+it is not a per-zone capacity. Resources without an availability zone are
+grouped as "Not assigned". If one of the services cannot be queried, its
+values are not shown and the panel says so.
+
+Enabling this option lists all servers (every page), volumes and volume
+snapshots of the project each time the Overview page is rendered, so it adds
+API calls and latency for projects with many resources. The CSV export of the
+Overview panel does not include this data and never collects it.
+
 POLICY_CHECK_FUNCTION
 ---------------------
 

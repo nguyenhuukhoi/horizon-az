@@ -68,20 +68,24 @@ class ProjectOverview(usage.ProjectUsageView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        # Per-AZ breakdown is enabled by default. Operators can disable it to
-        # avoid the additional Nova/Cinder API calls on this frequently-loaded
-        # page.
-        context['az_usage_enabled'] = getattr(settings,
-                                              'OVERVIEW_SHOW_AZ_USAGE',
-                                              True)
-        if context['az_usage_enabled']:
+        # The per-AZ breakdown is opt-in (OVERVIEW_SHOW_AZ_USAGE): it lists
+        # every server, volume and snapshot of the project. The CSV export
+        # does not show it, so it is never collected for format=csv.
+        az_enabled = (settings.OVERVIEW_SHOW_AZ_USAGE and
+                      self.request.GET.get('format', 'html') != 'csv')
+        context['az_usage_enabled'] = az_enabled
+        if az_enabled:
             try:
-                context['az_charts'] = az_usage.build_az_charts(
+                az_charts, errors = az_usage.build_az_charts(
                     self.request, self.usage.limits)
             except Exception:
-                context['az_charts'] = []
+                az_charts = []
+                errors = {'compute': True, 'volume': True}
                 exceptions.handle(self.request,
                                   _('Unable to retrieve per-AZ usage.'))
+            context['az_charts'] = az_charts
+            context['az_usage_errors'] = errors
+            context['az_usage_partial'] = any(errors.values())
         return context
 
 

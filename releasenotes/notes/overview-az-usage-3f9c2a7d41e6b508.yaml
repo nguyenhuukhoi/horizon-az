@@ -1,0 +1,12 @@
+---
+features:
+  - |
+    The Project Overview panel can show the project's resource usage per
+    availability zone (instances, vCPUs, RAM, volumes, volume snapshots and
+    volume size). It is disabled by default and enabled with the new
+    ``OVERVIEW_SHOW_AZ_USAGE`` setting.
+upgrade:
+  - |
+    ``OVERVIEW_SHOW_AZ_USAGE`` defaults to ``False``. When it is enabled,
+    each Overview page load lists all servers, volumes and volume snapshots
+    of the project, which adds Nova and Cinder API calls for large projects.

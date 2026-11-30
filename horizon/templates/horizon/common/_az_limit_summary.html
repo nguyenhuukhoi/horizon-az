@@ -4,9 +4,20 @@
   {% if az_usage_enabled %}
     <div class="quota-dynamic az-limit-summary">
       <h3 class="quota-heading">{% trans "Usage by Availability Zone" %}</h3>
+      <p class="help-block">{% trans "Each availability zone is compared with the project quota, which is shared by all availability zones." %}</p>
+      {% if az_usage_errors.compute %}
+        <p class="alert alert-warning">{% trans "Compute usage per availability zone is unavailable." %}</p>
+      {% endif %}
+      {% if az_usage_errors.volume %}
+        <p class="alert alert-warning">{% trans "Volume usage per availability zone is unavailable." %}</p>
+      {% endif %}
       {% if az_charts %}
       {% for az in az_charts %}
-        <h4 class="az-name" title="{{ az.zone }}">{% blocktrans trimmed with zone=az.zone %}Availability Zone: {{ zone }}{% endblocktrans %}</h4>
+        {% if az.zone %}
+          <h4 class="az-name" title="{{ az.zone }}">{% blocktrans trimmed with zone=az.zone %}Availability Zone: {{ zone }}{% endblocktrans %}</h4>
+        {% else %}
+          <h4 class="az-name">{% trans "Availability Zone: Not assigned" %}</h4>
+        {% endif %}
         {% for section in az.charts %}
           <div class="az-quota-section">
             <h5>{{ section.title }}</h5>
@@ -36,7 +47,7 @@
           </div>
         {% endfor %}
       {% endfor %}
-      {% else %}
+      {% elif not az_usage_partial %}
         <p class="alert alert-info">{% trans "No availability zone usage data found for this project." %}</p>
       {% endif %}
     </div>

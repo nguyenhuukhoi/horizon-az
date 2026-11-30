@@ -35,7 +35,8 @@ INDEX_URL = reverse('horizon:project:overview:index')
 class UsageViewTests(test.TestCase):
 
     @test.create_mocks({
-        api.nova: ('usage_get', 'server_list', 'flavor_list'),
+        api.nova: ('usage_get', 'get_novaclient_with_locked_status',
+                   'flavor_list'),
         api.neutron: ('is_quotas_extension_supported',),
         api.cinder: ('volume_list', 'volume_snapshot_list',
                      'is_volume_service_enabled'),
@@ -49,7 +50,7 @@ class UsageViewTests(test.TestCase):
                         quota_usage_overrides=None,
                         quota_extension_support=True,
                         az_servers=None, az_volumes=None,
-                        az_snapshots=None):
+                        az_snapshots=None, az_compute_exception=None):
         self.mock_is_quotas_extension_supported.return_value = \
             quota_extension_support
         if nova_stu_enabled:
@@ -58,8 +59,16 @@ class UsageViewTests(test.TestCase):
 
         self._stub_tenant_quota_usages(overrides=quota_usage_overrides)
 
-        # Per-AZ usage aggregation (OVERVIEW_SHOW_AZ_USAGE, on by default).
-        self.mock_server_list.return_value = (az_servers or [], False)
+        # Per-AZ usage aggregation (only with OVERVIEW_SHOW_AZ_USAGE=True).
+        # The collector lists servers with novaclient directly (limit=-1).
+        self.mock_nova_client = mock.Mock()
+        if az_compute_exception:
+            self.mock_nova_client.servers.list.side_effect = \
+                az_compute_exception
+        else:
+            self.mock_nova_client.servers.list.return_value = az_servers or []
+        self.mock_get_novaclient_with_locked_status.return_value = \
+            self.mock_nova_client
         self.mock_flavor_list.return_value = self.flavors.list()
         self.mock_is_volume_service_enabled.return_value = True
         self.mock_volume_list.return_value = az_volumes or []
@@ -340,9 +349,9 @@ class UsageViewTests(test.TestCase):
     # --- Per-AZ usage (OVERVIEW_SHOW_AZ_USAGE) -------------------------------
 
     @staticmethod
-    def _fake_server(az, flavor_id):
+    def _fake_server(az, flavor_id, server_id=None):
         server = mock.Mock()
-        server.id = 'srv-%s-%s' % (az, flavor_id)
+        server.id = server_id or 'srv-%s-%s' % (az, flavor_id)
         server.flavor = {'id': flavor_id}
         setattr(server, 'OS-EXT-AZ:availability_zone', az)
         return server
@@ -363,11 +372,21 @@ class UsageViewTests(test.TestCase):
     def _chart(section, chart_type):
         return [c for c in section['charts'] if c['type'] == chart_type][0]
 
+    def _assert_servers_listed_once(self):
+        self.mock_get_novaclient_with_locked_status.assert_called_once_with(
+            test.IsHttpRequest())
+        # limit=-1 makes novaclient walk every page of the server list.
+        self.mock_nova_client.servers.list.assert_called_once_with(
+            detailed=True,
+            search_opts={'project_id': self.tenant.id},
+            limit=-1)
+
+    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
     def test_az_usage(self):
         flavor = self.flavors.first()
-        servers = [self._fake_server('az-1', flavor.id),
-                   self._fake_server('az-1', flavor.id),
-                   self._fake_server('az-2', flavor.id)]
+        servers = [self._fake_server('az-1', flavor.id, 'srv-1'),
+                   self._fake_server('az-1', flavor.id, 'srv-2'),
+                   self._fake_server('az-2', flavor.id, 'srv-3')]
         volumes = [self._fake_volume('v1', 'az-1', 10),
                    self._fake_volume('v2', 'az-2', 30)]
         snapshots = [self._fake_snapshot('v1')]
@@ -378,6 +397,7 @@ class UsageViewTests(test.TestCase):
         self.assertTemplateUsed(res, 'horizon/common/_az_limit_summary.html')
 
         self.assertTrue(res.context['az_usage_enabled'])
+        self.assertFalse(res.context['az_usage_partial'])
         az_charts = res.context['az_charts']
         self.assertEqual(['az-1', 'az-2'], [a['zone'] for a in az_charts])
 
@@ -392,6 +412,9 @@ class UsageViewTests(test.TestCase):
         self.assertEqual(1, self._chart(volume1, 'volumes')['used'])
         self.assertEqual(10, self._chart(volume1, 'gigabytes')['used'])
         self.assertEqual(1, self._chart(volume1, 'snapshots')['used'])
+        # The AZ value only adds up volume sizes, and is labelled so.
+        self.assertEqual('Volumes (GB)',
+                         str(self._chart(volume1, 'gigabytes')['name']))
 
         # az-2: 1 instance + a 30GB volume, no snapshot
         compute2 = self._section(az2, 'Compute')
@@ -404,16 +427,99 @@ class UsageViewTests(test.TestCase):
         self.assertEqual(res.context['usage'].limits['cores']['quota'],
                          self._chart(compute1, 'cores')['quota'])
 
+        self._assert_servers_listed_once()
         self._check_api_calls()
 
-    @override_settings(OVERVIEW_SHOW_AZ_USAGE=False)
-    def test_az_usage_can_be_disabled(self):
-        # Operators can disable OVERVIEW_SHOW_AZ_USAGE to avoid per-AZ API
-        # calls.
+    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
+    def test_az_usage_unassigned_zone(self):
+        # Resources without an AZ go to a separate "not assigned" bucket
+        # (listed last), never to a guessed zone such as "nova".
+        flavor = self.flavors.first()
+        servers = [self._fake_server(None, flavor.id, 'srv-build'),
+                   self._fake_server('az-1', flavor.id, 'srv-1')]
+        volumes = [self._fake_volume('v1', None, 5)]
+        self._stub_api_calls(az_servers=servers, az_volumes=volumes)
+
+        res = self.client.get(INDEX_URL)
+
+        az_charts = res.context['az_charts']
+        self.assertEqual(['az-1', None], [a['zone'] for a in az_charts])
+        unassigned = az_charts[1]
+        self.assertEqual(1, self._chart(self._section(unassigned, 'Compute'),
+                                        'instances')['used'])
+        self.assertEqual(5, self._chart(self._section(unassigned, 'Volume'),
+                                        'gigabytes')['used'])
+        # az-1 has no volume: a real zero, since Cinder answered.
+        self.assertEqual(0, self._chart(self._section(az_charts[0], 'Volume'),
+                                        'volumes')['used'])
+        self.assertContains(res, 'Availability Zone: Not assigned')
+        self.assertNotContains(res, 'Availability Zone: nova')
+        self._check_api_calls()
+
+    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
+    def test_az_usage_compute_error_is_partial(self):
+        # Nova fails, Cinder works: compute values are left out (not shown
+        # as zeros) and the page says the data is unavailable.
+        volumes = [self._fake_volume('v1', 'az-1', 10)]
+        self._stub_api_calls(az_volumes=volumes,
+                             az_compute_exception=self.exceptions.nova)
+
+        res = self.client.get(INDEX_URL)
+
+        self.assertTrue(res.context['az_usage_partial'])
+        self.assertEqual({'compute': True, 'volume': False},
+                         res.context['az_usage_errors'])
+        az_charts = res.context['az_charts']
+        self.assertEqual(['az-1'], [a['zone'] for a in az_charts])
+        self.assertEqual(['Volume'],
+                         [str(s['title']) for s in az_charts[0]['charts']])
+        self.assertContains(
+            res, 'Compute usage per availability zone is unavailable.')
+        self.mock_flavor_list.assert_not_called()
+        self._check_api_calls()
+
+    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
+    def test_az_usage_volume_error_is_partial(self):
+        # A snapshot listing failure discards the whole volume collection,
+        # so no half-counted volume totals are shown.
+        flavor = self.flavors.first()
+        servers = [self._fake_server('az-1', flavor.id, 'srv-1')]
+        volumes = [self._fake_volume('v1', 'az-1', 10)]
+        self._stub_api_calls(az_servers=servers, az_volumes=volumes)
+        self.mock_volume_snapshot_list.side_effect = self.exceptions.cinder
+
+        res = self.client.get(INDEX_URL)
+
+        self.assertEqual({'compute': False, 'volume': True},
+                         res.context['az_usage_errors'])
+        az_charts = res.context['az_charts']
+        self.assertEqual(['Compute'],
+                         [str(s['title']) for s in az_charts[0]['charts']])
+        self.assertContains(
+            res, 'Volume usage per availability zone is unavailable.')
+        self._check_api_calls()
+
+    def test_az_usage_disabled_by_default(self):
+        # OVERVIEW_SHOW_AZ_USAGE is opt-in: no per-AZ API call by default.
         self._stub_api_calls()
 
         res = self.client.get(INDEX_URL)
         self.assertFalse(res.context['az_usage_enabled'])
         self.assertNotIn('az_charts', res.context)
-        self.mock_server_list.assert_not_called()
+        self.mock_get_novaclient_with_locked_status.assert_not_called()
+        self.mock_flavor_list.assert_not_called()
         self.mock_volume_list.assert_not_called()
+        self.mock_volume_snapshot_list.assert_not_called()
+        self._check_api_calls()
+
+    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
+    def test_az_usage_not_collected_for_csv(self):
+        # The CSV export never shows the per-AZ breakdown.
+        self._stub_api_calls()
+
+        res = self.client.get(INDEX_URL + "?format=csv")
+        self.assertTemplateUsed(res, 'project/overview/usage.csv')
+        self.assertFalse(res.context['az_usage_enabled'])
+        self.mock_get_novaclient_with_locked_status.assert_not_called()
+        self.mock_volume_list.assert_not_called()
+        self._check_api_calls()

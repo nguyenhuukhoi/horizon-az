@@ -276,9 +276,9 @@ OPENSTACK_CLOUDS_YAML_CUSTOM_TEMPLATE = ('project/api_access/'
 OVERVIEW_DAYS_RANGE = 1
 
 # Show per-availability-zone resource usage in the Project Overview panel.
-# Operators can set this to False to avoid the additional Nova/Cinder API calls
-# on this frequently-loaded page.
-OVERVIEW_SHOW_AZ_USAGE = True
+# Disabled by default: when enabled, every Overview page load lists all
+# servers, volumes and volume snapshots of the project.
+OVERVIEW_SHOW_AZ_USAGE = False
 
 # Projects and users can have extra attributes as defined by keystone v3.
 # Horizon has the ability to display these extra attributes via this setting.

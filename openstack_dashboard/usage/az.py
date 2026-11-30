@@ -37,90 +37,135 @@ from openstack_dashboard.usage import views as usage_views
 
 LOG = logging.getLogger(__name__)
 
-# Availability zone reported by Nova/Cinder when a resource has no AZ set.
-DEFAULT_AZ = 'nova'
+# Bucket for resources that report no availability zone (for example a server
+# that is still being scheduled).  Templates render it as "Not assigned"; it
+# is never folded into a real zone such as "nova".
+UNASSIGNED_AZ = None
 
 # Only Compute and Volume resources are meaningful per AZ.  Network resources
 # (floating IPs, security groups, ...) are not AZ-scoped, so we filter them out
 # by quota key (locale-independent, unlike comparing section titles).
-AZ_QUOTA_KEYS = ('instances', 'cores', 'ram',
-                 'volumes', 'snapshots', 'gigabytes')
+COMPUTE_KEYS = ('instances', 'cores', 'ram')
+VOLUME_KEYS = ('volumes', 'snapshots', 'gigabytes')
+AZ_QUOTA_KEYS = COMPUTE_KEYS + VOLUME_KEYS
+
+# Per-AZ labels that differ from the project-wide chart labels.  The AZ
+# "gigabytes" value only adds up volume sizes (snapshots are counted, not
+# sized), so it must not be presented as the whole storage quota usage.
+AZ_CHART_LABELS = {
+    'gigabytes': _("Volumes (GB)"),
+}
 
 
-def _new_bucket():
-    return {'instances': 0, 'cores': 0, 'ram': 0,
-            'volumes': 0, 'snapshots': 0, 'gigabytes': 0}
+def _list_servers(request):
+    """Return every server of the current project, across all pages.
+
+    ``limit=-1`` makes novaclient follow the pagination links until the last
+    page, so a project with more servers than Nova's ``max_limit`` is counted
+    in full.  Only ``project_id`` is passed, never ``all_tenants``.
+    """
+    client = api.nova.get_novaclient_with_locked_status(request)
+    servers = client.servers.list(
+        detailed=True,
+        search_opts={'project_id': request.user.tenant_id},
+        limit=-1)
+    return [api.nova.Server(s, request) for s in servers]
 
 
-def _collect_compute(request, az):
-    # Tenant isolation: server_list() does NOT pass all_tenants, so Nova
-    # forces project_id to the current token's tenant.
+def _collect_compute(request):
+    usage = collections.defaultdict(lambda: dict.fromkeys(COMPUTE_KEYS, 0))
+    servers = _list_servers(request)
+    if not servers:
+        return usage
     flavors = {f.id: f for f in api.nova.flavor_list(request)}
-    servers, _more = api.nova.server_list(request)
     for server in servers:
         zone = getattr(server, 'OS-EXT-AZ:availability_zone', None) or \
-            DEFAULT_AZ
+            UNASSIGNED_AZ
         # resolve_flavor handles every Nova microversion and falls back to a
         # zero-valued flavor if the flavor was deleted.
         flavor = instance_utils.resolve_flavor(request, server, flavors)
-        bucket = az[zone]
+        bucket = usage[zone]
         bucket['instances'] += 1
         bucket['cores'] += getattr(flavor, 'vcpus', 0) or 0
         bucket['ram'] += getattr(flavor, 'ram', 0) or 0
+    return usage
 
 
-def _collect_volume(request, az):
+def _collect_volume(request):
     # Tenant isolation: volume_list()/volume_snapshot_list() default to the
     # requesting tenant only.
+    usage = collections.defaultdict(lambda: dict.fromkeys(VOLUME_KEYS, 0))
     volume_zone = {}
     for volume in api.cinder.volume_list(request):
-        zone = getattr(volume, 'availability_zone', None) or DEFAULT_AZ
+        zone = getattr(volume, 'availability_zone', None) or UNASSIGNED_AZ
         volume_zone[volume.id] = zone
-        bucket = az[zone]
+        bucket = usage[zone]
         bucket['volumes'] += 1
         bucket['gigabytes'] += getattr(volume, 'size', 0) or 0
     # Snapshots carry no AZ of their own; inherit it from the source volume.
     for snapshot in api.cinder.volume_snapshot_list(request):
         zone = volume_zone.get(getattr(snapshot, 'volume_id', None),
-                               DEFAULT_AZ)
-        az[zone]['snapshots'] += 1
+                               UNASSIGNED_AZ)
+        usage[zone]['snapshots'] += 1
+    return usage
 
 
 def get_az_usage(request):
-    """Return ``{az_name: {instances, cores, ram, volumes, snapshots,
-    gigabytes}}`` for the current project.
+    """Return ``(usage_by_az, errors)`` for the current project.
 
-    Compute and volume collection are isolated so that one service being
-    unavailable (or not deployed) does not blank out the other.
+    ``usage_by_az`` maps an AZ name (or ``UNASSIGNED_AZ``) to the used values
+    of the services that were collected successfully.  ``errors`` is
+    ``{'compute': bool, 'volume': bool}``.  When a service fails, its partial
+    numbers are discarded and its keys are left out, so callers never show
+    an incomplete total (or a zero) as if it were real data.  A volume
+    service that is not deployed is not an error; its keys are just absent.
     """
-    az = collections.defaultdict(_new_bucket)
+    errors = {'compute': False, 'volume': False}
+    collected = []
 
     try:
-        _collect_compute(request, az)
+        collected.append((COMPUTE_KEYS, _collect_compute(request)))
     except Exception:
         LOG.exception("Unable to collect per-AZ compute usage")
+        errors['compute'] = True
 
     if api.cinder.is_volume_service_enabled(request):
         try:
-            _collect_volume(request, az)
+            collected.append((VOLUME_KEYS, _collect_volume(request)))
         except Exception:
             LOG.exception("Unable to collect per-AZ volume usage")
+            errors['volume'] = True
 
-    return dict(az)
+    zones = set()
+    for keys, usage in collected:
+        zones.update(usage)
+    usage_by_az = {}
+    for zone in zones:
+        values = {}
+        for keys, usage in collected:
+            # A zone without resources of a healthy service is a real zero.
+            values.update(usage.get(zone) or dict.fromkeys(keys, 0))
+        usage_by_az[zone] = values
+    return usage_by_az, errors
+
+
+def _zone_sort_key(zone):
+    # Named zones first (alphabetically), the unassigned bucket last.
+    return (zone is UNASSIGNED_AZ, zone or '')
 
 
 def build_az_charts(request, limits):
-    """Build a per-AZ chart structure mirroring
-    ``ProjectUsageView._get_charts_data`` so it can be rendered by the same
-    donut markup.
+    """Build per-AZ chart data mirroring ``ProjectUsageView._get_charts_data``.
 
     ``limits`` is ``usage.limits`` (``{key: {'used', 'quota'}}``).  The per-AZ
     "used" value comes from the aggregation above, while ``quota`` stays the
-    project quota (shared denominator across AZs).
+    project quota: a denominator shared by every AZ, not an AZ capacity.
+
+    Returns ``(az_charts, errors)``; see ``get_az_usage`` for ``errors``.
     """
-    usage_by_az = get_az_usage(request)
+    usage_by_az, errors = get_az_usage(request)
     az_charts = []
-    for zone in sorted(usage_by_az):
+    for zone in sorted(usage_by_az, key=_zone_sort_key):
         used_map = usage_by_az[zone]
         sections = []
         for section in usage_views.CHART_DEFS:
@@ -141,7 +186,7 @@ def build_az_charts(request, limits):
                     quota_display = usage_views._apply_filters(quota, filters)
                 charts.append({
                     'type': key,
-                    'name': chart_def.label,
+                    'name': AZ_CHART_LABELS.get(key, chart_def.label),
                     'used': used,
                     'quota': quota,
                     'used_display': usage_views._apply_filters(used, filters),
@@ -152,4 +197,4 @@ def build_az_charts(request, limits):
             if charts:
                 sections.append({'title': section['title'], 'charts': charts})
         az_charts.append({'zone': zone, 'charts': sections})
-    return az_charts
+    return az_charts, errors

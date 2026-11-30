@@ -1,7 +1,8 @@
 {% comment %}
   MyCloud v2 - Limit Summary panel.
   Render Horizon quota sections as 3-column usage rows:
-  name | meter | used/limit.
+  name | meter | used/limit. Unlimited quotas show "No limit" instead of a
+  meter (quotapercent is only meaningful for a finite quota).
 {% endcomment %}
 {% load i18n horizon %}
 
@@ -20,7 +21,6 @@
             <div class="mc-quota-group">
               <div class="mc-quota-head">{{ section.title }}</div>
               {% for chart in section.charts %}
-                {% quotapercent chart.used chart.quota as pct %}
                 <div class="mc-quota-row">
                   <span class="mc-quota-name" title="{{ chart.name }}">
                     {% if chart.type == "ram" %}
@@ -33,9 +33,14 @@
                       {{ chart.name }}
                     {% endif %}
                   </span>
-                  <div class="mc-meter">
-                    <i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i>
-                  </div>
+                  {% if chart.quota|quotainf != '-1' %}
+                    {% quotapercent chart.used chart.quota as pct %}
+                    <div class="mc-meter">
+                      <i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i>
+                    </div>
+                  {% else %}
+                    <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
+                  {% endif %}
                   <span class="mc-quota-val">
                     {% if chart.type == "gigabytes" %}
                       {{ chart.used|floatformat:0 }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota|floatformat:0 }} GB</span>{% else %} GB{% endif %}

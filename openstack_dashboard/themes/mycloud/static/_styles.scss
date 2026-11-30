@@ -1700,29 +1700,6 @@ form.actions_column .btn {
     color: $text-color;
   }
 
-  .mc-az-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    background: $brand-primary;
-
-    &.is-ok     { background: #16a34a; }
-    &.is-warn   { background: $brand-warning; }
-    &.is-danger { background: $brand-danger; }
-  }
-
-  .mc-az-badge {
-    font-size: 12px;
-    font-weight: 700;
-    padding: 2px 10px;
-    border-radius: 20px;
-
-    &.mc-az-badge--ok     { background: #dcfce7; color: #16a34a; }
-    &.mc-az-badge--warn   { background: #fef3c7; color: #d97706; }
-    &.mc-az-badge--danger { background: #fee2e2; color: #dc2626; }
-  }
-
   .mc-az-group {
     font-size: 11px;
     font-weight: 700;
@@ -1774,6 +1751,18 @@ form.actions_column .btn {
     &.is-warn   { background: $brand-warning; }
     &.is-danger { background: $brand-danger; }
   }
+}
+
+// Unlimited quota: no meter (a percentage of "no limit" means nothing).
+.mc-meter-nolimit {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 7px;
+}
+
+// Per-AZ data that could not be collected (shown instead of zeros).
+.mc-az-partial {
+  margin-bottom: 12px;
 }
 
 // ---- Limit Summary panel (quota bar rows) ----

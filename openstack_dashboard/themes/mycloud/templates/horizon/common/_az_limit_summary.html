@@ -1,6 +1,8 @@
 {% comment %}
-  MyCloud v2 - Usage by Availability Zone panel.
-  Metrics shown per AZ match the demo: vCPU, RAM and Storage.
+  MyCloud - Usage by Availability Zone panel: vCPU, RAM and volume size per
+  AZ. Every meter compares the AZ with the PROJECT quota (shared by all
+  AZs); it is not an AZ capacity, so no per-AZ health badge is shown.
+  Charts are picked by chart.type; unlimited quotas show "No limit".
 {% endcomment %}
 {% load i18n horizon %}
 
@@ -10,59 +12,60 @@
       <div class="mc-panel">
         <div class="mc-panel-head">
           <div>
-            <h2 class="mc-panel-title">{% trans "Usage by Availability Zone" %}</h2>
+            <h2 class="mc-panel-title">{% trans "Usage by Availability Zone (share of project quota)" %}</h2>
           </div>
           <a href="{% url 'horizon:project:instances:index' %}" class="btn btn-default btn-sm mc-btn-ghost">{% trans "Details" %}</a>
         </div>
         <div class="mc-panel-body">
+          {% if az_usage_errors.compute %}
+            <p class="alert alert-warning mc-az-partial">{% trans "Compute usage per availability zone is unavailable." %}</p>
+          {% endif %}
+          {% if az_usage_errors.volume %}
+            <p class="alert alert-warning mc-az-partial">{% trans "Volume usage per availability zone is unavailable." %}</p>
+          {% endif %}
           {% if az_charts %}
             <div class="mc-az-grid">
               {% for az in az_charts %}
-                {% with comp=az.charts.0 %}
-                  {% quotapercent comp.charts.1.used comp.charts.1.quota as pv %}
-                  {% quotapercent comp.charts.2.used comp.charts.2.quota as pr %}
-
-                  <div class="mc-az-card">
-                    <div class="mc-az-h">
-                      <div class="mc-az-name-inline">
-                        <span class="mc-az-dot {% if pv >= 90 or pr >= 90 %}is-danger{% elif pv >= 75 or pr >= 75 %}is-warn{% else %}is-ok{% endif %}"></span>
-                        {{ az.zone }}
-                      </div>
-                      <span class="mc-az-badge {% if pv >= 90 or pr >= 90 %}mc-az-badge--danger{% elif pv >= 75 or pr >= 75 %}mc-az-badge--warn{% else %}mc-az-badge--ok{% endif %}">
-                        {% if pv >= 90 or pr >= 90 %}{% trans "Full" %}{% elif pv >= 75 or pr >= 75 %}{% trans "Busy" %}{% else %}{% trans "Healthy" %}{% endif %}
-                      </span>
+                <div class="mc-az-card">
+                  <div class="mc-az-h">
+                    <div class="mc-az-name-inline">
+                      {% if az.zone %}{{ az.zone }}{% else %}{% trans "Not assigned" %}{% endif %}
                     </div>
+                  </div>
 
-                    {% for section in az.charts %}
-                      {% for chart in section.charts %}
-                        {% if chart.type == 'cores' or chart.type == 'ram' or chart.type == 'gigabytes' %}
-                          {% quotapercent chart.used chart.quota as pct %}
-                          <div class="mc-meter-row">
-                            <div class="ml">
-                              <span class="mc-meter-name">
-                                {% if chart.type == 'cores' %}{% trans "vCPU" %}{% elif chart.type == 'ram' %}{% trans "RAM" %}{% elif chart.type == 'gigabytes' %}{% trans "Storage" %}{% else %}{{ chart.name }}{% endif %}
-                              </span>
-                              <span class="mc-meter-val">
-                                {% if chart.type == 'gigabytes' %}
-                                  {% if chart.quota|quotainf != '-1' %}{{ chart.used|floatformat:0 }} / {{ chart.quota|floatformat:0 }} GB{% else %}{{ chart.used|floatformat:0 }} GB{% endif %}
-                                {% else %}
-                                  {% if chart.quota|quotainf != '-1' %}{{ chart.used_display }} / {{ chart.quota_display }}{% else %}{{ chart.used_display }}{% endif %}
-                                {% endif %}
-                              </span>
-                            </div>
+                  {% for section in az.charts %}
+                    {% for chart in section.charts %}
+                      {% if chart.type == 'cores' or chart.type == 'ram' or chart.type == 'gigabytes' %}
+                        <div class="mc-meter-row">
+                          <div class="ml">
+                            <span class="mc-meter-name">
+                              {% if chart.type == 'cores' %}{% trans "vCPU" %}{% elif chart.type == 'ram' %}{% trans "RAM" %}{% else %}{{ chart.name }}{% endif %}
+                            </span>
+                            <span class="mc-meter-val">
+                              {% if chart.type == 'gigabytes' %}
+                                {{ chart.used|floatformat:0 }}{% if chart.quota|quotainf != '-1' %} / {{ chart.quota|floatformat:0 }}{% endif %}
+                              {% else %}
+                                {{ chart.used_display }}{% if chart.quota|quotainf != '-1' %} / {{ chart.quota_display }}{% endif %}
+                              {% endif %}
+                            </span>
+                          </div>
+                          {% if chart.quota|quotainf != '-1' %}
+                            {% quotapercent chart.used chart.quota as pct %}
                             <div class="mc-meter">
                               <i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}"
                                  style="transform:scaleX({{ pct }}e-2)"></i>
                             </div>
-                          </div>
-                        {% endif %}
-                      {% endfor %}
+                          {% else %}
+                            <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
+                          {% endif %}
+                        </div>
+                      {% endif %}
                     {% endfor %}
-                  </div>
-                {% endwith %}
+                  {% endfor %}
+                </div>
               {% endfor %}
             </div>
-          {% else %}
+          {% elif not az_usage_partial %}
             <p class="alert alert-info mc-az-empty">{% trans "No availability zone usage data found for this project." %}</p>
           {% endif %}
         </div>
