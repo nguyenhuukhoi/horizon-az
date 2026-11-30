@@ -53,6 +53,10 @@ def mycloud_i18n():
         'hv_up_down': _("%(up)s up · %(down)s down"),
         'hv_vcpu': _("vCPU"),
         'hv_vcpus_group': _("vCPUs (used / committed · reserved · ratio)"),
+        # Angular detail card headings
+        'title_keypair': _("Key Pair"),
+        'title_server_group': _("Server Group"),
+        'title_trunk': _("Trunk"),
     }
 
 

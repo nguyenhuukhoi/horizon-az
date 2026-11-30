@@ -64,6 +64,44 @@ window._mcUtil = window._mcUtil || {
     'info':'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/>',
     'dot':'<circle cx="12" cy="12" r="3.4"/>'
   },
+  // Panel URL fragment -> ICONS key. The last three entries are dashboard
+  // roots; they only apply to sidebar links (exact suffix).
+  PATH_ICONS: [
+    ['/instances/','server'],['/hypervisors/','server-cog'],['/images/','image'],
+    ['/key_pairs/','key-round'],['/server_groups/','boxes'],['/aggregates/','layers'],
+    ['/volume_groups/','library-big'],['/group_types/','tags'],['/api_access/','code-xml'],
+    ['/volumes/','database'],['/volume_types/','tag'],['/snapshots/','camera'],
+    ['/backups/','archive'],['/vg_snapshots/','camera'],['/network_topology/','waypoints'],
+    ['/load_balancer/','scale'],['/networks/','network'],['/routers/','router'],
+    ['/security_groups/','shield'],['/rbac_policies/','shield-check'],['/identity_providers/','fingerprint'],
+    ['/floating_ips/','globe'],['/domains/','building-2'],['/trunks/','cable'],
+    ['/network_qos/','gauge'],['/floating_ip_portforwardings/','forward'],['/mappings/','git-compare'],
+    ['/containers/','package'],['/flavors/','cpu'],['/defaults/','sliders-horizontal'],
+    ['/metadata_defs/','tags'],['/info/','info'],['/projects/','folder'],
+    ['/identity/','folder'],['/users/','user'],['/groups/','users'],
+    ['/roles/','award'],['/application_credentials/','key-round'],['/credentials/','id-card'],
+    ['/overview/','dash'],['/project/','dash'],['/admin/','dash']
+  ],
+  // Icon key for a URL path. Sidebar links match the panel URL suffix (and
+  // fall back to a dot); any other URL (action targets, the current page)
+  // matches a panel fragment anywhere in the path, or returns null.
+  iconForPath: function (path, sidebar) {
+    var map = window._mcUtil.PATH_ICONS;
+    path = String(path || '').split(/[?#]/)[0];
+    if (sidebar) {
+      for (var i = 0; i < map.length; i++) {
+        if (path.slice(-map[i][0].length) === map[i][0]) return map[i][1];
+      }
+      return 'dot';
+    }
+    // The deepest fragment wins: /identity/users/create/ -> users.
+    var best = null, bestAt = -1;
+    for (var j = 0; j < map.length - 3; j++) {
+      var at = path.lastIndexOf(map[j][0]);
+      if (at > bestAt) { best = map[j][1]; bestAt = at; }
+    }
+    return best;
+  },
   // Parse a <script type="application/json"> block rendered by Django's
   // json_script filter. Returns null when the block is absent or invalid.
   readJson: function (id) {
@@ -121,68 +159,50 @@ window.addEventListener('beforeunload', function () {
 
 // MyCloud: replace Font Awesome sidebar icons with inline stroke SVG
 // (matches horizon_redesign_interactive.html — all-SVG icon system).
+// Dashboards and panel groups are recognised by their slug (from the ids that
+// Horizon's sidebar template renders), never by their translated label.
 (function () {
-  if (!window._mcUtil) return;
-  var ICN = window._mcUtil.ICONS;
-  var MAP = [
-    ['/instances/','server'],['/hypervisors/','server-cog'],['/images/','image'],
-    ['/key_pairs/','key-round'],['/server_groups/','boxes'],['/aggregates/','layers'],
-    ['/volume_groups/','library-big'],['/group_types/','tags'],['/api_access/','code-xml'],
-    ['/volumes/','database'],['/volume_types/','tag'],['/snapshots/','camera'],
-    ['/backups/','archive'],['/vg_snapshots/','camera'],['/network_topology/','waypoints'],
-    ['/load_balancer/','scale'],['/networks/','network'],['/routers/','router'],
-    ['/security_groups/','shield'],['/rbac_policies/','shield-check'],['/identity_providers/','fingerprint'],
-    ['/floating_ips/','globe'],['/domains/','building-2'],['/trunks/','cable'],
-    ['/network_qos/','gauge'],['/floating_ip_portforwardings/','forward'],['/mappings/','git-compare'],
-    ['/containers/','package'],['/flavors/','cpu'],['/defaults/','sliders-horizontal'],
-    ['/metadata_defs/','tags'],['/info/','info'],['/projects/','folder'],
-    ['/identity/','folder'],['/users/','user'],['/groups/','users'],
-    ['/roles/','award'],['/application_credentials/','key-round'],['/credentials/','id-card'],
-    ['/overview/','dash'],['/project/','dash'],['/admin/','dash']
-  ];
+  var u = window._mcUtil;
+  if (!u) return;
+  var ICN = u.ICONS;
   function svg(p, cls, size) {
     return '<svg class="' + cls + '" aria-hidden="true" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto">' + p + '</svg>';
   }
-  function keyFor(href) {
-    for (var i = 0; i < MAP.length; i++) {
-      var s = MAP[i][0];
-      if (href.slice(-s.length) === s) return MAP[i][1];
-    }
-    return 'dot';
-  }
-  function labelText(node) {
-    return (node && node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  // <ul id="sidebar-accordion-<dashboard slug>" class="panel-collapse">
+  function dashboardSlug(dashboard) {
+    var body = dashboard.querySelector(':scope > .panel-collapse');
+    var m = /^sidebar-accordion-(.+)$/.exec(body && body.id || '');
+    return m ? m[1] : '';
   }
   function run() {
     var dashboards = document.querySelectorAll('#sidebar .openstack-dashboard');
     // Admin user? The Admin dashboard only renders when the user has the admin
     // role; we use its presence to keep Identity open for admins only.
-    var hasAdmin = false;
-    for (var k = 0; k < dashboards.length; k++) {
-      var al = dashboards[k].querySelector(':scope > a');
-      if (al && labelText(al) === 'admin') { hasAdmin = true; break; }
-    }
+    var slugs = [];
+    for (var k = 0; k < dashboards.length; k++) slugs.push(dashboardSlug(dashboards[k]));
+    var hasAdmin = slugs.indexOf('admin') !== -1;
     for (var d = 0; d < dashboards.length; d++) {
       var label = dashboards[d].querySelector(':scope > a');
-      if (!label) continue;
-      var title = labelText(label);
-      if (title === 'project') dashboards[d].classList.add('mc-dashboard-project');
-      if (title === 'admin') dashboards[d].classList.add('mc-dashboard-admin');
-      if (title === 'identity') {
+      var slug = slugs[d];
+      if (!label || !slug) continue;
+      if (slug === 'project') dashboards[d].classList.add('mc-dashboard-project');
+      if (slug === 'admin') dashboards[d].classList.add('mc-dashboard-admin');
+      if (slug === 'identity') {
         dashboards[d].classList.add('mc-dashboard-identity');
         var identityGroups = dashboards[d].querySelectorAll('.openstack-panel-group');
         for (var ig = 0; ig < identityGroups.length; ig++) {
           var groupLabel = identityGroups[ig].querySelector(':scope > a');
-          var groupTarget = groupLabel && groupLabel.getAttribute('data-target') || '';
-          if (/-federation$/.test(groupTarget) || labelText(groupLabel) === 'federation') {
+          var groupTarget = groupLabel && (groupLabel.getAttribute('aria-controls') ||
+                                           groupLabel.getAttribute('data-target')) || '';
+          if (/-federation$/.test(groupTarget)) {
             identityGroups[ig].classList.add('mc-panel-group-federation');
           }
         }
       }
       // Project & Admin always stay open. Identity stays open only for admins;
       // regular (non-admin) users can still collapse it.
-      var isStatic = title.indexOf('project') !== -1 || title.indexOf('admin') !== -1
-                     || (hasAdmin && title.indexOf('identity') !== -1);
+      var isStatic = slug === 'project' || slug === 'admin' ||
+                     (hasAdmin && slug === 'identity');
       if (!isStatic) continue;
       dashboards[d].classList.add('mc-dashboard-static');
       label.removeAttribute('data-toggle');
@@ -201,7 +221,7 @@ window.addEventListener('beforeunload', function () {
       var a = links[i];
       if (a.querySelector('.mc-nav-ic')) continue;
       var href = a.getAttribute('href') || '';
-      a.insertAdjacentHTML('afterbegin', svg(ICN[keyFor(href)] || ICN.dot, 'mc-nav-ic', 16));
+      a.insertAdjacentHTML('afterbegin', svg(ICN[u.iconForPath(href, true)] || ICN.dot, 'mc-nav-ic', 16));
     }
     var tg = document.querySelectorAll('#sidebar .openstack-toggle');
     for (var j = 0; j < tg.length; j++) {
@@ -365,6 +385,35 @@ window.addEventListener('beforeunload', function () {
   } else {
     hookAngular();
   }
+})();
+
+// MyCloud: heading text of the Angular detail cards whose title is drawn by
+// CSS (content: attr(data-mc-title)), taken from the translated labels.
+(function () {
+  var u = window._mcUtil;
+  if (!u) return;
+  var TITLES = [
+    ['[ng-controller^="horizon.app.core.keypairs.DetailsController"] .detail', 'title_keypair', 'Key Pair'],
+    ['[ng-controller^="ServerGroupOverviewController"]', 'title_server_group', 'Server Group'],
+    ['[ng-controller^="TrunkOverviewController"]', 'title_trunk', 'Trunk']
+  ];
+  function run() {
+    if (!document.body.classList.contains('mc-ngdetail')) return;
+    for (var i = 0; i < TITLES.length; i++) {
+      var els = document.querySelectorAll(TITLES[i][0]);
+      for (var j = 0; j < els.length; j++) {
+        if (!els[j].hasAttribute('data-mc-title')) {
+          els[j].setAttribute('data-mc-title', u.t(TITLES[i][1], TITLES[i][2]));
+        }
+      }
+    }
+  }
+  function init() {
+    run();
+    u.onMutate(run);
+  }
+  if (document.readyState !== 'loading') init();
+  else document.addEventListener('DOMContentLoaded', init);
 })();
 
 // MyCloud: title the Octavia LBaaS detail card with its resource type (e.g.
@@ -598,23 +647,34 @@ window.addEventListener('beforeunload', function () {
   else document.addEventListener('DOMContentLoaded', init);
 })();
 
-// MyCloud: colour the Status / Power State cells as pills (like the mockup).
-// Per-value classes can't be set in CSS, so map the cell text to a colour
-// here. Re-runs on Horizon's AJAX row refreshes and text updates.
+// MyCloud: colour the Status / Power State cells of Django tables as pills
+// (like the mockup). Columns are found by their Horizon column name
+// (th[data-mc-col], see the theme's horizon/common/_data_table.html), not by
+// the translated header. Only plain-text cells are touched; Angular tables are
+// left alone. Re-runs on Horizon's AJAX row refreshes (the row is replaced).
 (function () {
-  if (!window._mcUtil) return;
-  var esc = window._mcUtil.esc;
-  var classify = window._mcUtil.classify;
+  var u = window._mcUtil;
+  if (!u) return;
+  var classify = u.classify;
+  var STATUS_COLUMNS = { status: true, state: true, power_state: true };
+  // The Compute Host table has its own badges (Hypervisors module).
+  var TABLES = '#content_body .table_wrapper table.datatable:not(#compute_host)';
+
+  function kind(cell, label) {
+    var k = classify(label);
+    // classify() knows the English values; a translated value still turns
+    // red when Horizon marked the cell as status_down.
+    if (k === 'muted' && cell.classList.contains('status_down')) k = 'err';
+    return k;
+  }
   function badgeTable(table) {
-    var headers = table.querySelectorAll('thead tr.table_column_header th, thead tr th');
+    var headers = table.querySelectorAll('thead tr.table_column_header > th');
     var cols = [];
     for (var i = 0; i < headers.length; i++) {
-      var ht = (headers[i].textContent || '').trim().toLowerCase();
-      if (ht === 'status' || ht === 'power state' ||
-          ht === 'operating status' || ht === 'provisioning status') cols.push(i);
+      if (STATUS_COLUMNS[headers[i].getAttribute('data-mc-col')]) cols.push(i);
     }
     if (!cols.length) return;
-    var rows = table.querySelectorAll('tbody > tr');
+    var rows = table.querySelectorAll('tbody > tr:not(.empty)');
     for (var r = 0; r < rows.length; r++) {
       var cells = rows[r].children;
       for (var c = 0; c < cols.length; c++) {
@@ -623,14 +683,15 @@ window.addEventListener('beforeunload', function () {
         var dw = cell.querySelector('.table_cell_data_wrapper') || cell;
         var badge = dw.querySelector('.mc-stat-badge');
         if (badge) {
-          var badgeText = (badge.textContent || '').trim();
-          badge.className = 'mc-stat-badge ' + classify(badgeText);
+          badge.className = 'mc-stat-badge ' + kind(cell, (badge.textContent || '').trim());
           continue;
         }
+        // Never rewrite cells holding links, controls or Angular directives.
+        if (dw.querySelector('a, button, input, select, textarea, [ng-bind], [ng-if]')) continue;
         var txt = (dw.textContent || '').trim();
         if (!txt) continue;
         var sp = document.createElement('span');
-        sp.className = 'mc-stat-badge ' + classify(txt);
+        sp.className = 'mc-stat-badge ' + kind(cell, txt);
         sp.textContent = txt;
         dw.textContent = '';
         dw.appendChild(sp);
@@ -638,9 +699,7 @@ window.addEventListener('beforeunload', function () {
     }
   }
   function run() {
-    var tables = document.querySelectorAll(
-      '#content_body .table_wrapper table.datatable,' +
-      '#content_body .hz-magic-search-context table.table');
+    var tables = document.querySelectorAll(TABLES);
     for (var t = 0; t < tables.length; t++) badgeTable(tables[t]);
   }
   function init() {
@@ -661,7 +720,7 @@ window.addEventListener('beforeunload', function () {
         schedule);
     }
 
-    window._mcUtil.onMutate(schedule);
+    u.onMutate(schedule);
   }
   if (document.readyState !== 'loading') init();
   else document.addEventListener('DOMContentLoaded', init);
@@ -1091,12 +1150,17 @@ window.addEventListener('beforeunload', function () {
 // MyCloud: give Create/Allocate/Import/Launch controls a semantic SVG icon
 // from the same icon set as the design mockup. Delete/Edit stay untouched.
 // Idempotent + re-runs on AJAX refresh.
+//
+// Which controls get an icon is decided from markup only (Horizon action ids
+// and classes, the create "+" icon, cancel classes/handlers), never from the
+// translated label. The icon itself comes from the target URL or the current
+// panel; the English label is only a last-resort hint for picking a glyph.
+// Horizon's own icon node is kept (it may carry an Angular spinner binding)
+// and only hidden by CSS while idle; controls are never replaced.
 (function () {
-  // Mirror the sidebar nav glyph set (ICN) so a resource's Create button shows
-  // the SAME icon as its sidebar entry. Keys = sidebar glyph names; the strings
-  // below are copied verbatim from ICN in the sidebar-icon script above.
-  if (!window._mcUtil) return;
-  var IC = window._mcUtil.ICONS;
+  var u = window._mcUtil;
+  if (!u) return;
+  var IC = u.ICONS;
   var RULES = [
     [/instance/, 'server'],
     [/key pair/, 'key-round'], [/server group/, 'boxes'], [/security group/, 'shield'],
@@ -1110,8 +1174,8 @@ window.addEventListener('beforeunload', function () {
     [/network/, 'network'], [/container/, 'package'], [/volume group/, 'library-big'],
     [/snapshot/, 'camera'], [/volume/, 'database'], [/\buser\b/, 'user'], [/group/, null]
   ];
-  function pick(label) {
-    var l = label.toLowerCase();
+  function pickFromLabel(label) {
+    var l = (label || '').toLowerCase();
     for (var i = 0; i < RULES.length; i++) {
       if (RULES[i][0].test(l)) {
         if (RULES[i][1] === null) {
@@ -1122,8 +1186,21 @@ window.addEventListener('beforeunload', function () {
     }
     return null;
   }
+  function iconKey(el) {
+    var href = el.getAttribute && el.getAttribute('href');
+    return (href && href.charAt(0) !== '#' && u.iconForPath(href)) ||
+           u.iconForPath(location.pathname) ||
+           pickFromLabel((el.textContent || el.value || '').replace(/\s+/g, ' ').trim());
+  }
   function svg(key) {
     return '<svg class="mc-act-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + IC[key] + '</svg>';
+  }
+  // Add our icon next to Horizon's icon node (kept for its bindings).
+  function addIcon(btn, key) {
+    var fa = btn.querySelector('.fa, .glyphicon, i[class*="fa-"]');
+    btn.classList.add('mc-keep-fa');
+    if (fa) fa.insertAdjacentHTML('afterend', svg(key));
+    else btn.insertAdjacentHTML('afterbegin', svg(key));
   }
   function isTransferAction(btn) {
     if (!btn || !btn.matches) return false;
@@ -1134,7 +1211,7 @@ window.addEventListener('beforeunload', function () {
   function setTransferState(btn, isAdd) {
     var injected = btn.querySelectorAll('.mc-act-ic, .mc-btn-ic');
     for (var i = 0; i < injected.length; i++) injected[i].remove();
-    btn.classList.remove('mc-create-btn', 'mc-transfer-add', 'mc-transfer-remove');
+    btn.classList.remove('mc-create-btn', 'mc-transfer-add', 'mc-transfer-remove', 'mc-keep-fa');
     btn.classList.add(isAdd ? 'mc-transfer-add' : 'mc-transfer-remove');
   }
   function decorateTransferActions() {
@@ -1168,90 +1245,52 @@ window.addEventListener('beforeunload', function () {
       setTransferState(target, isAvailable || (target.textContent || '').trim() === '+');
     });
   }
+  // Table toolbar actions that create something: Django action ids
+  // (<table>__action_<name>) / classes, or the create "+" icon that both
+  // Django LinkActions and Angular create actions render.
+  var CREATE_ID = /__action_(create|launch|import|allocate|add|register)/;
+  function isCreateAction(btn) {
+    return CREATE_ID.test(btn.id || '') ||
+      btn.classList.contains('btn-create') || btn.classList.contains('btn-launch') ||
+      !!btn.querySelector('.fa-plus, .fa-cloud-upload');
+  }
   function decorate(btn) {
     if (isTransferAction(btn)) return;
     if (btn.querySelector('.mc-act-ic, .mc-btn-ic')) return; // already has our icon
-    var label = (btn.textContent || '').replace(/\s+/g, ' ').trim();
-    if (!/^(create|allocate|import|register|add|launch)\b/i.test(label)) return;
-    var key = pick(label);
+    if (!isCreateAction(btn)) return;
+    var key = iconKey(btn);
     if (!key) return;
-    var isFinish = /\bfinish\b/.test(btn.className); // wizard submit button
-    var isLaunch = /^launch\b/i.test(label) || /\bbtn-launch\b/.test(btn.className);
-    var fa = btn.querySelector('.fa, .glyphicon, i[class*="fa-"]');
-    // The wizard finish icon span carries an Angular spinner binding; don't
-    // touch it while submitting (let the spinner show), only swap the check.
-    if (isFinish && fa && /fa-spin/.test(fa.className)) return;
-    if (fa) fa.outerHTML = svg(key);
-    else btn.insertAdjacentHTML('afterbegin', svg(key));
-    if (!isFinish && !isLaunch) { btn.classList.add('mc-create-btn'); } // brand-blue, like the mockup
+    addIcon(btn, key);
+    if (!btn.classList.contains('btn-launch')) btn.classList.add('mc-create-btn'); // brand-blue, like the mockup
   }
-  function modalTitle(scope) {
-    var el = scope && scope.querySelector('.modal-title, .modal-header h3, .modal-header h4, .h4.modal-title');
-    return el ? (el.textContent || '').replace(/\s+/g, ' ').trim() : '';
-  }
-  var CREATE_VERB = /^(create|launch|allocate|import|register|add)\b/i;
-  // Modal/wizard SUBMIT button only (NOT Next/Back): icon from the modal title,
-  // or the button's own label as fallback. Create Server Group -> boxes,
-  // Create Volume -> database, Create Key Pair -> key-round, etc.
-  function btnKey(scope, lbl) {
-    var t = modalTitle(scope);
-    if (CREATE_VERB.test(t)) { var k = pick(t); if (k) return k; }
-    if (CREATE_VERB.test(lbl)) { return pick(lbl); }
-    return null;
-  }
+  // Modal/wizard primary button (NOT Next/Back), including the Launch
+  // Instance finish button whose icon node carries the Angular spinner.
+  // Django modals submit with <input type=submit>, which cannot hold a child
+  // icon; the theme CSS draws that icon, the input is left untouched.
   function decorateModals() {
-    // 1) <button>/<a> primary (NOT Next/Back) + wizard finish: swap/insert icon.
     var sbs = document.querySelectorAll(
-      '.modal-footer button.btn-primary:not(.next):not(.back),' +
+      '.modal-footer button.btn-primary:not(.next):not(.back):not(.button-next):not(.button-previous),' +
       '.modal-footer a.btn-primary:not(.next):not(.back),' +
       '.ng-wizard .btn.finish');
     for (var i = 0; i < sbs.length; i++) {
       var sb = sbs[i];
       if (isTransferAction(sb)) continue;
       if (sb.querySelector('.mc-act-ic, .mc-btn-ic')) continue;
-      // Skip Next/Back and the transfer-table allocate/deallocate (+/-) buttons.
       if (/\b(next|back|fa-arrow-up|fa-arrow-down)\b/.test(sb.className)) continue;
-      var scope = sb.closest ? sb.closest('.modal-content, .modal-dialog, .modal, .ng-wizard') : null;
-      var key = btnKey(scope, (sb.textContent || '').replace(/\s+/g, ' ').trim());
+      var key = u.iconForPath(location.pathname);
       if (!key) continue;
-      var fa = sb.querySelector('.fa, .glyphicon, i[class*="fa-"]');
-      if (fa && /fa-spin/.test(fa.className)) continue; // submitting -> keep spinner
-      if (fa) { fa.outerHTML = svg(key); }
-      else { sb.insertAdjacentHTML('afterbegin', svg(key)); }
-    }
-    // 2) Django modals use <input type=submit class=btn-primary>, which can't
-    //    hold a child icon. Replace it with an equivalent <button type=submit>
-    //    (name/value preserved so the form submits natively) carrying the icon.
-    var ins = document.querySelectorAll('input.btn-primary[type="submit"], input.btn.button-final[type="submit"]');
-    for (var j = 0; j < ins.length; j++) {
-      var inp = ins[j];
-      if (inp.getAttribute('data-mc-iconed') === '1') continue;
-      var scope2 = inp.closest ? inp.closest('.modal-content, .modal-dialog, .modal') : null;
-      var key2 = btnKey(scope2, (inp.value || '').replace(/\s+/g, ' ').trim());
-      // The footer can be observed before the modal title has finished parsing.
-      // Leave unresolved inputs untouched so the next mutation frame can retry.
-      if (!key2) continue;
-      var b = document.createElement('button');
-      b.type = 'submit';
-      b.className = inp.className;
-      if (inp.name) { b.name = inp.name; }
-      if (inp.value) { b.setAttribute('value', inp.value); }
-      if (inp.disabled) { b.disabled = true; }
-      b.setAttribute('data-mc-iconed', '1');
-      b.innerHTML = svg(key2);
-      var sp = document.createElement('span');
-      sp.textContent = inp.value;
-      b.appendChild(sp);
-      if (inp.parentNode) { inp.parentNode.replaceChild(b, inp); }
+      addIcon(sb, key);
     }
   }
   // Cancel buttons in modals/wizards: give them a consistent X icon.
-  var X_ICON = '<svg class="mc-act-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  var X_ICON = '<svg class="mc-act-ic" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+  var CANCEL = '.modal .btn.cancel, .modal .btn[ng-click*="cancel"], .modal .btn[ng-click*="$dismiss"],' +
+               '.ng-wizard .btn[ng-click*="cancel"]';
   function decorateCancel() {
-    var btns = document.querySelectorAll('.modal .btn, .modal-dialog .btn, .modal-content .btn, .ng-wizard .btn');
+    var btns = document.querySelectorAll(CANCEL);
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i];
-      if (!/^cancel\b/i.test((b.textContent || '').replace(/\s+/g, ' ').trim())) continue;
+      if (b.classList.contains('close')) continue;
       if (b.querySelector('.mc-act-ic')) continue;
       if (b.querySelector('.fa, .glyphicon, i[class*="fa-"]')) continue; // already has (masked X)
       b.insertAdjacentHTML('afterbegin', X_ICON);
@@ -1275,8 +1314,7 @@ window.addEventListener('beforeunload', function () {
     decorateTransferActions();
     var btns = document.querySelectorAll(
       '#content_body .table_actions a.btn, #content_body .table_actions button.btn,' +
-      '#content_body .hz-dynamic-table-actions a.btn, #content_body .hz-dynamic-table-actions button.btn,' +
-      '.ng-wizard button.btn.finish');
+      '#content_body .hz-dynamic-table-actions a.btn, #content_body .hz-dynamic-table-actions button.btn');
     for (var i = 0; i < btns.length; i++) decorate(btns[i]);
     decorateModals();
     decorateCancel();
@@ -1287,13 +1325,8 @@ window.addEventListener('beforeunload', function () {
     // Shared body-wide dispatcher already batches mutation bursts into one
     // animation frame. Decorate immediately in that frame so modal labels and
     // their icons paint together instead of exposing the native button first.
-    window._mcUtil.onMutate(function () {
-      run();
-    });
+    u.onMutate(run);
   }
-  // Start while the document is still parsing. The observer then decorates
-  // server-rendered toolbar/static-workflow controls before their first paint.
-  // Keep one final pass for browsers that do not support MutationObserver.
   init();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', run, { once: true });
