@@ -12,7 +12,7 @@ này**: diff nội dung giữa commit upstream làm gốc và `HEAD`, tách theo
 | Patch | Nội dung | Phạm vi |
 |---|---|---|
 | `01-theme-mycloud.patch` | Toàn bộ theme MyCloud: scss, template override, font woff2, logo `img/logo.svg` (binary) | **Chỉ file mới** trong `openstack_dashboard/themes/mycloud/` |
-| `02-core-theme-integration.patch` | sửa core `templates/_stylesheets.html` (CSS đúng theme khi đổi theme với offline compress, kèm release note), JS của theme `static/dashboard/js/mycloud-theme.js` + `enabled/_9030_mycloud_theme.py` (nạp nó qua `ADD_JS_FILES`), đăng ký theme trong `defaults.py` (kèm giá trị mặc định `OVERVIEW_SHOW_AZ_USAGE = False`), `templatetags/mycloud_filters.py` (nhãn dịch + dữ liệu JSON cho JS của theme), `test/unit/test_static_assets.py`, `test/unit/test_mycloud_filters.py`, `_icons.scss` (giữ `fa-spin` chạy sau khi lên Font Awesome 6) | Core — nhỏ, chỉ thêm |
+| `02-core-theme-integration.patch` | sửa core `templates/_stylesheets.html` + `horizon/utils/scss_filter.py` (CSS đúng theme khi đổi theme với offline compress, kèm test và release note), JS của theme `static/dashboard/js/mycloud-theme.js` + `enabled/_9030_mycloud_theme.py` (nạp nó qua `ADD_JS_FILES`), đăng ký theme trong `defaults.py` (kèm giá trị mặc định `OVERVIEW_SHOW_AZ_USAGE = False`), `templatetags/mycloud_filters.py` (nhãn dịch + dữ liệu JSON cho JS của theme), `test/unit/test_static_assets.py`, `test/unit/test_mycloud_filters.py`, `_icons.scss` (giữ `fa-spin` chạy sau khi lên Font Awesome 6) | Core — nhỏ, chỉ thêm |
 | `03-feature-az-usage.patch` | Usage theo Availability Zone ở Project Overview: `usage/az.py`, template `_az_limit_summary.html`, view + tests Overview, `_quota.scss`, tài liệu `OVERVIEW_SHOW_AZ_USAGE` trong `doc/source/configuration/settings.rst`, release note | Core — chủ yếu thêm |
 
 **Thứ tự apply: 01 → 03.** Template của theme (01) dùng template tag ở 02, nên áp đủ cả
@@ -164,6 +164,8 @@ git diff --binary $UP HEAD -- openstack_dashboard/themes/mycloud \
 git diff $UP HEAD -- \
   openstack_dashboard/enabled/_9030_mycloud_theme.py \
   openstack_dashboard/templates/_stylesheets.html \
+  horizon/utils/scss_filter.py \
+  horizon/test/unit/utils/test_scss_filter.py \
   releasenotes/notes/theme-switch-offline-compress-6b1d4e2a9c7f3058.yaml \
   openstack_dashboard/static/dashboard/js/mycloud-theme.js \
   openstack_dashboard/defaults.py \
@@ -217,7 +219,10 @@ bản upstream — theme chỉ thêm CSS theo id form upstream, không override 
   `{% compress css %}` của SCSS có nội dung giống nhau cho mọi theme nên manifest
   offline chỉ giữ CSS của một theme; đổi theme (cookie) vẫn ra CSS cũ. Thêm
   `data-theme="{{ THEME }}"` (THEME do `{% current_theme %}` đặt lúc chạy và do
-  context offline đặt cho từng theme) để mỗi theme có key riêng.
+  context offline đặt cho từng theme) để mỗi theme có key riêng; và
+  `horizon/utils/scss_filter.py` compile từng bundle theo theme trong `data-theme`
+  (lệnh compress không giữ `themes._local.theme` theo từng context, nên trước đó
+  mọi key đều chứa CSS của DEFAULT_THEME).
 
 0. `enabled/_9030_mycloud_theme.py` — `mycloud-theme.js` nằm trong bundle JS chung của mọi
    theme (tự thoát khi không phải trang MyCloud).

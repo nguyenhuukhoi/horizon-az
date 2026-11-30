@@ -6,4 +6,5 @@ fixes:
     so the offline manifest kept a single compiled stylesheet and a user
     who selected another theme still got the last compiled theme's CSS.
     The blocks now include the theme name, giving each theme its own
-    manifest entry.
+    manifest entry, and the SCSS filter compiles each bundle for the theme
+    named in its ``data-theme`` attribute instead of the default theme.

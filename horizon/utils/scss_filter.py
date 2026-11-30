@@ -78,6 +78,10 @@ class ScssFilter(FilterBase):
                  filename=None):
         super().__init__(
             content=content, filter_type=filter_type, filename=filename)
+        # Theme this stylesheet is compiled for, from the data-theme
+        # attribute of its <link> (_stylesheets.html). Offline compression
+        # does not keep themes._local.theme set for each theme context.
+        self.theme_name = (attrs or {}).get('data-theme')
 
     def input(self, **kwargs):
         args = {
@@ -89,4 +93,16 @@ class ScssFilter(FilterBase):
             args['filename'] = self.filename
         else:
             args['string'] = self.content
-        return sass.compile(**args)
+        if self.theme_name not in [t[0] for t in themes.get_themes()]:
+            return sass.compile(**args)
+        # Compile for that theme: importer() and theme() read
+        # themes._local.theme. Restore the previous value afterwards.
+        previous = getattr(themes._local, 'theme', None)
+        themes._local.theme = self.theme_name
+        try:
+            return sass.compile(**args)
+        finally:
+            if previous is None:
+                del themes._local.theme
+            else:
+                themes._local.theme = previous
