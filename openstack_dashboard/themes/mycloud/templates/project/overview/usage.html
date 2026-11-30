@@ -35,6 +35,14 @@
   {% include "horizon/common/_quota_summary.html" %}
 
   {% if simple_tenant_usage_enabled %}
+  {% comment %}
+    Upstream usage summary: date range form and period totals.
+  {% endcomment %}
+  <div class="mc-panel mc-usage-summary">
+    <div class="mc-panel-body">
+      {% include "horizon/common/_usage_summary.html" %}
+    </div>
+  </div>
   <div class="mc-usage-table">
     <div class="mc-usage-table-head">
       <span class="mc-usage-table-title">{% trans "Recent Instances" %}</span>
