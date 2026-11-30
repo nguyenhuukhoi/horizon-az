@@ -475,14 +475,13 @@ dl.dl-horizontal dt {
     padding: 12px 18px;
   }
 
-  > tbody > tr:hover > td {
+  // Row colour priority (amendment C): selected > .warning / .status_down >
+  // hover > stripes. Stripes are upstream's own: Django tr.odd / tr.even
+  // (tablesorter zebra widget) on $table-bg-odd / -even, Angular
+  // hz-resource-table on $table-bg-accent — the theme only maps the tokens.
+  > tbody > tr:not(.st-selected):not(.warning):not(.status_down):hover > td {
     background: $mc-bg;
   }
-
-  // flatten striped rows — Django stripes via tr.odd/even classes, Angular via
-  // Bootstrap :nth-of-type; this covers both, keeping selection/warning + hover
-  &.table-striped > tbody > tr:not(.st-selected):not(.warning) > td { background-color: $mc-surface; }
-  &.table-striped > tbody > tr:hover > td { background-color: $mc-bg; }
 
   // instance name (and other linked first column) a touch bolder
   > tbody > tr > td a { font-weight: 600; }
@@ -912,20 +911,9 @@ button.mc-create-btn {
   margin-right: 8px;
 }
 
-// Horizon has a high-specificity (0,6,4) rule that sets 'transparent' on the
-// data row immediately following a .detail-row (expanded content row):
-//   .table-rsp.table-detail.table-striped tbody tr.detail-row:nth-child(4n+2) + tr:not(.spacer-row) td
-// This overrides our general white rule (0,4,3), making every 2nd+ data row
-// transparent. Beat it with an ID-anchored rule (1,7,4) that covers all normal
-// data rows (not selected, not warning, not detail/spacer rows).
-#content_body hz-resource-table .table-rsp.table-detail.table-striped > tbody > tr:not(.st-selected):not(.warning):not(.detail-row):not(.spacer-row) > td {
-  background-color: $mc-surface;
-}
-
-// Also cover .warning rows (transiently added by ng-class during data-load).
-#content_body hz-resource-table .table.table-striped > tbody > tr.warning > td {
-  background-color: $mc-surface;
-}
+// Angular tables keep upstream's striping (framework/widgets/table/table.scss:
+// a data row and its .detail-row share $table-bg-accent, the next pair is
+// transparent over $table-bg); .warning keeps Bootstrap's state colour.
 
 // Angular dynamic-table toolbar (magic-search pages e.g. Images): keep the
 // magic-search bar, just align the action buttons to the 38px row.
@@ -3861,8 +3849,10 @@ body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-input:focus,
 .ng-wizard .nav-pills > li.active > a:focus {
   border-color: transparent !important;
   border-radius: $mc-radius-pill !important;
-  outline: 0 !important;
 }
+// No `outline: 0` here: a pointer focus loses its outline through the shared
+// `:focus:not(:focus-visible)` rule below, keyboard focus keeps the opaque
+// 2px accent outline (amendment H).
 
 .ng-wizard .nav-pills > li.active > a:focus-visible {
   outline: $mc-focus-outline;
@@ -4920,8 +4910,10 @@ a[role="button"]:not(.disabled):focus-visible,
 }
 
 // ThemableSelectWidget uses a button inside an outlined wrapper. Put the focus
-// ring on the wrapper only so Primary Project, Role and table filters never
-// show a nested/double outline while pressed or open.
+// indicator on the wrapper only so Primary Project, Role and table filters
+// never show a nested/double outline while pressed or open: pointer focus /
+// open = accent border, keyboard focus = the opaque 2px accent outline
+// (amendment H) around the whole field, the soft halo kept underneath.
 .modal .form-group .themable-select.form-control:focus-within,
 .modal .form-group .themable-select.form-control.open,
 .ng-wizard .form-group .themable-select.form-control:focus-within,
@@ -4929,13 +4921,14 @@ a[role="button"]:not(.disabled):focus-visible,
 #content_body .themable-select.form-control:focus-within,
 #content_body .themable-select.form-control.open {
   border-color: $mc-accent !important;
-  outline: 0 !important;
   box-shadow: none !important;
 }
 
 .modal .form-group .themable-select.form-control:has(> .btn:focus-visible),
 .ng-wizard .form-group .themable-select.form-control:has(> .btn:focus-visible),
 #content_body .themable-select.form-control:has(> .btn:focus-visible) {
+  outline: $mc-focus-outline;
+  outline-offset: $mc-focus-offset;
   box-shadow: $mc-focus-ring-ctl !important;
 }
 
@@ -5117,9 +5110,11 @@ body {
 }
 
 #content_body #tail_length input[type="text"]:focus {
-  outline: 0;
   border-color: $mc-accent;
   box-shadow: $mc-focus-ring-ctl;
+}
+#content_body #tail_length input[type="text"]:focus:not(:focus-visible) {
+  outline: 0;
 }
 
 // Instance Console tab — card the pane ONLY once it's loaded, i.e. once it
@@ -5251,9 +5246,12 @@ body.mc-project-instances-page #instances > tbody > tr > td:last-child {
   border-bottom: 1px solid $mc-divider;      // low-emphasis divider (outline-variant)
   transition: background-color .12s ease;
 }
-// §3 hover = $mc-bg (above the stripes, below selection / warning).
-#content_body .table_wrapper table > tbody > tr:hover > td,
-#content_body table.table-rsp > tbody > tr:hover > td {
+// §3 hover = $mc-bg, above the stripes and below selection / .warning /
+// .status_down (amendment C), which keep their own colour under the pointer.
+// A row whose action menu is open is not hovered either: the pointer sits in
+// the menu, and the row keeps its stripe / state colour like the others.
+#content_body .table_wrapper table > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(:has(td.multi_select_column input:checked)):not(:has(td.actions_column .btn-group.open)):hover > td,
+#content_body table.table-rsp > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(:has(td.multi_select_column input:checked)):not(:has(td.actions_column .btn-group.open)):hover > td {
   background-color: $mc-bg !important;
 }
 // MD3 selected container: a checked (or Angular .st-selected) row tints primary.
@@ -5266,13 +5264,6 @@ body.mc-project-instances-page #instances > tbody > tr > td:last-child {
 #content_body .table_wrapper table .multi_select_column input[type="checkbox"],
 #content_body table.table-rsp .multi_select_column input[type="checkbox"] {
   accent-color: $mc-accent;
-}
-// While a row's action menu is open the pointer still sits on that row, so the
-// hover state layer would leave it a different colour from the rest. Keep every
-// row one uniform colour whenever an action dropdown is open.
-#content_body .table_wrapper table > tbody > tr:has(td.actions_column .btn-group.open) > td,
-#content_body table.table-rsp > tbody > tr:has(td.actions_column .btn-group.open) > td {
-  background-color: $mc-surface !important;
 }
 // The empty "No items" row is its own MD3 state (icon + message) — no divider.
 #content_body .table_wrapper table:has(tbody tr.empty) > tbody > tr.empty > td,
@@ -5974,8 +5965,18 @@ body#splash {
     &:focus {
       background-color: $mc-surface;
       border-color: $mc-accent;
-      outline: 0;
       box-shadow: 0 0 0 4px rgba($mc-accent, .14);
+    }
+
+    // Pointer focus: border + halo only; keyboard focus adds the opaque
+    // accent outline (amendment H) — never `outline: 0` on every focus.
+    &:focus:not(:focus-visible) {
+      outline: 0;
+    }
+
+    &:focus-visible {
+      outline: $mc-focus-outline;
+      outline-offset: $mc-focus-offset;
     }
   }
 
@@ -6034,8 +6035,8 @@ body#splash {
     }
 
     &:focus-visible {
-      outline: 0;
-      box-shadow: 0 0 0 2px $mc-surface, 0 0 0 4px $mc-accent;
+      outline: $mc-focus-outline;
+      outline-offset: $mc-focus-offset;
     }
   }
 
@@ -6209,6 +6210,16 @@ a:focus-visible {
   }
   &[disabled] { cursor: not-allowed; }
 }
+// Keyboard focus on any field (input / select / textarea, login included):
+// the opaque 2px accent outline + offset of amendment H, on top of the
+// accent border + halo; Bootstrap's `.form-control:focus { outline: 0 }`
+// still applies to a pointer focus of non-text controls.
+.form-control:focus-visible,
+#content_body #tail_length input[type="text"]:focus-visible,
+.mc-hv-filter input:focus-visible {
+  outline: $mc-focus-outline;
+  outline-offset: $mc-focus-offset;
+}
 // Bootstrap gives inputs a fixed height; multi-line controls size to content.
 textarea.form-control,
 select[multiple].form-control {
@@ -6291,12 +6302,22 @@ input[type="radio"] {
   font-variant-numeric: tabular-nums;
 }
 
-// Django stripes: even rows $mc-row-alt (= $table-bg-even). Selection,
-// transitional (.warning) and failed (.status_down) rows keep their own
-// colour; hover (above) sits on top of the stripe.
+// Django stripes follow upstream's own row classes: tablesorter's zebra widget
+// (horizon.tables.js set_table_sorting / fix_row_striping) puts tr.odd /
+// tr.even on the VISIBLE rows only, so a filtered-out row never breaks the
+// rhythm (nth-of-type would). Transitional (.warning) rows keep Bootstrap's
+// state colour above the stripe; .status_down has no upstream colour and
+// keeps the plain $table-bg. Hover / selection (MD3 tables) sit above both.
 #content_body .table_wrapper table.datatable > tbody >
-  tr:nth-of-type(even):not(.warning):not(.status_down):not(.empty) > td {
+  tr.odd:not(.warning):not(.status_down) > td {
+  background-color: $table-bg-odd;
+}
+#content_body .table_wrapper table.datatable > tbody >
+  tr.even:not(.warning):not(.status_down) > td {
   background-color: $table-bg-even;
+}
+#content_body .table_wrapper table.datatable > tbody > tr.warning > td {
+  background-color: $state-warning-bg;
 }
 
 // Name links: one line with an ellipsis; the full text stays in the DOM and
@@ -6317,9 +6338,11 @@ input[type="radio"] {
   flex-shrink: 0;
 }
 
-// Magic-search facet chips: info pill, like the mockup filter chips.
-#content_body .hz-magic-search-bar .item-list .item,
-.modal .hz-magic-search-bar .item-list .item {
+// Magic-search facet chips: info pill, like the mockup filter chips. DOM:
+// framework/widgets/magic-search/magic-search.html — span.radius.secondary.item
+// (+ .server-side-item) directly inside .search-main-area.
+#content_body .hz-magic-search-bar .search-main-area .item,
+.modal .hz-magic-search-bar .search-main-area .item {
   border-radius: $mc-radius-pill;
   background-color: $mc-info-bg;
   color: $mc-info-fg;
@@ -6327,9 +6350,12 @@ input[type="radio"] {
 }
 
 // C45 — upstream density for EVERY Django table, not just project Instances:
-// 8px side padding, headers wrap between words, cells never break inside a
-// word (an IP list still wraps at its spaces), names / pills stay on one line.
+// 8px side padding, headers wrap between words, pills stay on one line.
 // Measured offenders at 1440px: admin #instances, #networks, #metadata_defs.
+// Word breaking stays upstream's: a WrappingColumn cell (td.word-break, e.g.
+// Identity › Domains name, which has no link) keeps `word-break: break-all`
+// so a long unbroken name wraps inside the card; linked names (td.anchor > a)
+// are cut with an ellipsis above instead.
 #content_body .table_wrapper table.datatable > thead > tr.table_column_header > th,
 #content_body .mc-hv-tabs-shell table.datatable > thead > tr.table_column_header > th {
   padding-left: 8px;
@@ -6341,8 +6367,6 @@ input[type="radio"] {
   padding-left: 8px;
   padding-right: 8px;
   font-size: $mc-fs-body;
-  overflow-wrap: normal;
-  word-break: normal;
 }
 #content_body .table_wrapper table.datatable .mc-stat-badge {
   white-space: nowrap;
@@ -7030,13 +7054,20 @@ body.mc-ngdetail .page-header h1 {
 //  §8 Long names (visual spec r2 §8): one line + ellipsis, full text kept in
 //  the DOM (and in a title where the theme template renders one).
 // =====================================================================
+// The 280px cap is the desktop width only: the topbar rule in the
+// `max-width: 991px` block keeps 120px on tablets and phones (it sits earlier
+// in the file, so an unscoped cap here would override it).
 .mc-ctx-pill .context-overview {
   display: inline-block;
-  max-width: 280px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   vertical-align: bottom;
+}
+@media (min-width: 992px) {
+  .mc-ctx-pill .context-overview {
+    max-width: 280px;
+  }
 }
 .user-menu .user-name {
   display: inline-flex;
