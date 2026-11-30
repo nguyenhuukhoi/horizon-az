@@ -18,8 +18,10 @@
 
 import datetime
 import logging
+import os
 from unittest import mock
 
+from django import template
 from django.test.utils import override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -27,6 +29,7 @@ from django.utils import timezone
 from openstack_dashboard import api
 from openstack_dashboard.test import helpers as test
 from openstack_dashboard import usage
+from openstack_dashboard.usage import az as az_usage
 
 
 INDEX_URL = reverse('horizon:project:overview:index')
@@ -523,3 +526,108 @@ class UsageViewTests(test.TestCase):
         self.mock_get_novaclient_with_locked_status.assert_not_called()
         self.mock_volume_list.assert_not_called()
         self._check_api_calls()
+
+    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
+    def test_az_usage_embedded_flavor_skips_flavor_list(self):
+        # Nova >= 2.47 embeds vcpus/ram in the server: no flavor catalogue.
+        server = self._fake_server('az-1', None, 'srv-1')
+        server.flavor = {'original_name': 'm1.small', 'vcpus': 2,
+                         'ram': 2048, 'disk': 20, 'ephemeral': 0,
+                         'swap': 0, 'extra_specs': {}}
+        self._stub_api_calls(az_servers=[server])
+
+        res = self.client.get(INDEX_URL)
+
+        compute = self._section(res.context['az_charts'][0], 'Compute')
+        self.assertEqual(2, self._chart(compute, 'cores')['used'])
+        self.assertEqual(2048, self._chart(compute, 'ram')['used'])
+        self.mock_flavor_list.assert_not_called()
+        self._check_api_calls()
+
+
+class AZChartsTests(test.TestCase):
+
+    def test_az_without_charts_is_not_listed(self):
+        # Limits without any AZ-scoped key: nothing to draw for the AZ.
+        usage_by_az = {'az-1': {'instances': 1, 'cores': 2, 'ram': 512}}
+        errors = {'compute': False, 'volume': False}
+        with mock.patch.object(az_usage, 'get_az_usage',
+                               return_value=(usage_by_az, errors)):
+            charts, result_errors = az_usage.build_az_charts(
+                mock.sentinel.request, {'floatingip': {'quota': 10}})
+        self.assertEqual([], charts)
+        self.assertEqual(errors, result_errors)
+
+    def test_az_lists_chart_types(self):
+        usage_by_az = {'az-1': {'cores': 2}}
+        errors = {'compute': False, 'volume': False}
+        limits = {'cores': {'used': 2, 'quota': 20}}
+        with mock.patch.object(az_usage, 'get_az_usage',
+                               return_value=(usage_by_az, errors)):
+            charts, _errors = az_usage.build_az_charts(
+                mock.sentinel.request, limits)
+        self.assertEqual(['cores'], charts[0]['types'])
+
+
+# The test settings do not enable horizon.themes.ThemeTemplateLoader or
+# ThemeMiddleware, so a request cannot be rendered with the MyCloud theme.
+# These tests render the MyCloud templates themselves through an engine
+# rooted at the theme's template directory, which is the directory the
+# theme loader searches first.
+MYCLOUD_TEMPLATES = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), '..', '..', '..',
+    'themes', 'mycloud', 'templates')
+
+
+def _chart(chart_type, used, quota, name=None):
+    return {'type': chart_type, 'name': name or chart_type, 'used': used,
+            'quota': quota, 'used_display': str(used),
+            'quota_display': quota, 'text': 'Used'}
+
+
+class MyCloudOverviewTemplateTests(test.TestCase):
+
+    def _render(self, template_name, context):
+        engine = template.Engine(dirs=[os.path.abspath(MYCLOUD_TEMPLATES)],
+                                 app_dirs=True)
+        return engine.get_template(template_name).render(
+            template.Context(context))
+
+    def test_unlimited_quota_has_no_meter(self):
+        inf = float('inf')
+        charts = [{'title': 'Compute',
+                   'charts': [_chart('instances', 3, inf),
+                              _chart('cores', 6, inf),
+                              _chart('ram', 2048, inf)]}]
+        for name in ('horizon/common/_limit_summary.html',
+                     'horizon/common/_quota_summary.html'):
+            html = self._render(name, {'charts': charts})
+            self.assertIn('No limit', html)
+            self.assertNotIn('scaleX(', html)
+            self.assertNotIn('true]', html)
+
+    def test_cinder_disabled_drops_storage_card(self):
+        charts = [{'title': 'Compute',
+                   'charts': [_chart('instances', 1, 10),
+                              _chart('cores', 2, 20),
+                              _chart('ram', 512, 51200)]},
+                  {'title': 'Network',
+                   'charts': [_chart('security_group_rule', 4, 100)]}]
+        html = self._render('horizon/common/_limit_summary.html',
+                            {'charts': charts})
+        self.assertEqual(3, html.count('mc-stat--key'))
+        self.assertNotIn('Storage', html)
+        self.assertNotIn('security_group_rule', html)
+
+    def test_az_without_drawable_chart_has_no_card(self):
+        az_charts = [{'zone': 'az-1',
+                      'charts': [{'title': 'Volume',
+                                  'charts': [_chart('volumes', 1, 10)]}],
+                      'types': ['volumes']}]
+        html = self._render('horizon/common/_az_limit_summary.html',
+                            {'az_usage_enabled': True,
+                             'az_charts': az_charts,
+                             'az_usage_errors': {'compute': False,
+                                                 'volume': False},
+                             'az_usage_partial': False})
+        self.assertNotIn('mc-az-card', html)

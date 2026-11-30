@@ -12,7 +12,7 @@ này**: diff nội dung giữa commit upstream làm gốc và `HEAD`, tách theo
 | Patch | Nội dung | Phạm vi |
 |---|---|---|
 | `01-theme-mycloud.patch` | Toàn bộ theme MyCloud: scss, JS tĩnh `static/js/mycloud.js`, template override, font woff2, logo `img/logo.svg` (binary) | **Chỉ file mới** trong `openstack_dashboard/themes/mycloud/` |
-| `02-core-theme-integration.patch` | Đăng ký theme trong `defaults.py` (kèm giá trị mặc định `OVERVIEW_SHOW_AZ_USAGE = False`), `templatetags/mycloud_filters.py` (nhãn dịch + dữ liệu JSON cho JS của theme), `test/unit/test_static_assets.py`, `_icons.scss` (giữ `fa-spin` chạy sau khi lên Font Awesome 6) | Core — nhỏ, chỉ thêm |
+| `02-core-theme-integration.patch` | Đăng ký theme trong `defaults.py` (kèm giá trị mặc định `OVERVIEW_SHOW_AZ_USAGE = False`), `templatetags/mycloud_filters.py` (nhãn dịch + dữ liệu JSON cho JS của theme), `test/unit/test_static_assets.py`, `test/unit/test_mycloud_filters.py`, `_icons.scss` (giữ `fa-spin` chạy sau khi lên Font Awesome 6) | Core — nhỏ, chỉ thêm |
 | `03-feature-az-usage.patch` | Usage theo Availability Zone ở Project Overview: `usage/az.py`, template `_az_limit_summary.html`, view + tests Overview, `_quota.scss`, tài liệu `OVERVIEW_SHOW_AZ_USAGE` trong `doc/source/configuration/settings.rst`, release note | Core — chủ yếu thêm |
 
 **Thứ tự apply: 01 → 03.** Template của theme (01) dùng template tag ở 02, nên áp đủ cả
@@ -148,6 +148,7 @@ git diff $UP HEAD -- \
   openstack_dashboard/defaults.py \
   openstack_dashboard/templatetags/mycloud_filters.py \
   openstack_dashboard/test/unit/test_static_assets.py \
+  openstack_dashboard/test/unit/test_mycloud_filters.py \
   openstack_dashboard/static/dashboard/scss/components/_icons.scss \
   > patches/02-core-theme-integration.patch
 
