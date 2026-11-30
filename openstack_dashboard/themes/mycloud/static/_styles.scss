@@ -575,14 +575,15 @@ dl.dl-horizontal dt {
 }
 #content_body .table_wrapper table:has(tbody tr.empty) > tbody > tr.empty > td::before,
 #content_body table:has(td.no-rows-help) > tbody > tr > td.no-rows-help::before {
-  content: "\f01c";                 // Font Awesome 6 solid "inbox"
-  font-family: "Font Awesome 6 Free";
-  font-weight: 900;
+  // §7 Lucide "inbox" drawn with a CSS mask (no icon-font dependency).
+  content: "";
   display: block;
-  font-size: 34px;
-  line-height: 1;
-  color: $mc-border-ctl;
-  margin-bottom: 14px;
+  width: 34px;
+  height: 34px;
+  margin: 0 auto 14px;
+  background-color: $mc-text-faint;
+  -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M22 12h-6l-2 3h-4l-2-3H2'/><path d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/></svg>") center/contain no-repeat;
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'><path d='M22 12h-6l-2 3h-4l-2-3H2'/><path d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/></svg>") center/contain no-repeat;
 }
 
 // Empty Angular tables render the "Displaying 0 items" count both as a thead row
@@ -646,11 +647,11 @@ dl.dl-horizontal dt {
 #content_body action-list .dropdown-menu > li > button {
   display: block;
   border: 0;
-  border-radius: $mc-radius-pill;
-  padding: 0 14px;
+  border-radius: $mc-radius-sm;
+  padding: 7px 10px;
   margin: 0;
   font-weight: 400;
-  line-height: 37px;                 // line-height ≈ pill height → text centred top/bottom
+  line-height: 20px;                 // §7 item = 7px x 10px padding
   text-align: left;
 }
 // keep any leading action icon centred on the tall line
@@ -676,8 +677,8 @@ dl.dl-horizontal dt {
 #content_body action-list .dropdown-menu > li > a:focus,
 #content_body action-list .dropdown-menu > li > button:hover,
 #content_body action-list .dropdown-menu > li > button:focus {
-  background-color: rgba($mc-accent, .08) !important;
-  color: $mc-accent-hover !important;
+  background-color: $mc-bg !important;
+  color: $mc-text !important;
 }
 // Destructive items (Django .btn-danger, Angular .text-danger): the pill turns a
 // matching light-red so the red action reads clearly on hover.
@@ -693,8 +694,8 @@ dl.dl-horizontal dt {
 #content_body action-list .dropdown-menu > li > .btn-danger:focus,
 #content_body action-list .dropdown-menu > li > .text-danger:hover,
 #content_body action-list .dropdown-menu > li > .text-danger:focus {
-  background-color: rgba($mc-err, .10) !important;
-  color: $mc-err !important;
+  background-color: $mc-err-soft !important;
+  color: $mc-err-strong !important;
 }
 
 // "Displaying N items" count: one identical style on Django (.table_count,
@@ -3587,10 +3588,10 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  width: $mc-btn-h-xs !important;
-  min-width: $mc-btn-h-xs !important;
-  height: $mc-btn-h-xs !important;
-  min-height: $mc-btn-h-xs !important;
+  width: var(--mc-tr-size, #{$mc-btn-h-xs}) !important;
+  min-width: var(--mc-tr-size, #{$mc-btn-h-xs}) !important;
+  height: var(--mc-tr-size, #{$mc-btn-h-xs}) !important;
+  min-height: var(--mc-tr-size, #{$mc-btn-h-xs}) !important;
   padding: 0 !important;
 }
 
@@ -4281,18 +4282,18 @@ a.btn-launch,
 .modal .themable-select .dropdown-menu > li > a {
   display: block;
   border: 0;
-  border-radius: $mc-radius-pill;
+  border-radius: $mc-radius-sm;
   margin: 0 5px;
-  padding: 0 12px;
+  padding: 7px 10px;
   font-weight: 400;
-  line-height: 34px;
+  line-height: 20px;
 }
 #content_body .themable-select .dropdown-menu > li > a:hover,
 #content_body .themable-select .dropdown-menu > li > a:focus,
 .modal .themable-select .dropdown-menu > li > a:hover,
 .modal .themable-select .dropdown-menu > li > a:focus {
-  background-color: rgba($mc-accent, .08) !important;
-  color: $mc-accent-hover !important;   // beat the form-group hover rule (same specificity)
+  background-color: $mc-bg !important;
+  color: $mc-text !important;   // beat the form-group hover rule (same specificity)
 }
 
 // Magic-search facet/value popup (Foundation .f-dropdown — the search bar on
@@ -4302,18 +4303,18 @@ a.btn-launch,
 #content_body .f-dropdown > li > a,
 .modal .f-dropdown > li > a {
   display: block;
-  border-radius: $mc-radius-pill;
+  border-radius: $mc-radius-sm;
   margin: 0 5px;
-  padding: 0 12px;
-  line-height: 34px;
+  padding: 7px 10px;
+  line-height: 20px;
   font-weight: 400;
 }
 #content_body .f-dropdown > li > a:hover,
 #content_body .f-dropdown > li > a:focus,
 .modal .f-dropdown > li > a:hover,
 .modal .f-dropdown > li > a:focus {
-  background-color: rgba($mc-accent, .08) !important;
-  color: $mc-accent-hover !important;
+  background-color: $mc-bg !important;
+  color: $mc-text !important;
 }
 
 // Topbar dropdowns — project/region context selection + the user menu — get the
@@ -4325,9 +4326,9 @@ a.btn-launch,
 .mc-region-pill .dropdown-menu li > a,
 .mc-topbar-right .dropdown-menu li > a,
 .user-menu .dropdown-menu li > a {
-  border-radius: $mc-radius-pill;
-  margin: 1px 6px;
-  padding: 5px 12px;
+  border-radius: $mc-radius-sm;
+  margin: 1px 4px;
+  padding: 7px 10px;
   font-weight: 400;
 }
 #context_selection .dropdown-menu li > a:hover,
@@ -4342,8 +4343,8 @@ a.btn-launch,
 .mc-topbar-right .dropdown-menu li > a:focus,
 .user-menu .dropdown-menu li > a:hover,
 .user-menu .dropdown-menu li > a:focus {
-  background-color: rgba($mc-accent, .08) !important;
-  color: $mc-accent-hover !important;
+  background-color: $mc-bg !important;
+  color: $mc-text !important;
 }
 
 // Only the current project carries the "selected" check, so its label used to
@@ -6120,10 +6121,10 @@ body#splash {
 
 .ng-wizard .transfer-table .table .btn.fa-arrow-up,
 .ng-wizard .transfer-table .table .btn.fa-arrow-down {
-  width: 32px !important;
-  min-width: 32px !important;
-  height: 32px !important;
-  min-height: 32px !important;
+  width: var(--mc-tr-size, 32px) !important;
+  min-width: var(--mc-tr-size, 32px) !important;
+  height: var(--mc-tr-size, 32px) !important;
+  min-height: var(--mc-tr-size, 32px) !important;
 }
 
 // =====================================================================
@@ -6795,4 +6796,232 @@ body.mc-ngdetail .page-header h1 {
   background-color: $mc-accent-soft;
   border-color: $mc-accent;
   color: $mc-accent-hover;
+}
+
+// =====================================================================
+//  §7 States, messages, menus, mobile (visual spec r2 §7 + amendment G/H)
+// =====================================================================
+
+// Empty tables (Django tr.empty, Angular .no-rows-help): 14/600 message.
+#content_body .table_wrapper table:has(tbody tr.empty) > tbody > tr.empty > td,
+#content_body table:has(td.no-rows-help) > tbody > tr > td.no-rows-help {
+  color: $mc-text-2;
+  font-size: $mc-fs-lead;
+  font-weight: $mc-fw-semi;
+}
+
+// Spinners: loading modal (.loader / .modal-wait-spinner) in accent.
+.fa-spinner.loader,
+.modal-wait-spinner .fa-spinner,
+.modal.loading .fa-spinner {
+  color: $mc-accent;
+}
+
+// Messages: Django .messages .alert and the Angular <toast> (rendered inside
+// the same horizon/_messages.html block) — white card, 4px status edge,
+// status icon, round close.
+.messages .alert {
+  position: relative;
+  padding: 12px 44px;
+  border: 1px solid $mc-border;
+  border-left: 4px solid $mc-text-muted;
+  border-radius: $mc-radius-menu;
+  background: $mc-surface;
+  box-shadow: $mc-shadow-card;
+  color: $mc-text;
+  font-size: $mc-fs-body;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 13px;
+    left: 16px;
+    width: 18px;
+    height: 18px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/></svg>") center/contain no-repeat;
+    mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 16v-4'/><path d='M12 8h.01'/></svg>") center/contain no-repeat;
+  }
+
+  .close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: $mc-text-2;
+    opacity: 1;
+    text-shadow: none;
+
+    &:hover { background: $mc-bg; }
+  }
+
+  strong { color: inherit; }
+}
+.messages .alert-success { border-left-color: $mc-ok; }
+.messages .alert-success::before { color: $mc-ok-fg; }
+.messages .alert-info { border-left-color: $mc-info; }
+.messages .alert-info::before { color: $mc-info-fg; }
+.messages .alert-warning { border-left-color: $mc-warn; }
+.messages .alert-warning::before { color: $mc-warn-fg; }
+.messages .alert-danger,
+.messages .alert-error { border-left-color: $mc-err; }
+.messages .alert-danger::before,
+.messages .alert-error::before { color: $mc-err-fg; }
+
+// Delete confirmation (horizon/client_side/_confirm.html): the items to be
+// deleted as a quiet list block; the confirm button is Bootstrap's solid
+// .btn-danger (only a confirm dialog's footer is red, not every modal).
+.modal .confirm-wrapper {
+  margin-top: 8px;
+}
+.modal .confirm-list {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid $mc-err-border;
+  border-radius: $mc-radius-control;
+  background: $mc-err-soft;
+  color: $mc-text;
+  font-weight: $mc-fw-semi;
+}
+
+// Pagination (Django .pagination and Angular st-pagination): 28px outlined
+// squares; the "Displaying x of y" count is muted (§3).
+.pagination > li > a,
+.pagination > li > span {
+  min-width: $mc-btn-h-xs;
+  height: $mc-btn-h-xs;
+  padding: 0 8px;
+  line-height: ($mc-btn-h-xs - 2);
+  color: $mc-text-2;
+  text-align: center;
+}
+.pagination > li:first-child > a,
+.pagination > li:first-child > span {
+  border-radius: $mc-radius-sm 0 0 $mc-radius-sm;
+}
+.pagination > li:last-child > a,
+.pagination > li:last-child > span {
+  border-radius: 0 $mc-radius-sm $mc-radius-sm 0;
+}
+.pagination > .active > a,
+.pagination > .active > span {
+  background-color: $mc-accent;
+  border-color: $mc-accent;
+  color: $mc-on-accent;
+}
+
+// Dropdown menus: 10px card, menu shadow, 6px items (item rules above),
+// destructive items red 600, dividers and headers on the tokens.
+.dropdown-menu {
+  padding: 4px;
+  border-color: $mc-border;
+  border-radius: $mc-radius-menu;
+  box-shadow: $mc-shadow-menu;
+
+  > li > a {
+    border-radius: $mc-radius-sm;
+    color: $mc-text-2;
+  }
+
+  > li > a:hover,
+  > li > a:focus {
+    background-color: $mc-bg;
+    color: $mc-text;
+  }
+
+  .divider {
+    margin: 4px 0;
+    background-color: $mc-border;
+  }
+
+  .dropdown-header {
+    padding: 6px 10px 4px;
+    color: $mc-text-muted;
+    font-size: $mc-fs-overline;
+    font-weight: $mc-fw-bold;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+}
+#content_body td.actions_column .dropdown-menu > li > .btn-danger,
+#content_body td.actions_column .dropdown-menu > li > .text-danger,
+#content_body .table_actions_menu .dropdown-menu > li > .btn-danger,
+#content_body action-list .dropdown-menu > li > .btn-danger,
+#content_body action-list .dropdown-menu > li > .text-danger {
+  color: $mc-err-strong;
+  font-weight: $mc-fw-semi;
+}
+// Project context menu: the current project's check in accent.
+.mc-ctx-pill .dropdown-menu .dropdown-selected-icon,
+#context_selection .dropdown-menu .dropdown-selected-icon {
+  color: $mc-accent;
+}
+
+// Theme picker (header/_theme_list.html, one item per available theme):
+// pill options, the current theme (.dropdown-selected.disabled) in accent.
+.theme-picker .theme-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 4px;
+  border: 1px solid $mc-border;
+  border-radius: $mc-radius-pill;
+}
+.theme-picker .theme-picker-item.dropdown-selected,
+.theme-picker .theme-picker-item.dropdown-selected:hover {
+  border-color: $mc-accent;
+  background-color: $mc-accent-soft;
+  color: $mc-accent-hover;
+}
+.theme-picker .theme-picker-item:not(.dropdown-selected) .dropdown-selected-icon {
+  visibility: hidden;
+}
+
+// Phones: wide tables keep scrolling inside their card (the ≤ 991px rules);
+// no card conversion (amendment G). Touch targets reach 44px (amendment H).
+@media (max-width: 600px) {
+  :root { --mc-tr-size: #{$mc-touch-h}; }
+
+  .modal .modal-header .close {
+    width: $mc-touch-h;
+    height: $mc-touch-h;
+    margin: -10px -10px -10px 8px;
+  }
+  .ng-wizard .help-toggle,
+  .modal .help-toggle {
+    top: 4px;
+    right: 62px;
+    width: $mc-touch-h;
+    height: $mc-touch-h;
+  }
+  .navbar.navbar-default.navbar-fixed-top #sidebar-toggle {
+    width: $mc-touch-h;
+    height: $mc-touch-h;
+  }
+  .pagination > li > a,
+  .pagination > li > span {
+    min-width: $mc-touch-h;
+    height: $mc-touch-h;
+    line-height: ($mc-touch-h - 2);
+  }
+  .messages .alert .close {
+    top: 0;
+    right: 0;
+    width: $mc-touch-h;
+    height: $mc-touch-h;
+  }
+  .themable-checkbox label {
+    display: inline-flex;
+    align-items: center;
+    min-height: $mc-touch-h;
+  }
+  #content_body .table_actions .btn,
+  #content_body .hz-dynamic-table-actions .btn {
+    min-height: $mc-touch-h;
+  }
 }
