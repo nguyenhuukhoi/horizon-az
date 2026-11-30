@@ -367,23 +367,42 @@ window.addEventListener('beforeunload', function () {
   window.addEventListener('hashchange', run);
   window.addEventListener('popstate', run);
   // Angular client-side navigation: follow the router's own lifecycle event
-  // instead of wrapping the History API. ng-app sits on <body> and Angular
-  // bootstraps on DOMContentLoaded (its listener is registered first, from
-  // <head>), so the injector exists once our listener runs.
+  // instead of wrapping the History API. Angular bootstraps ng-app (on
+  // <body>) from a jQuery ready callback, which jQuery runs asynchronously,
+  // so the injector may not exist yet on DOMContentLoaded. Try then, again
+  // from jQuery ready (queued after Angular's own callback), then a few
+  // bounded retries; the hook is registered exactly once.
+  var hooked = false;
+  var retries = 0;
   function hookAngular() {
-    if (!window.angular) return;
+    if (hooked || !window.angular) return hooked;
     try {
       var injector = window.angular.element(document.body).injector();
-      if (!injector) return;
+      if (!injector) return false;
       injector.get('$rootScope').$on('$locationChangeSuccess', function () {
         window.setTimeout(run, 0);
       });
+      hooked = true;
     } catch (e) {}
+    return hooked;
+  }
+  function retryHook() {
+    if (hookAngular() || retries >= 10) return;
+    retries++;
+    window.setTimeout(retryHook, 200);
+  }
+  function start() {
+    if (hookAngular()) return;
+    if (window.jQuery) {
+      window.jQuery(retryHook);
+    } else {
+      retryHook();
+    }
   }
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', hookAngular, { once: true });
+    document.addEventListener('DOMContentLoaded', start, { once: true });
   } else {
-    hookAngular();
+    start();
   }
 })();
 
