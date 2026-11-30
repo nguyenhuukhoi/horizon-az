@@ -188,7 +188,7 @@ git -c core.longpaths=true -c user.email=t@t -c user.name=t commit -qm base
 Phần lớn thay đổi nằm gọn trong `themes/mycloud/` — file mới hoàn toàn, gỡ ra là về
 Horizon gốc. Phần core chỉ **thêm**; không còn sửa template/cấu hình core để phục vụ
 riêng theme (panel Overview vẫn ở nhóm `compute`, template Application Credentials là
-bản upstream — hook `mc-*` nằm trong override của theme).
+bản upstream — theme chỉ thêm CSS theo id form upstream, không override template).
 
 Ảnh hưởng tới mọi theme, cần biết khi apply cho môi trường không dùng MyCloud:
 

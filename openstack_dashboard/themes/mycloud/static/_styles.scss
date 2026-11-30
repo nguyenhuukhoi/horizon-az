@@ -2329,13 +2329,15 @@ body.modal-open {
 
 // Create Application Credential has a long explanatory column. Keep the
 // modal itself stable and let only that help column scroll on desktop.
+// Targets the upstream form id (CreateView.form_id) and its right column, so
+// no template override is needed.
 @media (min-width: 768px) {
-  .modal .mc-app-credential-form .modal-body > .row {
+  .modal #create_application_credential_form .modal-body > .row {
     display: flex;
     align-items: stretch;
   }
 
-  .modal .mc-app-credential-form .mc-app-credential-help {
+  .modal #create_application_credential_form .modal-body > .row > .col-sm-6:last-child {
     max-height: calc(100vh - 250px);
     overflow-x: hidden;
     overflow-y: auto;
