@@ -9970,10 +9970,10 @@ index 000000000..6fc03853d
 +</svg>
 diff --git a/openstack_dashboard/themes/mycloud/static/js/mycloud.js b/openstack_dashboard/themes/mycloud/static/js/mycloud.js
 new file mode 100644
-index 000000000..17bf96a03
+index 000000000..0a8c82d49
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/js/mycloud.js
-@@ -0,0 +1,1477 @@
+@@ -0,0 +1,1553 @@
 +/*
 + * MyCloud theme behaviour.
 + *
@@ -10343,23 +10343,42 @@ index 000000000..17bf96a03
 +  window.addEventListener('hashchange', run);
 +  window.addEventListener('popstate', run);
 +  // Angular client-side navigation: follow the router's own lifecycle event
-+  // instead of wrapping the History API. ng-app sits on <body> and Angular
-+  // bootstraps on DOMContentLoaded (its listener is registered first, from
-+  // <head>), so the injector exists once our listener runs.
++  // instead of wrapping the History API. Angular bootstraps ng-app (on
++  // <body>) from a jQuery ready callback, which jQuery runs asynchronously,
++  // so the injector may not exist yet on DOMContentLoaded. Try then, again
++  // from jQuery ready (queued after Angular's own callback), then a few
++  // bounded retries; the hook is registered exactly once.
++  var hooked = false;
++  var retries = 0;
 +  function hookAngular() {
-+    if (!window.angular) return;
++    if (hooked || !window.angular) return hooked;
 +    try {
 +      var injector = window.angular.element(document.body).injector();
-+      if (!injector) return;
++      if (!injector) return false;
 +      injector.get('$rootScope').$on('$locationChangeSuccess', function () {
 +        window.setTimeout(run, 0);
 +      });
++      hooked = true;
 +    } catch (e) {}
++    return hooked;
++  }
++  function retryHook() {
++    if (hookAngular() || retries >= 10) return;
++    retries++;
++    window.setTimeout(retryHook, 200);
++  }
++  function start() {
++    if (hookAngular()) return;
++    if (window.jQuery) {
++      window.jQuery(retryHook);
++    } else {
++      retryHook();
++    }
 +  }
 +  if (document.readyState === 'loading') {
-+    document.addEventListener('DOMContentLoaded', hookAngular, { once: true });
++    document.addEventListener('DOMContentLoaded', start, { once: true });
 +  } else {
-+    hookAngular();
++    start();
 +  }
 +})();
 +
@@ -10395,9 +10414,19 @@ index 000000000..17bf96a03
 +// MyCloud: title the Octavia LBaaS detail card with its resource type (e.g.
 +// "Load Balancer"), read from hz-resource-property-list's resource-type-name.
 +(function () {
++  // Translated heading per Octavia resource type; the CamelCase split of
++  // the type name is only a fallback for types not listed here.
++  var TITLE_KEYS = {
++    LoadBalancer: 'title_load_balancer', Listener: 'title_listener',
++    Pool: 'title_pool', Member: 'title_member',
++    HealthMonitor: 'title_health_monitor', L7Policy: 'title_l7_policy',
++    L7Rule: 'title_l7_rule', Flavor: 'title_flavor'
++  };
 +  function label(rt) {
 +    var t = (rt || '').split('::').pop();                 // "LoadBalancer"
-+    return t.replace(/([a-z0-9])([A-Z])/g, '$1 $2').trim(); // "Load Balancer"
++    var fallback = t.replace(/([a-z0-9])([A-Z])/g, '$1 $2').trim(); // "Load Balancer"
++    var key = TITLE_KEYS[t];
++    return key && window._mcUtil ? window._mcUtil.t(key, fallback) : fallback;
 +  }
 +  function run() {
 +    if (!document.body.classList.contains('mc-lbaas-page')) return;
@@ -10448,7 +10477,9 @@ index 000000000..17bf96a03
 +      var links = bc ? bc.querySelectorAll('a') : [];
 +      var url = links.length ? links[links.length - 1].getAttribute('href') : null;
 +      var safe = false;
-+      try { var u = new URL(url, location.origin); safe = u.host === location.host; } catch (e) {}
++      if (url) {
++        try { var u = new URL(url, location.origin); safe = u.host === location.host; } catch (e) {}
++      }
 +      if (safe) { location.href = url; } else { history.back(); }
 +    });
 +    row.appendChild(a);
@@ -10463,7 +10494,7 @@ index 000000000..17bf96a03
 +    var links = bc ? bc.querySelectorAll('a') : [];
 +    var t = links.length ? (links[links.length - 1].textContent || '').trim() : '';
 +    if (!t) return u ? u.t('details', 'Details') : 'Details';
-+    if (!/^en/i.test((u && u.lang()) || 'en')) return t;
++    if (!/^en(?:-|$)/i.test((u && u.lang()) || 'en')) return t;
 +    if (/ies$/i.test(t)) return t.replace(/ies$/i, 'y');
 +    if (/s$/i.test(t)) return t.replace(/s$/i, '');
 +    return t;
@@ -10636,12 +10667,18 @@ index 000000000..17bf96a03
 +  // The Compute Host table has its own badges (Hypervisors module).
 +  var TABLES = '#content_body .table_wrapper table.datatable:not(#compute_host)';
 +
++  // Colour rule: Horizon's own status classes come first. Cells of a
++  // status=True column carry status_up / status_down / warning (the
++  // column's status_choices: stable-ok / failed / in progress or unknown),
++  // which do not depend on the language. Only cells without one of those
++  // classes (e.g. Power State, a display-only column) fall back to
++  // classify(), which matches the English values and otherwise returns a
++  // neutral colour.
 +  function kind(cell, label) {
-+    var k = classify(label);
-+    // classify() knows the English values; a translated value still turns
-+    // red when Horizon marked the cell as status_down.
-+    if (k === 'muted' && cell.classList.contains('status_down')) k = 'err';
-+    return k;
++    if (cell.classList.contains('status_down')) return 'err';
++    if (cell.classList.contains('status_up')) return 'ok';
++    if (cell.classList.contains('warning')) return 'warn';
++    return classify(label);
 +  }
 +  function badgeTable(table) {
 +    var headers = table.querySelectorAll('thead tr.table_column_header > th');
@@ -10762,8 +10799,6 @@ index 000000000..17bf96a03
 +  var PROV = u.readJson('mc-hv-prov') || [];
 +  var HV = {};
 +  (u.readJson('mc-hv-list') || []).forEach(function (h) { HV[h.id] = h; });
-+  var PROV_BY_UUID = {};
-+  PROV.forEach(function (p) { PROV_BY_UUID[p.uuid] = p; });
 +  var NONE = '–';
 +
 +  function isNum(v) { return typeof v === 'number' && isFinite(v); }
@@ -10816,7 +10851,7 @@ index 000000000..17bf96a03
 +  // provider) is the denominator when known; otherwise the physical total,
 +  // shown neutral with a "physical" note.
 +  function capacityMeter(used, physical, committed, fmt) {
-+    if (isNum(committed) && committed > 0) {
++    if (isNum(committed)) {
 +      return meterHtml(fmt(isNum(used) ? used : 0), fmt(committed),
 +                       pct(isNum(used) ? used : 0, committed), 'mc-hv-meter');
 +    }
@@ -10993,41 +11028,66 @@ index 000000000..17bf96a03
 +      label: ['hv_disk_group', 'Storage (used / committed · reserved · ratio)'], fmt: fmtGB }
 +  ];
 +
++  // Raw Placement numbers of one provider row. The Resource Provider tab is
++  // not preloaded (Horizon fetches it by AJAX when opened), so the numbers
++  // come from the row itself (data-mc-raw, written by the theme's
++  // horizon/common/_data_table_row.html), never from the page-load JSON,
++  // which may be stale or miss providers that appeared since.
++  function providerRowData(tr) {
++    var raw = tr.getAttribute('data-mc-raw');
++    if (!raw) return null;
++    try { return JSON.parse(raw); } catch (err) { return null; }
++  }
++
++  // Each resource is handled on its own: a null capacity means "no such
++  // inventory / unknown" (the cell keeps Horizon's text), while 0 is real
++  // data (shown, without a percentage).
 +  function decorateProviders(table) {
-+    if (table.classList.contains('mc-hv-provider-enhanced')) return;
++    if (table.classList.contains('mc-hv-provider-enhanced') ||
++        table.classList.contains('mc-hv-provider-raw-missing')) return false;
 +    var cols = columns(table);
-+    if (cols.name === undefined) return;
++    if (cols.name === undefined) return false;
++    var rows = dataRows(table);
++    var data = rows.map(providerRowData);
++    // Without raw numbers for every row, leave Horizon's table untouched
++    // rather than hiding columns or overwriting values.
++    if (data.some(function (d) { return d === null; })) {
++      table.classList.add('mc-hv-provider-raw-missing');
++      return false;
++    }
 +    table.classList.add('mc-hv-provider-enhanced');
 +    insertPanelHead(table, t('hv_resource_providers', 'Resource Providers'), '', true);
 +
-+    var rows = dataRows(table);
 +    for (var g = 0; g < PROVIDER_GROUPS.length; g++) {
 +      var grp = PROVIDER_GROUPS[g];
 +      var usedIdx = cols[grp.cols[0]];
 +      if (usedIdx === undefined) continue;
-+      setHeader(table, usedIdx, t(grp.label[0], grp.label[1]));
++      var decorated = false;
 +      for (var r = 0; r < rows.length; r++) {
 +        var cell = rows[r].children[usedIdx];
-+        if (!cell) continue;
-+        var p = PROV_BY_UUID[rows[r].getAttribute('data-object-id')];
-+        if (!p) { cell.textContent = NONE; continue; }
-+        var used = p[grp.key + '_used'];
++        var p = data[r];
 +        var capacity = p[grp.key + '_capacity'];
-+        if (!isNum(capacity)) { cell.textContent = NONE; continue; }
++        if (!cell || !isNum(capacity)) continue;
++        var used = isNum(p[grp.key + '_used']) ? p[grp.key + '_used'] : 0;
 +        // Placement schedules against the committed capacity
 +        // (total x allocation ratio), not the raw physical total.
-+        var meta = u.fmt(t('hv_reserved_ratio', 'reserved %(reserved)s · ratio %(ratio)s'), {
++        var meta = u.fmt(t('hv_reserved_ratio', 'reserved %(reserved)s \u00b7 ratio %(ratio)s'), {
 +          reserved: grp.fmt(p[grp.key + '_reserved']),
 +          ratio: fmtNum(p[grp.key + '_ar'], 2)
 +        });
-+        cell.innerHTML = meterHtml(grp.fmt(isNum(used) ? used : 0), grp.fmt(capacity),
-+                                   pct(isNum(used) ? used : 0, capacity),
++        cell.innerHTML = meterHtml(grp.fmt(used), grp.fmt(capacity), pct(used, capacity),
 +                                   'mc-hv-provider-meter', meta);
++        decorated = true;
 +      }
++      // Only fold the reserved/total/ratio columns into the meter when at
++      // least one row of this resource got a meter; otherwise keep them.
++      if (!decorated) continue;
++      setHeader(table, usedIdx, t(grp.label[0], grp.label[1]));
 +      hideColumn(table, cols[grp.cols[1]]);
 +      hideColumn(table, cols[grp.cols[2]]);
 +      hideColumn(table, cols[grp.cols[3]]);
 +    }
++    return true;
 +  }
 +
 +  // Horizon marks status=True cells with status_up / status_down.
@@ -11070,57 +11130,69 @@ index 000000000..17bf96a03
 +    }
 +  }
 +
-+  // Summary cards. Hypervisor / Compute Host tabs: Nova usage against the
-+  // committed Placement capacity when it is known, else against the physical
-+  // total, shown neutral with a "physical" note (same rule as the meters).
-+  // Resource Provider tab: Placement usage against committed capacity;
-+  // without Placement data it says so instead of showing physical numbers.
++  // Summary cards, vCPU and RAM handled independently.
++  // Hypervisor / Compute Host tabs: Nova usage against the committed
++  // Placement capacity when it is known (0 included), else against the
++  // physical total, shown neutral with a "physical" note (same rule as the
++  // meters). Resource Provider tab: Placement usage against committed
++  // capacity of the providers actually listed in that tab (the page-load
++  // JSON until the tab has been fetched); a resource without capacity data
++  // says "Placement data unavailable" instead of showing physical numbers.
++  // Unchanged values are not rewritten: writing text is a DOM mutation that
++  // would wake the shared observer again.
 +  function setText(id, value) {
 +    var el = document.getElementById(id);
-+    if (el) el.textContent = value;
++    if (el && el.textContent !== String(value)) el.textContent = value;
 +  }
 +  function setTrend(id, value, text, neutral) {
 +    var el = document.getElementById(id);
 +    if (!el) return;
 +    el.classList.remove('is-ok', 'is-warn', 'is-danger');
-+    if (text !== undefined) { el.textContent = text; return; }
-+    if (value === null) { el.textContent = NONE; return; }
-+    el.textContent = value + '%' + (neutral ? ' ' + t('hv_physical', 'physical') : '');
-+    if (!neutral) el.classList.add(meterClass(value));
++    var label = text !== undefined ? text : value === null ? NONE :
++      value + '%' + (neutral ? ' ' + t('hv_physical', 'physical') : '');
++    if (el.textContent !== label) el.textContent = label;
++    if (text === undefined && value !== null && !neutral) el.classList.add(meterClass(value));
 +  }
-+  function renderCapacity(d) {
-+    setText('mc-hv-vcpu-used', fmtNum(d.vu));
-+    setText('mc-hv-vcpu-total', fmtNum(d.vt));
-+    setTrend('mc-hv-vcpu-pct', pct(d.vu, d.vt), d.vpct, d.vNeutral);
-+    setText('mc-hv-ram-used', fmtMB(d.mu));
-+    setText('mc-hv-ram-total', fmtMB(d.mt));
-+    setTrend('mc-hv-ram-pct', pct(d.mu, d.mt), d.mpct, d.mNeutral);
++  // c: {used, total, neutral, unavailable}
++  function renderCard(prefix, c, fmt) {
++    if (c.unavailable) {
++      setText(prefix + '-used', NONE);
++      setText(prefix + '-total', NONE);
++      setTrend(prefix + '-pct', null, t('hv_placement_unavailable', 'Placement data unavailable'));
++      return;
++    }
++    setText(prefix + '-used', fmt(c.used));
++    setText(prefix + '-total', fmt(c.total));
++    setTrend(prefix + '-pct', pct(c.used, c.total), undefined, c.neutral);
 +  }
-+  function sum(key) {
++  function sum(list, key) {
 +    var s = null;
-+    for (var i = 0; i < PROV.length; i++) {
-+      if (isNum(PROV[i][key])) s = (s || 0) + PROV[i][key];
++    for (var i = 0; i < list.length; i++) {
++      if (list[i] && isNum(list[i][key])) s = (s || 0) + list[i][key];
 +    }
 +    return s;
++  }
++  function currentProviders() {
++    var table = document.querySelector('#content_body .mc-hv-tabs-shell table#providers');
++    if (!table) return PROV;
++    return dataRows(table).map(providerRowData).filter(function (d) { return d !== null; });
 +  }
 +  function syncCapacity() {
 +    var active = document.querySelector('.mc-hv-tabs-shell .nav-tabs li.active a');
 +    var target = active ? (active.getAttribute('data-target') || active.getAttribute('href') || '') : '';
-+    var vc = sum('vcpus_capacity'), mc = sum('memory_mb_capacity');
++    var providers = currentProviders();
++    var vc = sum(providers, 'vcpus_capacity'), mc = sum(providers, 'memory_mb_capacity');
 +    if (target.indexOf('__provider') === -1) {
-+      var vOk = isNum(vc) && vc > 0, mOk = isNum(mc) && mc > 0;
-+      renderCapacity({
-+        vu: PHYS.vcpus_used, vt: vOk ? vc : PHYS.vcpus, vNeutral: !vOk,
-+        mu: PHYS.memory_mb_used, mt: mOk ? mc : PHYS.memory_mb, mNeutral: !mOk
-+      });
++      renderCard('mc-hv-vcpu', isNum(vc) ? { used: PHYS.vcpus_used, total: vc } :
++                 { used: PHYS.vcpus_used, total: PHYS.vcpus, neutral: true }, fmtNum);
++      renderCard('mc-hv-ram', isNum(mc) ? { used: PHYS.memory_mb_used, total: mc } :
++                 { used: PHYS.memory_mb_used, total: PHYS.memory_mb, neutral: true }, fmtMB);
 +      return;
 +    }
-+    if (isNum(vc) && vc > 0 && isNum(mc) && mc > 0) {
-+      renderCapacity({ vu: sum('vcpus_used') || 0, vt: vc, mu: sum('memory_mb_used') || 0, mt: mc });
-+    } else {
-+      var na = t('hv_placement_unavailable', 'Placement data unavailable');
-+      renderCapacity({ vu: null, vt: null, mu: null, mt: null, vpct: na, mpct: na });
-+    }
++    renderCard('mc-hv-vcpu', isNum(vc) ? { used: sum(providers, 'vcpus_used') || 0, total: vc } :
++               { unavailable: true }, fmtNum);
++    renderCard('mc-hv-ram', isNum(mc) ? { used: sum(providers, 'memory_mb_used') || 0, total: mc } :
++               { unavailable: true }, fmtMB);
 +  }
 +
 +  function run() {
@@ -11128,7 +11200,8 @@ index 000000000..17bf96a03
 +    var hv = document.querySelector(shell + 'table#hypervisors');
 +    if (hv) decorateHypervisors(hv);
 +    var prov = document.querySelector(shell + 'table#providers');
-+    if (prov) decorateProviders(prov);
++    // Newly decorated = the tab content just arrived: refresh the cards.
++    if (prov && decorateProviders(prov)) syncCapacity();
 +    var hosts = document.querySelector(shell + 'table#compute_host');
 +    if (hosts) decorateComputeHosts(hosts);
 +  }
@@ -11357,12 +11430,15 @@ index 000000000..17bf96a03
 +  });
 +})();
 +
-+// MyCloud: login form (page and modal variants of Horizon's
-+// auth/_login_form.html, see the theme's override). Blocks a second submit
-+// and shows a spinner on the button, and adds a keyboard-accessible
-+// show/hide password button. Labels come from data-* attributes on #loginBtn.
++// MyCloud: login page (body#splash, Horizon's auth/_login_page.html with the
++// theme's _login_form.html blocks). Blocks a second submit and shows a
++// spinner on the button, and adds a keyboard-accessible show/hide password
++// button. Labels come from data-* attributes on #loginBtn. The re-login
++// modal (auth/_login_modal.html) is left to Horizon: its styling lives under
++// #splash .login only, and a second reveal control would conflict with
++// Horizon's own .password-icon there.
 +(function () {
-+  var FORM = 'form[action$="/auth/login/"]';
++  var FORM = 'body#splash form[action$="/auth/login/"]';
 +  var EYE = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>';
 +  var EYE_OFF = '<path d="M9.9 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4"/><path d="M6.3 6.3A17 17 0 0 0 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4.1-.9"/><path d="M3 3l18 18"/>';
 +
@@ -11420,7 +11496,7 @@ index 000000000..17bf96a03
 +    else btn.removeAttribute('aria-busy');
 +  }
 +
-+  // Delegated, so the login modal (loaded later) is handled too.
++  // Delegated on document; FORM limits it to the login page.
 +  document.addEventListener('submit', function (e) {
 +    var form = e.target;
 +    if (!form.matches || !form.matches(FORM)) return;
@@ -11821,15 +11897,16 @@ index 000000000..f3a0ad626
 +{% endblock %}
 diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_az_limit_summary.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_az_limit_summary.html
 new file mode 100644
-index 000000000..9875a806b
+index 000000000..89e6a8b08
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/horizon/common/_az_limit_summary.html
-@@ -0,0 +1,75 @@
+@@ -0,0 +1,78 @@
 +{% comment %}
 +  MyCloud - Usage by Availability Zone panel: vCPU, RAM and volume size per
 +  AZ. Every meter compares the AZ with the PROJECT quota (shared by all
 +  AZs); it is not an AZ capacity, so no per-AZ health badge is shown.
-+  Charts are picked by chart.type; unlimited quotas show "No limit".
++  Charts are picked by chart.type; unlimited quotas show "No limit". An AZ
++  without a vCPU, RAM or volume-size chart gets no card.
 +{% endcomment %}
 +{% load i18n horizon %}
 +
@@ -11853,6 +11930,7 @@ index 000000000..9875a806b
 +          {% if az_charts %}
 +            <div class="mc-az-grid">
 +              {% for az in az_charts %}
++                {% if 'cores' in az.types or 'ram' in az.types or 'gigabytes' in az.types %}
 +                <div class="mc-az-card">
 +                  <div class="mc-az-h">
 +                    <div class="mc-az-name-inline">
@@ -11890,6 +11968,7 @@ index 000000000..9875a806b
 +                    {% endfor %}
 +                  {% endfor %}
 +                </div>
++                {% endif %}
 +              {% endfor %}
 +            </div>
 +          {% elif not az_usage_partial %}
@@ -11929,6 +12008,25 @@ index 000000000..cc6a5abf5
 +      </tr>
 +      {% endif %}
 +{% endblock table_columns %}
+diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_data_table_row.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_data_table_row.html
+new file mode 100644
+index 000000000..79dfeb5ea
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/horizon/common/_data_table_row.html
+@@ -0,0 +1,13 @@
++{% load mycloud_filters %}{% comment %}
++  MyCloud: same row as Horizon (nothing is output before <tr>). Rows of the
++  Admin > Hypervisors > Resource Provider table also carry their raw
++  Placement numbers (data-mc-raw), so the theme JavaScript never parses
++  localized cell text and always uses the data of this response (the tab is
++  loaded by AJAX).
++{% endcomment %}<tr{{ row.attr_string|safe }}{% if row.table.name == "providers" %} data-mc-raw="{{ row.datum|mycloud_provider_json }}"{% endif %}>
++    {% spaceless %}
++        {% for cell in row %}
++            {% include "horizon/common/_data_table_cell.html" %}
++        {% endfor %}
++    {% endspaceless %}
++</tr>
 diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_limit_summary.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_limit_summary.html
 new file mode 100644
 index 000000000..cd72510db

@@ -103,18 +103,29 @@ index 677cadb3d..9bce94b80 100644
    {% if simple_tenant_usage_enabled %}
      {% include "horizon/common/_usage_summary.html" %}
 diff --git a/openstack_dashboard/dashboards/project/overview/tests.py b/openstack_dashboard/dashboards/project/overview/tests.py
-index ec0eedcce..36930f71f 100644
+index ec0eedcce..1504b1330 100644
 --- a/openstack_dashboard/dashboards/project/overview/tests.py
 +++ b/openstack_dashboard/dashboards/project/overview/tests.py
-@@ -18,6 +18,7 @@
+@@ -18,7 +18,10 @@
  
  import datetime
  import logging
++import os
 +from unittest import mock
  
++from django import template
  from django.test.utils import override_settings
  from django.urls import reverse
-@@ -34,8 +35,11 @@ INDEX_URL = reverse('horizon:project:overview:index')
+ from django.utils import timezone
+@@ -26,6 +29,7 @@ from django.utils import timezone
+ from openstack_dashboard import api
+ from openstack_dashboard.test import helpers as test
+ from openstack_dashboard import usage
++from openstack_dashboard.usage import az as az_usage
+ 
+ 
+ INDEX_URL = reverse('horizon:project:overview:index')
+@@ -34,8 +38,11 @@ INDEX_URL = reverse('horizon:project:overview:index')
  class UsageViewTests(test.TestCase):
  
      @test.create_mocks({
@@ -127,7 +138,7 @@ index ec0eedcce..36930f71f 100644
          usage.quotas: ('tenant_quota_usages',),
      }, stop_mock=False)
      # NOTE: _stub_api_calls() and _check_api_calls() are used as pair
-@@ -44,7 +48,9 @@ class UsageViewTests(test.TestCase):
+@@ -44,7 +51,9 @@ class UsageViewTests(test.TestCase):
      def _stub_api_calls(self, nova_stu_enabled=True,
                          stu_exception=False, overview_days_range=1,
                          quota_usage_overrides=None,
@@ -138,7 +149,7 @@ index ec0eedcce..36930f71f 100644
          self.mock_is_quotas_extension_supported.return_value = \
              quota_extension_support
          if nova_stu_enabled:
-@@ -53,6 +59,21 @@ class UsageViewTests(test.TestCase):
+@@ -53,6 +62,21 @@ class UsageViewTests(test.TestCase):
  
          self._stub_tenant_quota_usages(overrides=quota_usage_overrides)
  
@@ -160,7 +171,7 @@ index ec0eedcce..36930f71f 100644
      def _check_api_calls(self, nova_stu_enabled=True,
                           stu_exception=False, overview_days_range=1):
          if nova_stu_enabled:
-@@ -324,3 +345,181 @@ class UsageViewTests(test.TestCase):
+@@ -324,3 +348,286 @@ class UsageViewTests(test.TestCase):
          self.assertEqual(max_floating_ips, float("inf"))
  
          self.assertContains(res, '(No Limit)')
@@ -342,6 +353,111 @@ index ec0eedcce..36930f71f 100644
 +        self.mock_get_novaclient_with_locked_status.assert_not_called()
 +        self.mock_volume_list.assert_not_called()
 +        self._check_api_calls()
++
++    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
++    def test_az_usage_embedded_flavor_skips_flavor_list(self):
++        # Nova >= 2.47 embeds vcpus/ram in the server: no flavor catalogue.
++        server = self._fake_server('az-1', None, 'srv-1')
++        server.flavor = {'original_name': 'm1.small', 'vcpus': 2,
++                         'ram': 2048, 'disk': 20, 'ephemeral': 0,
++                         'swap': 0, 'extra_specs': {}}
++        self._stub_api_calls(az_servers=[server])
++
++        res = self.client.get(INDEX_URL)
++
++        compute = self._section(res.context['az_charts'][0], 'Compute')
++        self.assertEqual(2, self._chart(compute, 'cores')['used'])
++        self.assertEqual(2048, self._chart(compute, 'ram')['used'])
++        self.mock_flavor_list.assert_not_called()
++        self._check_api_calls()
++
++
++class AZChartsTests(test.TestCase):
++
++    def test_az_without_charts_is_not_listed(self):
++        # Limits without any AZ-scoped key: nothing to draw for the AZ.
++        usage_by_az = {'az-1': {'instances': 1, 'cores': 2, 'ram': 512}}
++        errors = {'compute': False, 'volume': False}
++        with mock.patch.object(az_usage, 'get_az_usage',
++                               return_value=(usage_by_az, errors)):
++            charts, result_errors = az_usage.build_az_charts(
++                mock.sentinel.request, {'floatingip': {'quota': 10}})
++        self.assertEqual([], charts)
++        self.assertEqual(errors, result_errors)
++
++    def test_az_lists_chart_types(self):
++        usage_by_az = {'az-1': {'cores': 2}}
++        errors = {'compute': False, 'volume': False}
++        limits = {'cores': {'used': 2, 'quota': 20}}
++        with mock.patch.object(az_usage, 'get_az_usage',
++                               return_value=(usage_by_az, errors)):
++            charts, _errors = az_usage.build_az_charts(
++                mock.sentinel.request, limits)
++        self.assertEqual(['cores'], charts[0]['types'])
++
++
++# The test settings do not enable horizon.themes.ThemeTemplateLoader or
++# ThemeMiddleware, so a request cannot be rendered with the MyCloud theme.
++# These tests render the MyCloud templates themselves through an engine
++# rooted at the theme's template directory, which is the directory the
++# theme loader searches first.
++MYCLOUD_TEMPLATES = os.path.join(
++    os.path.dirname(os.path.abspath(__file__)), '..', '..', '..',
++    'themes', 'mycloud', 'templates')
++
++
++def _chart(chart_type, used, quota, name=None):
++    return {'type': chart_type, 'name': name or chart_type, 'used': used,
++            'quota': quota, 'used_display': str(used),
++            'quota_display': quota, 'text': 'Used'}
++
++
++class MyCloudOverviewTemplateTests(test.TestCase):
++
++    def _render(self, template_name, context):
++        engine = template.Engine(dirs=[os.path.abspath(MYCLOUD_TEMPLATES)],
++                                 app_dirs=True)
++        return engine.get_template(template_name).render(
++            template.Context(context))
++
++    def test_unlimited_quota_has_no_meter(self):
++        inf = float('inf')
++        charts = [{'title': 'Compute',
++                   'charts': [_chart('instances', 3, inf),
++                              _chart('cores', 6, inf),
++                              _chart('ram', 2048, inf)]}]
++        for name in ('horizon/common/_limit_summary.html',
++                     'horizon/common/_quota_summary.html'):
++            html = self._render(name, {'charts': charts})
++            self.assertIn('No limit', html)
++            self.assertNotIn('scaleX(', html)
++            self.assertNotIn('true]', html)
++
++    def test_cinder_disabled_drops_storage_card(self):
++        charts = [{'title': 'Compute',
++                   'charts': [_chart('instances', 1, 10),
++                              _chart('cores', 2, 20),
++                              _chart('ram', 512, 51200)]},
++                  {'title': 'Network',
++                   'charts': [_chart('security_group_rule', 4, 100)]}]
++        html = self._render('horizon/common/_limit_summary.html',
++                            {'charts': charts})
++        self.assertEqual(3, html.count('mc-stat--key'))
++        self.assertNotIn('Storage', html)
++        self.assertNotIn('security_group_rule', html)
++
++    def test_az_without_drawable_chart_has_no_card(self):
++        az_charts = [{'zone': 'az-1',
++                      'charts': [{'title': 'Volume',
++                                  'charts': [_chart('volumes', 1, 10)]}],
++                      'types': ['volumes']}]
++        html = self._render('horizon/common/_az_limit_summary.html',
++                            {'az_usage_enabled': True,
++                             'az_charts': az_charts,
++                             'az_usage_errors': {'compute': False,
++                                                 'volume': False},
++                             'az_usage_partial': False})
++        self.assertNotIn('mc-az-card', html)
 diff --git a/openstack_dashboard/dashboards/project/overview/views.py b/openstack_dashboard/dashboards/project/overview/views.py
 index 24c117cd8..9157e1ddf 100644
 --- a/openstack_dashboard/dashboards/project/overview/views.py
@@ -435,10 +551,10 @@ index 7a3f9d2e6..22396b312 100644
    margin-bottom: 0;
 diff --git a/openstack_dashboard/usage/az.py b/openstack_dashboard/usage/az.py
 new file mode 100644
-index 000000000..afabeb5cf
+index 000000000..750d1d526
 --- /dev/null
 +++ b/openstack_dashboard/usage/az.py
-@@ -0,0 +1,200 @@
+@@ -0,0 +1,218 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -513,12 +629,23 @@ index 000000000..afabeb5cf
 +    return [api.nova.Server(s, request) for s in servers]
 +
 +
++def _flavor_needs_lookup(server):
++    flavor = getattr(server, 'flavor', None) or {}
++    return not ('vcpus' in flavor and 'ram' in flavor)
++
++
 +def _collect_compute(request):
 +    usage = collections.defaultdict(lambda: dict.fromkeys(COMPUTE_KEYS, 0))
 +    servers = _list_servers(request)
 +    if not servers:
 +        return usage
-+    flavors = {f.id: f for f in api.nova.flavor_list(request)}
++    # Nova >= 2.47 embeds the flavor (vcpus, ram, ...) in each server;
++    # older microversions only give its id. The flavor catalogue is fetched
++    # only when some server needs it, so a flavor-list failure cannot hide
++    # usage that is already known.
++    flavors = {}
++    if any(_flavor_needs_lookup(server) for server in servers):
++        flavors = {f.id: f for f in api.nova.flavor_list(request)}
 +    for server in servers:
 +        zone = getattr(server, 'OS-EXT-AZ:availability_zone', None) or \
 +            UNASSIGNED_AZ
@@ -637,7 +764,14 @@ index 000000000..afabeb5cf
 +                })
 +            if charts:
 +                sections.append({'title': section['title'], 'charts': charts})
-+        az_charts.append({'zone': zone, 'charts': sections})
++        # An AZ without any chart to show (e.g. the matching limits are
++        # missing) is left out rather than rendered as an empty card.
++        if sections:
++            az_charts.append({
++                'zone': zone,
++                'charts': sections,
++                'types': [c['type'] for s in sections for c in s['charts']],
++            })
 +    return az_charts, errors
 diff --git a/releasenotes/notes/overview-az-usage-3f9c2a7d41e6b508.yaml b/releasenotes/notes/overview-az-usage-3f9c2a7d41e6b508.yaml
 new file mode 100644

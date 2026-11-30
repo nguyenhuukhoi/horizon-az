@@ -64,10 +64,10 @@ index 441659ea3..a85896125 100644
    color: $brand-primary;
 diff --git a/openstack_dashboard/templatetags/mycloud_filters.py b/openstack_dashboard/templatetags/mycloud_filters.py
 new file mode 100644
-index 000000000..5ba594d29
+index 000000000..f326d89e4
 --- /dev/null
 +++ b/openstack_dashboard/templatetags/mycloud_filters.py
-@@ -0,0 +1,156 @@
+@@ -0,0 +1,185 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -80,6 +80,8 @@ index 000000000..5ba594d29
 +# License for the specific language governing permissions and limitations
 +# under the License.
 +
++import json
++import logging
 +import math
 +
 +from django import template
@@ -88,6 +90,8 @@ index 000000000..5ba594d29
 +
 +from horizon.utils.filters import parse_isotime
 +
++
++LOG = logging.getLogger(__name__)
 +
 +register = template.Library()
 +register.filter('parse_isotime', parse_isotime)
@@ -128,6 +132,15 @@ index 000000000..5ba594d29
 +        'title_keypair': _("Key Pair"),
 +        'title_server_group': _("Server Group"),
 +        'title_trunk': _("Trunk"),
++        # Octavia (Load Balancers) detail card headings
++        'title_flavor': _("Flavor"),
++        'title_health_monitor': _("Health Monitor"),
++        'title_l7_policy': _("L7 Policy"),
++        'title_l7_rule': _("L7 Rule"),
++        'title_listener': _("Listener"),
++        'title_load_balancer': _("Load Balancer"),
++        'title_member': _("Member"),
++        'title_pool': _("Pool"),
 +    }
 +
 +
@@ -163,17 +176,39 @@ index 000000000..5ba594d29
 +                      'local_gb_used', 'local_gb')
 +
 +
++def _provider_entry(provider):
++    entry = {'uuid': _field(provider, 'uuid'),
++             'name': _field(provider, 'name')}
++    for name in _PROVIDER_FIELDS:
++        entry[name] = _number(_field(provider, name))
++    return entry
++
++
++@register.filter
++def mycloud_provider_json(provider):
++    """Raw numbers of one Placement provider as JSON for a data attribute.
++
++    Used by the theme's table row template for the Resource Provider tab,
++    which Horizon loads by AJAX; the output is HTML-escaped by the template.
++    A null capacity means the provider has no such inventory; 0 is a value.
++    """
++    return json.dumps(_provider_entry(provider))
++
++
 +def _hypervisor_rows(tab_group):
 +    """Raw numbers of the rows shown in the Hypervisor tab's table.
 +
-+    The table data is loaded by TabView.get_context_data() (load_tab_data)
-+    for preloaded tabs, and in any case by tab_group.render; the template
-+    calls this tag after rendering the tab group so both paths are covered.
++    The table comes from the tab's public context (TableTab provides
++    "<table name>_table" and loads its data only once). The template calls
++    this tag after rendering the tab group, so the data is already loaded.
 +    """
 +    try:
-+        table = tab_group.get_tab('hypervisor')._tables['hypervisors']
++        tab = tab_group.get_tab('hypervisor')
++        table = tab.get_context_data(tab.request)['hypervisors_table']
 +        hypervisors = table.data or []
-+    except Exception:
++    except (KeyError, AttributeError) as e:
++        # No Hypervisor tab (not allowed/enabled) or no such table.
++        LOG.debug("MyCloud: no hypervisor table data: %s", e)
 +        return []
 +    rows = []
 +    for hypervisor in hypervisors:
@@ -207,13 +242,7 @@ index 000000000..5ba594d29
 +    for name in ('count', 'running_vms', 'vcpus', 'vcpus_used', 'memory_mb',
 +                 'memory_mb_used', 'local_gb', 'local_gb_used'):
 +        phys[name] = _number(_field(stats, name)) if stats else None
-+    prov = []
-+    for provider in providers or []:
-+        entry = {'uuid': _field(provider, 'uuid'),
-+                 'name': _field(provider, 'name')}
-+        for name in _PROVIDER_FIELDS:
-+            entry[name] = _number(_field(provider, name))
-+        prov.append(entry)
++    prov = [_provider_entry(provider) for provider in providers or []]
 +    totals = {}
 +    for name in ('vcpus_used', 'vcpus_capacity', 'pcpus_used',
 +                 'pcpus_capacity', 'memory_mb_used', 'memory_mb_capacity'):
@@ -224,6 +253,75 @@ index 000000000..5ba594d29
 +        'hv': _hypervisor_rows(tab_group) if tab_group else [],
 +        'totals': totals,
 +    }
+diff --git a/openstack_dashboard/test/unit/test_mycloud_filters.py b/openstack_dashboard/test/unit/test_mycloud_filters.py
+new file mode 100644
+index 000000000..0d47c06b2
+--- /dev/null
++++ b/openstack_dashboard/test/unit/test_mycloud_filters.py
+@@ -0,0 +1,63 @@
++# Licensed under the Apache License, Version 2.0 (the "License"); you may
++# not use this file except in compliance with the License. You may obtain
++# a copy of the License at
++#
++#      http://www.apache.org/licenses/LICENSE-2.0
++#
++# Unless required by applicable law or agreed to in writing, software
++# distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
++# WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
++# License for the specific language governing permissions and limitations
++# under the License.
++
++import json
++import unittest
++
++from openstack_dashboard.templatetags import mycloud_filters
++
++
++def _provider(**values):
++    provider = {'uuid': 'u-1', 'name': 'host-1'}
++    provider.update(values)
++    return provider
++
++
++class MyCloudHypervisorDataTests(unittest.TestCase):
++
++    def test_zero_vcpu_capacity_keeps_ram(self):
++        # A PCPU-only host has vcpus_capacity 0: that is data, not "missing",
++        # and it must not hide the RAM capacity.
++        data = mycloud_filters.mycloud_hv_data(
++            stats=None,
++            providers=[_provider(vcpus_used=0, vcpus_capacity=0,
++                                 memory_mb_used=1024,
++                                 memory_mb_capacity=65536)])
++
++        self.assertEqual(0, data['prov'][0]['vcpus_capacity'])
++        self.assertEqual(0, data['totals']['vcpus_capacity'])
++        self.assertEqual(65536, data['totals']['memory_mb_capacity'])
++        self.assertEqual(1024, data['totals']['memory_mb_used'])
++        self.assertIsNone(data['totals']['pcpus_capacity'])
++        self.assertEqual([], data['hv'])
++
++    def test_missing_inventory_is_null(self):
++        data = mycloud_filters.mycloud_hv_data(
++            providers=[_provider(memory_mb_capacity=1024.0,
++                                 disk_gb_ar=1.5)])
++
++        entry = data['prov'][0]
++        self.assertIsNone(entry['vcpus_capacity'])
++        # Whole floats become ints; other floats stay floats.
++        self.assertEqual(1024, entry['memory_mb_capacity'])
++        self.assertIsInstance(entry['memory_mb_capacity'], int)
++        self.assertEqual(1.5, entry['disk_gb_ar'])
++
++    def test_provider_json_filter(self):
++        raw = mycloud_filters.mycloud_provider_json(
++            _provider(vcpus_used=3, vcpus_capacity=48))
++
++        entry = json.loads(raw)
++        self.assertEqual('u-1', entry['uuid'])
++        self.assertEqual(3, entry['vcpus_used'])
++        self.assertEqual(48, entry['vcpus_capacity'])
++        self.assertIsNone(entry['memory_mb_capacity'])
 diff --git a/openstack_dashboard/test/unit/test_static_assets.py b/openstack_dashboard/test/unit/test_static_assets.py
 new file mode 100644
 index 000000000..e1438f53b
