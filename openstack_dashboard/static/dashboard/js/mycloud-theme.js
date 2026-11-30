@@ -1052,10 +1052,12 @@
         return;
       }
       var LINKS = '#content_body .table_wrapper table.datatable td.anchor > a';
-      // A title written here is marked data-mc-title="1" so it can follow the
-      // link text when that changes in place; a title that came from upstream
-      // (no marker) is never touched, even when it is empty.
-      var MARK = 'data-mc-title';
+      // A title written here is marked data-mc-name-title="1" so it can follow
+      // the link text when that changes in place; a title that came from
+      // upstream (no marker) is never touched, even when it is empty.
+      // (data-mc-title is already the detail-card heading label used by the
+      // CSS content: attr() rules, so the marker has its own name.)
+      var MARK = 'data-mc-name-title';
       function run() {
         var links = document.querySelectorAll(LINKS);
         for (var i = 0; i < links.length; i++) {
