@@ -3968,9 +3968,12 @@ a.btn-launch,
   border-bottom-right-radius: $mc-radius-card;
 }
 
+// Phones read --mc-tr-size (44px, set on :root at ≤ 600px): every modal /
+// wizard button, the step-list toggle (.wizard-nav-toggle) included, reaches
+// the touch target; 36px ($mc-btn-h) elsewhere.
 .modal .btn,
 .ng-wizard .btn {
-  min-height: 36px !important;
+  min-height: var(--mc-tr-size, #{$mc-btn-h}) !important;
   padding-top: 7px;
   padding-bottom: 7px;
 }
@@ -4316,8 +4319,8 @@ a.btn-launch,
 .mc-ctx-pill .dropdown-menu li > a:focus,
 .mc-region-pill .dropdown-menu li > a:hover,
 .mc-region-pill .dropdown-menu li > a:focus,
-.mc-topbar-right .dropdown-menu li > a:hover,
-.mc-topbar-right .dropdown-menu li > a:focus,
+.mc-topbar-right .dropdown-menu li > a:not(.dropdown-selected):hover,
+.mc-topbar-right .dropdown-menu li > a:not(.dropdown-selected):focus,
 .user-menu .dropdown-menu li > a:not(.dropdown-selected):hover,
 .user-menu .dropdown-menu li > a:not(.dropdown-selected):focus {
   background-color: $mc-bg !important;
@@ -7283,6 +7286,7 @@ body.mc-ngdetail .page-header h1 {
   vertical-align: middle;
 }
 .themable-radio input[type=radio]:checked + label::before {
+  content: "";   // upstream's checked rule (0,3,2) sets the dot glyph
   border: 5px solid $mc-accent;
 }
 .themable-radio input[type=radio][disabled] + label {
