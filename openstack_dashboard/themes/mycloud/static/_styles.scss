@@ -1346,12 +1346,12 @@ form.actions_column .btn {
   padding: 0;
   font-size: 14px;
   line-height: 1.4;
-  color: $mc-text-faint;
+  color: $mc-text-2;
 
   > li + li::before { content: "/"; color: $mc-border-ctl; padding: 0 7px; }
-  a { color: $mc-text-muted; font-weight: 600; }
+  a { color: $mc-text-2; font-weight: 600; }
   a:hover { color: $mc-accent; }
-  > .active { color: $mc-text-faint; }
+  > .active { color: $mc-text-2; }
 }
 
 .alert {
@@ -1533,7 +1533,7 @@ form.actions_column .btn {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .5px;
-    color: $mc-text-muted;
+    color: $mc-text-2;
     margin: 22px 0 12px;
   }
 }
@@ -1613,8 +1613,8 @@ form.actions_column .btn {
     font-weight: 700;
     padding: 3px 10px;
     border-radius: 20px;
-    background: $mc-bg;
-    color: $mc-text-muted;
+    background: $mc-neutral-bg;
+    color: $mc-neutral-fg;
 
     &.is-ok     { background: $mc-ok-bg; color: $mc-ok-fg; }
     &.is-warn   { background: $mc-warn-bg; color: $mc-warn-fg; }
@@ -1644,7 +1644,7 @@ form.actions_column .btn {
 
   .mc-stat-sub {
     font-size: 12px;
-    color: $mc-text-faint;
+    color: $mc-text-muted;
     margin-top: 2px;
   }
 }
@@ -1675,7 +1675,7 @@ form.actions_column .btn {
 
   .mc-panel-sub {
     font-size: 12px;
-    color: $mc-text-faint;
+    color: $mc-text-muted;
     margin-top: 2px;
   }
 
@@ -1727,7 +1727,7 @@ form.actions_column .btn {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .5px;
-    color: $mc-text-faint;
+    color: $mc-text-muted;
     margin: 12px 0 8px;
   }
 }
@@ -1751,7 +1751,7 @@ form.actions_column .btn {
     text-overflow: ellipsis;
   }
 
-  .mc-meter-val { color: $mc-text-faint; white-space: nowrap; }
+  .mc-meter-val { color: $mc-text-muted; white-space: nowrap; }
 }
 
 // shared meter bar (AZ rows)
@@ -1860,7 +1860,7 @@ form.actions_column .btn {
 }
 
 .mc-quota-den {
-  color: $mc-text-faint;
+  color: $mc-text-muted;
 }
 
 // =====================================================================
@@ -2037,7 +2037,7 @@ form.actions_column .btn {
   box-shadow: none;
   box-sizing: border-box;
 
-  &::placeholder { color: $mc-text-faint; }
+  &::placeholder { color: $mc-text-muted; }
   &:focus {
     border-color: $mc-accent;
     background: $mc-surface;
@@ -2085,8 +2085,8 @@ form.actions_column .btn {
   min-height: 24px;
   border-radius: 20px;
   padding: 3px 10px;
-  background: $mc-bg;
-  color: $mc-text-muted;
+  background: $mc-neutral-bg;
+  color: $mc-neutral-fg;
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -2110,8 +2110,8 @@ form.actions_column .btn {
 .mc-hv-tag {
   display: inline-block;
   border-radius: $mc-radius-sm;
-  background: $mc-bg;
-  color: $mc-text-muted;
+  background: $mc-neutral-bg;
+  color: $mc-neutral-fg;
   font-size: 11px;
   font-weight: 700;
   padding: 2px 9px;
@@ -2134,7 +2134,7 @@ form.actions_column .btn {
 }
 
 .mc-hv-meter-line .mc-hv-pct {
-  color: $mc-text-faint;
+  color: $mc-text-muted;
 }
 
 .mc-hv-instances {
@@ -2155,7 +2155,7 @@ form.actions_column .btn {
 }
 
 .mc-hv-provider-meta {
-  color: $mc-text-faint;
+  color: $mc-text-muted;
   font-size: 11px;
   font-weight: 600;
   margin-top: 4px;
@@ -2517,7 +2517,7 @@ body.mc-spinner-modal-open .modal-backdrop {
         font-size: 13px;
         line-height: 1.4;
         font-weight: 500;
-        color: $mc-text-faint;
+        color: $mc-text-muted;
       }
     }
 
@@ -3045,7 +3045,7 @@ body.mc-spinner-modal-open .modal-backdrop {
 }
 
 .mc-page-crumb {
-  color: $mc-text-faint;
+  color: $mc-text-2;
   font-size: 14px;
   line-height: 1.4;
   margin-bottom: 8px;
@@ -3054,7 +3054,7 @@ body.mc-spinner-modal-open .modal-backdrop {
 }
 
 .mc-page-sub {
-  color: $mc-text-muted;
+  color: $mc-text-2;
   font-size: 14px;
   margin: 0;
 }
@@ -3161,7 +3161,7 @@ body.mc-spinner-modal-open .modal-backdrop {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: .5px;
-    color: $mc-text-faint;
+    color: $mc-text-muted;
     margin-bottom: 4px;
   }
 
@@ -3282,8 +3282,8 @@ body.mc-spinner-modal-open .modal-backdrop {
       font-weight: 700;
       padding: 3px 10px;
       border-radius: 20px;
-      background: $mc-bg;
-      color: $mc-text-muted;
+      background: $mc-neutral-bg;
+      color: $mc-neutral-fg;
       white-space: nowrap;
 
       &.is-ok     { background: $mc-ok-bg; color: $mc-ok-fg; }
@@ -5912,7 +5912,7 @@ body#splash {
     transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
 
     &::placeholder {
-      color: $mc-text-faint;
+      color: $mc-text-muted;
       opacity: 1;
     }
 

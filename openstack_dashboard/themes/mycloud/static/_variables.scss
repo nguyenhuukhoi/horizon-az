@@ -28,7 +28,9 @@ $mc-on-accent:    #fff;      // text / icons on a filled accent or status colour
 $mc-text:         #0f172a;
 $mc-text-2:       #334155;
 $mc-text-muted:   #64748b;
-$mc-text-faint:   #94a3b8;   // only for text >= 14px (contrast)
+$mc-text-faint:   #94a3b8;   // decorative / inactive icons only, never body text
+// Text contrast (amendment H): $mc-text-muted only on $mc-surface /
+// $mc-surface-2 (4.76 / 4.55:1); on $mc-bg use $mc-text-2.
 
 // ----- Surfaces / borders -----
 $mc-bg:           #f1f5f9;
@@ -37,8 +39,8 @@ $mc-surface:      #fff;
 $mc-surface-2:    #f8fafc;
 $mc-row-alt:      #fafbfc;   // even table rows
 $mc-border:       #e2e8f0;
-$mc-border-ctl:   #cbd5e1;   // form controls, outline buttons
-$mc-border-hover: #94a3b8;
+$mc-border-ctl:   #94a3b8;   // form controls, outline buttons (~2.9:1 on white)
+$mc-border-hover: #64748b;
 $mc-divider:      #eef2f7;   // low-emphasis row divider, meter track
 
 // ----- Sidebar -----
@@ -59,6 +61,10 @@ $mc-info:       #2563eb;  $mc-info-bg:    #dbeafe;  $mc-info-fg:    #1e40af;
 $mc-warn:       #d97706;  $mc-warn-bg:    #fef3c7;  $mc-warn-fg:    #92400e;
 $mc-err:        #dc2626;  $mc-err-bg:     #fee2e2;  $mc-err-fg:     #991b1b;
 $mc-neutral:    #94a3b8;  $mc-neutral-bg: #f1f5f9;  $mc-neutral-fg: #475569;
+
+// Solid fills carrying white text (white on $mc-ok / $mc-warn is < 4.5:1).
+$mc-ok-solid:   #15803d;
+$mc-warn-solid: #b45309;
 
 // Destructive outline button (toolbar Delete) and its hover.
 $mc-err-strong: #b91c1c;
@@ -88,7 +94,11 @@ $mc-elevation-2:   0 2px 6px rgba($mc-text, .10), 0 1px 2px rgba($mc-text, .08);
 $mc-scrim:         rgba($mc-text, .46);
 
 // ----- Focus -----
-$mc-focus-ring:     0 0 0 3px $mc-surface, 0 0 0 5px $mc-accent;
+// Keyboard focus = opaque 2px accent outline + offset (amendment H); the
+// control focus ring below is only the soft halo around a focused field.
+$mc-focus-outline:  2px solid $mc-accent;
+$mc-focus-offset:   2px;
+$mc-focus-ring:     0 0 0 2px $mc-surface, 0 0 0 4px $mc-accent;
 $mc-focus-ring-ctl: 0 0 0 3px rgba($mc-accent, .18);
 $mc-focus-ring-err: 0 0 0 3px rgba($mc-err, .18);
 
@@ -142,11 +152,13 @@ $font-size-h3:         $mc-fs-section;
 $font-size-h4:         $mc-fs-section;
 $font-size-h5:         $mc-fs-label;
 $font-size-h6:         $mc-fs-caption;
+$line-height-base:     1.5;
 $headings-font-weight: $mc-fw-bold;
 
 // ----- Scaffolding -----
 $body-bg:          $mc-bg;
 $text-color:       $mc-text;
+$text-muted:       $mc-text-muted;
 $link-color:       $mc-accent;
 $link-hover-color: $mc-accent-hover;
 
@@ -154,6 +166,17 @@ $link-hover-color: $mc-accent-hover;
 $border-radius-base:  $mc-radius-control;
 $border-radius-large: $mc-radius-card;
 $border-radius-small: $mc-radius-sm;
+$btn-border-radius-base:  $mc-radius-control;
+$btn-border-radius-large: $mc-radius-control;
+$btn-border-radius-small: $mc-radius-sm;
+
+// ----- Control padding (heights come from min-height rules in _styles.scss)
+$padding-base-vertical:    8px;
+$padding-base-horizontal:  14px;
+$padding-small-vertical:   5px;
+$padding-small-horizontal: 12px;
+$padding-xs-vertical:      3px;
+$padding-xs-horizontal:    8px;
 
 // ----- Buttons -----
 $btn-font-weight:      $mc-fw-semi;
@@ -164,18 +187,18 @@ $btn-primary-color:    $mc-on-accent;
 $btn-primary-bg:       $mc-accent;
 $btn-primary-border:   $mc-accent;
 $btn-success-color:    $mc-on-accent;
-$btn-success-bg:       $mc-ok;
-$btn-success-border:   $mc-ok;
+$btn-success-bg:       $mc-ok-solid;
+$btn-success-border:   $mc-ok-solid;
 $btn-info-color:       $mc-on-accent;
 $btn-info-bg:          $mc-info;
 $btn-info-border:      $mc-info;
 $btn-warning-color:    $mc-on-accent;
-$btn-warning-bg:       $mc-warn;
-$btn-warning-border:   $mc-warn;
+$btn-warning-bg:       $mc-warn-solid;
+$btn-warning-border:   $mc-warn-solid;
 $btn-danger-color:     $mc-on-accent;
 $btn-danger-bg:        $mc-err;
 $btn-danger-border:    $mc-err;
-$btn-link-disabled-color: $mc-text-faint;
+$btn-link-disabled-color: $mc-text-muted;
 
 // ----- Forms -----
 $input-bg:                $mc-surface;
@@ -184,7 +207,7 @@ $input-color:             $mc-text;
 $input-border:            $mc-border-ctl;
 $input-border-radius:     $mc-radius-control;
 $input-border-focus:      $mc-accent;
-$input-color-placeholder: $mc-text-faint;
+$input-color-placeholder: $mc-text-muted;
 $input-height-base:       $mc-input-h;
 $input-group-addon-bg:    $mc-surface-2;
 
@@ -206,16 +229,20 @@ $alert-border-radius:  $mc-radius-menu;
 // ----- Labels (solid chips: dark shades keep white text >= 4.5:1) -----
 $label-default-bg: $mc-neutral-fg;
 $label-primary-bg: $mc-accent;
-$label-success-bg: $mc-ok-fg;
+$label-success-bg: $mc-ok-solid;
 $label-info-bg:    $mc-info-fg;
-$label-warning-bg: $mc-warn-fg;
+$label-warning-bg: $mc-warn-solid;
 $label-danger-bg:  $mc-err-fg;
 $label-color:      $mc-on-accent;
 
 // ----- Tables -----
 $table-cell-padding: 9px;
-$table-bg-accent:    $mc-row-alt;
+$table-bg:           $mc-surface;
+$table-bg-accent:    $mc-row-alt;      // Angular stripes
+$table-bg-odd:       $mc-surface;      // Django tr.odd
+$table-bg-even:      $mc-row-alt;      // Django tr.even
 $table-bg-hover:     $mc-bg;
+$table-bg-active:    $mc-accent-soft;
 $table-border-color: $mc-border;
 
 // ----- Panels -----
@@ -230,6 +257,7 @@ $panel-inner-border:       $mc-border;
 $modal-content-bg:           $mc-surface;
 $modal-content-border-color: $mc-border;
 $modal-header-border-color:  $mc-border;
+$modal-footer-border-color:  $mc-border;
 $modal-backdrop-bg:          $mc-text;
 
 // ----- Dropdowns -----
@@ -248,7 +276,7 @@ $pagination-border:          $mc-border;
 $pagination-hover-color:     $mc-accent;
 $pagination-hover-bg:        $mc-bg;
 $pagination-hover-border:    $mc-border;
-$pagination-disabled-color:  $mc-text-faint;
+$pagination-disabled-color:  $mc-text-muted;
 $pagination-disabled-bg:     $mc-surface;
 $pagination-disabled-border: $mc-border;
 
