@@ -70,8 +70,10 @@ class ProjectOverview(usage.ProjectUsageView):
         context = super().get_context_data(**kwargs)
         # The per-AZ breakdown is opt-in (OVERVIEW_SHOW_AZ_USAGE): it lists
         # every server, volume and snapshot of the project. The CSV export
-        # does not show it, so it is never collected for format=csv.
-        az_enabled = (settings.OVERVIEW_SHOW_AZ_USAGE and
+        # does not show it, so it is never collected for format=csv. The
+        # getattr default matches defaults.py, so this view does not depend on
+        # the settings change being applied.
+        az_enabled = (getattr(settings, 'OVERVIEW_SHOW_AZ_USAGE', False) and
                       self.request.GET.get('format', 'html') != 'csv')
         context['az_usage_enabled'] = az_enabled
         if az_enabled:

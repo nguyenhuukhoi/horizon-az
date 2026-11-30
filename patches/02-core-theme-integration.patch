@@ -1,26 +1,5 @@
-diff --git a/openstack_dashboard/dashboards/identity/application_credentials/templates/application_credentials/_create.html b/openstack_dashboard/dashboards/identity/application_credentials/templates/application_credentials/_create.html
-index 4af9dd754..014b25f58 100644
---- a/openstack_dashboard/dashboards/identity/application_credentials/templates/application_credentials/_create.html
-+++ b/openstack_dashboard/dashboards/identity/application_credentials/templates/application_credentials/_create.html
-@@ -1,7 +1,10 @@
- {% extends "horizon/common/_modal_form.html" %}
- {% load i18n %}
- 
-+{% block form_class %}mc-app-credential-form{% endblock %}
-+
- {% block modal-body-right %}
-+<div class="mc-app-credential-help">
-   <h3>{% trans "Description:" %}</h3>
-   <p>{% trans "Create a new application credential." %}</p>
-   <p>
-@@ -84,4 +87,5 @@
-   {% endblocktrans %}
-   {% endif %}
-   </p>
-+</div>
- {% endblock %}
 diff --git a/openstack_dashboard/defaults.py b/openstack_dashboard/defaults.py
-index d12559ac3..9c2df948e 100644
+index d12559ac3..5eb760cd0 100644
 --- a/openstack_dashboard/defaults.py
 +++ b/openstack_dashboard/defaults.py
 @@ -95,6 +95,10 @@ NG_TEMPLATE_CACHE_AGE = 2592000
@@ -49,26 +28,13 @@ index d12559ac3..9c2df948e 100644
  OVERVIEW_DAYS_RANGE = 1
  
 +# Show per-availability-zone resource usage in the Project Overview panel.
-+# Operators can set this to False to avoid the additional Nova/Cinder API calls
-+# on this frequently-loaded page.
-+OVERVIEW_SHOW_AZ_USAGE = True
++# Disabled by default: when enabled, every Overview page load lists all
++# servers, volumes and volume snapshots of the project.
++OVERVIEW_SHOW_AZ_USAGE = False
 +
  # Projects and users can have extra attributes as defined by keystone v3.
  # Horizon has the ability to display these extra attributes via this setting.
  # If you'd like to display extra data in the project or user tables, set the
-diff --git a/openstack_dashboard/enabled/_1020_project_overview_panel.py b/openstack_dashboard/enabled/_1020_project_overview_panel.py
-index dd903f1ec..7bb4d9ef3 100644
---- a/openstack_dashboard/enabled/_1020_project_overview_panel.py
-+++ b/openstack_dashboard/enabled/_1020_project_overview_panel.py
-@@ -3,7 +3,7 @@ PANEL = 'overview'
- # The slug of the dashboard the PANEL associated with. Required.
- PANEL_DASHBOARD = 'project'
- # The slug of the panel group the PANEL is associated with.
--PANEL_GROUP = 'compute'
-+PANEL_GROUP = 'default'
- 
- # If set, it will update the default panel of the PANEL_DASHBOARD.
- DEFAULT_PANEL = 'overview'
 diff --git a/openstack_dashboard/static/dashboard/scss/components/_icons.scss b/openstack_dashboard/static/dashboard/scss/components/_icons.scss
 index 441659ea3..a85896125 100644
 --- a/openstack_dashboard/static/dashboard/scss/components/_icons.scss
@@ -98,10 +64,10 @@ index 441659ea3..a85896125 100644
    color: $brand-primary;
 diff --git a/openstack_dashboard/templatetags/mycloud_filters.py b/openstack_dashboard/templatetags/mycloud_filters.py
 new file mode 100644
-index 000000000..d4bec8297
+index 000000000..d61f16679
 --- /dev/null
 +++ b/openstack_dashboard/templatetags/mycloud_filters.py
-@@ -0,0 +1,19 @@
+@@ -0,0 +1,150 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -114,19 +80,150 @@ index 000000000..d4bec8297
 +# License for the specific language governing permissions and limitations
 +# under the License.
 +
++import math
++
 +from django import template
++from django.utils import translation
++from django.utils.translation import gettext as _
 +
 +from horizon.utils.filters import parse_isotime
 +
 +
 +register = template.Library()
 +register.filter('parse_isotime', parse_isotime)
++
++
++@register.simple_tag
++def mycloud_i18n():
++    """Return the translated labels used by the MyCloud theme JavaScript.
++
++    The result is rendered with Django's ``json_script`` filter so the static
++    script reads plain data instead of template-generated JavaScript.
++    """
++    return {
++        'lang': translation.get_language() or '',
++        'actions': _("Actions"),
++        'back_to_list': _("Back to list"),
++        'details': _("Details"),
++        'filter': _("Filter"),
++        'lb_filter_field': _("Name ="),
++        'lb_filter_label': _("Filter load balancers"),
++        # Admin > Compute > Hypervisors
++        'hv_compute_hosts': _("Compute Hosts"),
++        'hv_disk_group': _("Storage (used / committed · reserved · ratio)"),
++        'hv_hosts': _("Hosts"),
++        'hv_hosts_count': _("%(count)s hosts"),
++        'hv_local_storage': _("Local Storage"),
++        'hv_memory_group': _("RAM (used / committed · reserved · ratio)"),
++        'hv_pcpus_group': _("pCPUs (used / committed · reserved · ratio)"),
++        'hv_placement_unavailable': _("Placement data unavailable"),
++        'hv_ram': _("RAM"),
++        'hv_reserved_ratio': _("reserved %(reserved)s · ratio %(ratio)s"),
++        'hv_resource_providers': _("Resource Providers"),
++        'hv_up_down': _("%(up)s up · %(down)s down"),
++        'hv_vcpu': _("vCPU"),
++        'hv_vcpus_group': _("vCPUs (used / committed · reserved · ratio)"),
++        # Angular detail card headings
++        'title_keypair': _("Key Pair"),
++        'title_server_group': _("Server Group"),
++        'title_trunk': _("Trunk"),
++    }
++
++
++def _number(value):
++    """Return ``value`` as an int or a float for JSON, or None."""
++    if value is None or isinstance(value, bool):
++        return None
++    try:
++        number = float(value)
++    except (TypeError, ValueError):
++        return None
++    if math.isnan(number) or math.isinf(number):
++        return None
++    return int(number) if number.is_integer() else number
++
++
++def _field(obj, name):
++    if isinstance(obj, dict):
++        return obj.get(name)
++    return getattr(obj, name, None)
++
++
++_PROVIDER_FIELDS = ('vcpus_used', 'vcpus_reserved', 'vcpus', 'vcpus_ar',
++                    'vcpus_capacity',
++                    'pcpus_used', 'pcpus_reserved', 'pcpus', 'pcpus_ar',
++                    'pcpus_capacity',
++                    'memory_mb_used', 'memory_mb_reserved', 'memory_mb',
++                    'memory_mb_ar', 'memory_mb_capacity',
++                    'disk_gb_used', 'disk_gb_reserved', 'disk_gb',
++                    'disk_gb_ar', 'disk_gb_capacity')
++
++_HYPERVISOR_FIELDS = ('memory_mb_used', 'memory_mb',
++                      'local_gb_used', 'local_gb')
++
++
++def _hypervisor_rows(tab_group):
++    """Raw numbers of the rows shown in the Hypervisor tab's table."""
++    try:
++        table = tab_group.get_tab('hypervisor')._tables['hypervisors']
++        hypervisors = table.data or []
++    except Exception:
++        return []
++    rows = []
++    for hypervisor in hypervisors:
++        row = {'id': str(table.get_object_id(hypervisor)),
++               'host': _field(hypervisor, 'hypervisor_hostname')}
++        for name in _HYPERVISOR_FIELDS:
++            row[name] = _number(_field(hypervisor, name))
++        rows.append(row)
++    return rows
++
++
++def _sum(entries, name):
++    values = [e[name] for e in entries if e[name] is not None]
++    return sum(values) if values else None
++
++
++@register.simple_tag
++def mycloud_hv_data(stats=None, providers=None, tab_group=None):
++    """Return typed data for the MyCloud Hypervisors page.
++
++    Plain dicts/lists of numbers, rendered with ``json_script`` so the theme
++    JavaScript never parses localized table text:
++
++    * ``phys``: Nova hypervisor statistics (physical totals);
++    * ``prov``: one entry per Placement resource provider;
++    * ``hv``: one entry per row of the Hypervisor table, keyed by the row's
++      object id;
++    * ``totals``: Placement sums used by the summary cards.
++    """
++    phys = {}
++    for name in ('count', 'running_vms', 'vcpus', 'vcpus_used', 'memory_mb',
++                 'memory_mb_used', 'local_gb', 'local_gb_used'):
++        phys[name] = _number(_field(stats, name)) if stats else None
++    prov = []
++    for provider in providers or []:
++        entry = {'uuid': _field(provider, 'uuid'),
++                 'name': _field(provider, 'name')}
++        for name in _PROVIDER_FIELDS:
++            entry[name] = _number(_field(provider, name))
++        prov.append(entry)
++    totals = {}
++    for name in ('vcpus_used', 'vcpus_capacity', 'pcpus_used',
++                 'pcpus_capacity', 'memory_mb_used', 'memory_mb_capacity'):
++        totals[name] = _sum(prov, name)
++    return {
++        'phys': phys,
++        'prov': prov,
++        'hv': _hypervisor_rows(tab_group) if tab_group else [],
++        'totals': totals,
++    }
 diff --git a/openstack_dashboard/test/unit/test_static_assets.py b/openstack_dashboard/test/unit/test_static_assets.py
 new file mode 100644
-index 000000000..197e30a9c
+index 000000000..afb60727d
 --- /dev/null
 +++ b/openstack_dashboard/test/unit/test_static_assets.py
-@@ -0,0 +1,34 @@
+@@ -0,0 +1,48 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -143,21 +240,35 @@ index 000000000..197e30a9c
 +import unittest
 +
 +
++DASHBOARD_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__),
++                                              '..', '..'))
++MYCLOUD_ROOT = os.path.join(DASHBOARD_ROOT, 'themes', 'mycloud')
++
++
++def _read(*parts):
++    with open(os.path.join(*parts), encoding='utf-8') as f:
++        return f.read()
++
++
 +class StaticAssetTests(unittest.TestCase):
 +    def test_fa_spin_animation_is_defined(self):
-+        icons_scss = os.path.abspath(os.path.join(
-+            os.path.dirname(__file__),
-+            '..',
-+            '..',
-+            'static',
-+            'dashboard',
-+            'scss',
-+            'components',
-+            '_icons.scss'))
-+
-+        with open(icons_scss, encoding='utf-8') as scss:
-+            content = scss.read()
++        content = _read(DASHBOARD_ROOT, 'static', 'dashboard', 'scss',
++                        'components', '_icons.scss')
 +
 +        self.assertIn('.fa-spin {', content)
 +        self.assertIn('animation: fa-spin 2s infinite linear;', content)
 +        self.assertIn('@keyframes fa-spin', content)
++
++    def test_mycloud_sidebar_has_no_inline_script(self):
++        content = _read(MYCLOUD_ROOT, 'templates', 'horizon', 'common',
++                        '_sidebar.html')
++
++        self.assertNotIn('<script', content)
++        self.assertNotIn('<style', content)
++
++    def test_mycloud_js_is_static_and_bundled(self):
++        self.assertTrue(os.path.isfile(
++            os.path.join(MYCLOUD_ROOT, 'static', 'js', 'mycloud.js')))
++        scripts = _read(MYCLOUD_ROOT, 'templates', 'horizon', '_scripts.html')
++        self.assertIn('{% block custom_js_files %}', scripts)
++        self.assertIn('mycloud/js/mycloud.js', scripts)
