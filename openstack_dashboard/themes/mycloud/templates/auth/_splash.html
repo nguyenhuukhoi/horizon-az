@@ -1,0 +1,11 @@
+{% load branding themes %}
+
+{% comment %}
+  Login logo. Operators replace static/img/logo.svg of the theme (also used
+  by the top bar brand) to show their own mark.
+{% endcomment %}
+<div class="text-center mc-brand">
+  <span class="mc-logo-surface">
+    <img class="splash-logo mc-logo" src="{% themable_asset 'img/logo.svg' %}" alt="{% site_branding %}">
+  </span>
+</div>

@@ -1,0 +1,27 @@
+{% extends "auth/_login_form.html" %}
+{% load branding i18n %}
+
+{% comment %}
+  MyCloud login: only the header and footer blocks of Horizon's login form
+  are overridden, so the upstream form logic (hz-login-finder, field errors,
+  CSRF/logout/permission messages, SSO help, password_autocomplete and the
+  _login_form_footer.html hook) is kept. The look comes from _styles.scss and
+  the submit lock / show-password button from static/js/mycloud.js; their
+  labels are passed as data-* attributes.
+{% endcomment %}
+
+{% block login_header %}
+  <h3 class="login-title">{% site_branding %}</h3>
+  <p class="mc-login-subtitle">{% trans "Log in" %}</p>
+{% endblock %}
+
+{% block login_footer %}
+  <button id="loginBtn" type="submit" class="btn btn-primary mc-submit"
+          data-mc-busy-label="{% trans 'Signing in…' %}"
+          data-mc-show-label="{% trans 'Show password' %}"
+          data-mc-hide-label="{% trans 'Hide password' %}">
+    <span class="mc-spin" aria-hidden="true"></span>
+    <span class="mc-btn-label">{% trans "Sign In" %}</span>
+  </button>
+  <div class="clearfix"></div>
+{% endblock %}

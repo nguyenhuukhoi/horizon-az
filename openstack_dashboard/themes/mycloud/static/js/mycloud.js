@@ -1350,3 +1350,98 @@ window.addEventListener('beforeunload', function () {
     if (t.closest('#sidebar a.openstack-panel')) { close(); }
   });
 })();
+
+// MyCloud: login form (page and modal variants of Horizon's
+// auth/_login_form.html, see the theme's override). Blocks a second submit
+// and shows a spinner on the button, and adds a keyboard-accessible
+// show/hide password button. Labels come from data-* attributes on #loginBtn.
+(function () {
+  var FORM = 'form[action$="/auth/login/"]';
+  var EYE = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>';
+  var EYE_OFF = '<path d="M9.9 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4"/><path d="M6.3 6.3A17 17 0 0 0 2 12s3.5 7 10 7a9.8 9.8 0 0 0 4.1-.9"/><path d="M3 3l18 18"/>';
+
+  function label(form, name, fallback) {
+    var btn = form.querySelector('#loginBtn');
+    return (btn && btn.getAttribute(name)) || fallback;
+  }
+  function eyeSvg(paths) {
+    return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+  }
+  function revealDisabled() {
+    return !!(window.horizon && window.horizon.conf && window.horizon.conf.disable_password_reveal);
+  }
+  function addEye(form) {
+    if (revealDisabled() || form.querySelector('.mc-eye')) return;
+    var pw = form.querySelector('input[name="password"]');
+    if (!pw || pw.type !== 'password') return;
+    var show = label(form, 'data-mc-show-label', 'Show password');
+    var hide = label(form, 'data-mc-hide-label', 'Hide password');
+    var eye = document.createElement('button');
+    eye.type = 'button';
+    eye.className = 'mc-eye';
+    eye.setAttribute('aria-pressed', 'false');
+    eye.setAttribute('aria-label', show);
+    eye.innerHTML = eyeSvg(EYE_OFF);
+    pw.insertAdjacentElement('afterend', eye);
+    pw.classList.add('mc-pw');
+    form.classList.add('mc-has-eye');
+    eye.addEventListener('click', function () {
+      // Look the field up again: Horizon's own reveal helper may have
+      // replaced the input element.
+      var field = form.querySelector('input[name="password"]');
+      if (!field) return;
+      var reveal = field.type === 'password';
+      field.type = reveal ? 'text' : 'password';
+      eye.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+      eye.setAttribute('aria-label', reveal ? hide : show);
+      eye.innerHTML = eyeSvg(reveal ? EYE : EYE_OFF);
+    });
+  }
+  function setBusy(form, busy) {
+    var btn = form.querySelector('#loginBtn');
+    if (busy) form.setAttribute('data-mc-submitting', '1');
+    else form.removeAttribute('data-mc-submitting');
+    if (!btn) return;
+    var text = btn.querySelector('.mc-btn-label');
+    if (text) {
+      if (!btn.hasAttribute('data-mc-idle-label')) btn.setAttribute('data-mc-idle-label', text.textContent);
+      text.textContent = busy ? label(form, 'data-mc-busy-label', text.textContent) :
+                                btn.getAttribute('data-mc-idle-label');
+    }
+    btn.classList.toggle('mc-busy', busy);
+    btn.disabled = busy;
+    if (busy) btn.setAttribute('aria-busy', 'true');
+    else btn.removeAttribute('aria-busy');
+  }
+
+  // Delegated, so the login modal (loaded later) is handled too.
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form.matches || !form.matches(FORM)) return;
+    if (form.getAttribute('data-mc-submitting') === '1') { e.preventDefault(); return; }
+    if (e.defaultPrevented) return;
+    setBusy(form, true);
+  });
+  // Belt-and-braces: swallow clicks on a button whose form is submitting.
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('#loginBtn') : null;
+    if (btn && btn.form && btn.form.getAttribute('data-mc-submitting') === '1') e.preventDefault();
+  }, true);
+  // Back/forward cache: a restored page must not stay locked.
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    var forms = document.querySelectorAll(FORM);
+    for (var i = 0; i < forms.length; i++) setBusy(forms[i], false);
+  });
+
+  function run() {
+    var forms = document.querySelectorAll(FORM);
+    for (var i = 0; i < forms.length; i++) addEye(forms[i]);
+  }
+  function init() {
+    run();
+    if (window._mcUtil) window._mcUtil.onMutate(run);
+  }
+  if (document.readyState !== 'loading') init();
+  else document.addEventListener('DOMContentLoaded', init);
+})();
