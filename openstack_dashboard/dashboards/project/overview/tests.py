@@ -25,6 +25,7 @@ from django import template
 from django.test.utils import override_settings
 from django.urls import reverse
 from django.utils import timezone
+from django.utils import translation
 
 from openstack_dashboard import api
 from openstack_dashboard.test import helpers as test
@@ -591,14 +592,18 @@ class MyCloudOverviewTemplateTests(test.TestCase):
         # Same tag libraries and builtins as the configured Django backend
         # (a bare Engine knows none of the installed apps' libraries), with
         # the MyCloud template directory searched first.
+        # The assertions compare English strings ("No limit", "Not assigned",
+        # the partial-data warnings), so the locale is pinned to English
+        # whatever LANGUAGE_CODE the test settings use.
         configured = template.engines['django'].engine
         engine = template.Engine(
             dirs=[os.path.abspath(MYCLOUD_TEMPLATES)] + list(configured.dirs),
             app_dirs=True,
             libraries=configured.libraries,
             builtins=configured.builtins)
-        return engine.get_template(template_name).render(
-            template.Context(context))
+        with translation.override('en'):
+            return engine.get_template(template_name).render(
+                template.Context(context))
 
     def test_unlimited_quota_has_no_meter(self):
         inf = float('inf')
@@ -670,6 +675,33 @@ class MyCloudOverviewTemplateTests(test.TestCase):
         self.assertIn('/ 1000', rows[0])
         self.assertEqual(4, rows[0].count('scaleX('))
 
+    def test_az_columns_follow_type_not_input_order(self):
+        # Volume section first and every chart list reversed: each cell must
+        # still land in its own column with its own value.
+        az_charts = [{'zone': 'az-1',
+                      'charts': [{'title': 'Volume',
+                                  'charts': [_chart('gigabytes', 30, 1000)]},
+                                 {'title': 'Compute',
+                                  'charts': [_chart('ram', 1024, 51200),
+                                             _chart('cores', 4, 20),
+                                             _chart('instances', 2, 10)]}],
+                      'types': ['gigabytes', 'ram', 'cores', 'instances']}]
+        row = self._az_rows(self._render_az(az_charts))[0]
+        cells = {}
+        for part in row.split('data-mc-az-col="')[1:]:
+            col, rest = part.split('"', 1)
+            cells[col] = rest.split('<span class="mc-az-val">')[1].split(
+                '</span></span>')[0]
+        self.assertEqual(['instances', 'cores', 'ram', 'gigabytes'],
+                         list(cells))
+        self.assertEqual('2 <span class="mc-quota-den">/ 10',
+                         cells['instances'])
+        self.assertEqual('4 <span class="mc-quota-den">/ 20', cells['cores'])
+        self.assertEqual('1024 <span class="mc-quota-den">/ 51200',
+                         cells['ram'])
+        self.assertEqual('30 <span class="mc-quota-den">/ 1000',
+                         cells['gigabytes'])
+
     def test_az_missing_service_shows_dash_not_zero(self):
         # Cinder disabled: no volume chart for the AZ.
         az_charts = [{'zone': 'az-1',
@@ -696,14 +728,16 @@ class MyCloudOverviewTemplateTests(test.TestCase):
         self.assertNotIn('/ inf', row)
 
     def test_az_unassigned_bucket_is_last_and_muted(self):
-        az_charts = [{'zone': 'az-1',
-                      'charts': [{'title': 'Compute',
-                                  'charts': [_chart('cores', 1, 20)]}],
-                      'types': ['cores']},
-                     {'zone': None,
-                      'charts': [{'title': 'Compute',
-                                  'charts': [_chart('cores', 2, 20)]}],
-                      'types': ['cores']}]
+        # The aggregation hands the unassigned bucket over FIRST; the chart
+        # builder must still put it after the named zones.
+        usage_by_az = {None: {'cores': 2}, 'az-1': {'cores': 1}}
+        errors = {'compute': False, 'volume': False}
+        limits = {'cores': {'used': 3, 'quota': 20}}
+        with mock.patch.object(az_usage, 'get_az_usage',
+                               return_value=(usage_by_az, errors)):
+            az_charts, _errors = az_usage.build_az_charts(
+                mock.sentinel.request, limits)
+        self.assertEqual(['az-1', None], [az['zone'] for az in az_charts])
         rows = self._az_rows(self._render_az(az_charts))
         self.assertEqual(2, len(rows))
         self.assertIn('az-1', rows[0])

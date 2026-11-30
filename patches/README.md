@@ -231,3 +231,22 @@ bản upstream — theme chỉ thêm CSS theo id form upstream, không override 
    (vá spinner sau khi lên Font Awesome 6; chỉ bỏ khi đã kiểm spinner của theme default
    vẫn quay).
 2. Panel usage theo AZ ở Project Overview — chỉ hiện khi bật `OVERVIEW_SHOW_AZ_USAGE`.
+
+---
+
+## 7. Hạn chế đã biết của theme (giữ DOM upstream)
+
+Theme chỉ đổi CSS / template override / decorator JS, không đổi DOM của widget
+upstream. Vì vậy còn các hạn chế sau:
+
+- **Themable radio** (`horizon/common/fields/_themable_radiobutton.html`): upstream ẩn
+  `input[type=radio]` bằng `display: none` rồi vẽ nút tròn trên `label`. Theme vẽ lại
+  nút tròn (viền control, chọn = accent), nhưng input bị ẩn không nhận focus nên
+  **không có vòng focus-visible** cho nhóm radio này; muốn có phải sửa template
+  upstream (input ẩn kiểu visually-hidden thay cho `display: none`).
+- **User Data trong trang chi tiết Instance**
+  (`project/instances/templates/instances/_detail_overview.html`): giá trị nằm trong
+  một `<dd>` thường, không class/id riêng. Không có selector ổn định để giới hạn chiều
+  cao + cuộn riêng ô này (chọn theo vị trí hay theo chữ dịch của `<dt>` đều dễ gãy),
+  nên theme chỉ cho chữ xuống dòng (`overflow-wrap: anywhere` cho mọi `dd`), không
+  đặt `max-height`.

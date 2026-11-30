@@ -39,7 +39,8 @@ $mc-surface:      #fff;
 $mc-surface-2:    #f8fafc;
 $mc-row-alt:      #fafbfc;   // even table rows
 $mc-border:       #e2e8f0;
-$mc-border-ctl:   #94a3b8;   // form controls, outline buttons (~2.9:1 on white)
+$mc-border-ctl:   #94a3b8;   // form controls, outline buttons (2.56:1 on white:
+                             // below 3:1, so never the only cue of a control)
 $mc-border-hover: #64748b;
 $mc-divider:      #eef2f7;   // low-emphasis row divider, meter track
 
@@ -112,6 +113,7 @@ $mc-fs-body:     13px;   // 400  body, table cells
 $mc-fs-caption:  12px;   //      captions, counts, help text
 $mc-fs-overline: 11px;   // 700  uppercase overlines, column labels
 $mc-fs-lead:     14px;   //      empty-state message, sidebar links
+$mc-fs-metric:   20px;   // 700  usage-summary period totals
 $mc-fw-bold:     700;
 $mc-fw-semi:     600;
 
@@ -239,6 +241,13 @@ $label-info-bg:    $mc-info-fg;
 $label-warning-bg: $mc-warn-solid;
 $label-danger-bg:  $mc-err-fg;
 $label-color:      $mc-on-accent;
+
+// ----- Badges (counts, e.g. the transfer-table "Available" count) -----
+// Neutral pill: $mc-neutral-fg on $mc-neutral-bg (6.9:1); the Bootstrap
+// default is white on #bbbbbb (1.92:1).
+$badge-color:         $mc-neutral-fg;
+$badge-bg:            $mc-neutral-bg;
+$badge-border-radius: $mc-radius-pill;
 
 // ----- Tables -----
 $table-cell-padding: 9px;

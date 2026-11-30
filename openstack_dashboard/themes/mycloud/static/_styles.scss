@@ -1337,7 +1337,7 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
 }
 
 .badge {
-  border-radius: 20px;
+  border-radius: $mc-radius-pill;
   font-weight: 600;
 }
 
@@ -1694,56 +1694,6 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   .mc-panel-body { padding: 18px; }
 }
 
-// Four AZ cards per row (was an Overview-only inline <style>).
-.mc-az-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-@media (max-width: 1200px) {
-  .mc-az-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 800px) {
-  .mc-az-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.mc-az-card {
-  border: 1px solid $mc-border;
-  border-radius: $mc-radius-card;
-  padding: 16px 16px 18px;
-
-  .mc-az-h {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 12px;
-  }
-
-  .mc-az-name-inline {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 14px;
-    color: $mc-text;
-  }
-
-  .mc-az-group {
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    color: $mc-text-muted;
-    margin: 12px 0 8px;
-  }
-}
-
 .mc-meter-row {
   margin: 9px 0;
 
@@ -1917,7 +1867,7 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
     border-bottom: 2px solid transparent !important;
     border-radius: 0;
     background: transparent !important;
-    color: $mc-text-muted;
+    color: $mc-text-2;    // on $mc-bg: muted is 4.34:1, text-2 passes (amendment H)
     font-size: 14px;
     font-weight: 600;
     padding: 10px 14px;
@@ -4368,8 +4318,8 @@ a.btn-launch,
 .mc-region-pill .dropdown-menu li > a:focus,
 .mc-topbar-right .dropdown-menu li > a:hover,
 .mc-topbar-right .dropdown-menu li > a:focus,
-.user-menu .dropdown-menu li > a:hover,
-.user-menu .dropdown-menu li > a:focus {
+.user-menu .dropdown-menu li > a:not(.dropdown-selected):hover,
+.user-menu .dropdown-menu li > a:not(.dropdown-selected):focus {
   background-color: $mc-bg !important;
   color: $mc-text !important;
 }
@@ -6509,11 +6459,36 @@ input[type="radio"] {
 
 // Usage summary (upstream _usage_summary.html): keep the date form, the five
 // metrics and the CSV action where upstream puts them; only card the metrics.
+// Admin › Overview (admin/overview/templates/overview/usage.html) includes the
+// same upstream partial without the theme's .mc-panel: card its
+// .usage_info_wrapper (date form + the five metrics) the same way, the
+// "Usage Summary" heading above it as a section title, #date_form unmoved.
+#content_body .usage_info_wrapper {
+  margin-bottom: $mc-section-gap;
+  padding: 18px;
+  background: $mc-surface;
+  border: 1px solid $mc-border;
+  border-radius: $mc-radius-card;
+  box-shadow: $mc-shadow-card;
+}
+#content_body .mc-usage-summary .usage_info_wrapper {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#content_body .usage_info_wrapper #date_form .help-block {
+  color: $mc-text-muted;
+}
+#content_body .quota-dynamic > .quota-heading,
 .mc-usage-summary .quota-heading {
   margin: 0 0 12px;
   font-size: $mc-fs-section;
   font-weight: $mc-fw-bold;
 }
+#content_body .usage_info_wrapper #activity,
 .mc-usage-summary #activity {
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
@@ -6547,7 +6522,7 @@ input[type="radio"] {
   > dd {
     padding-bottom: 12px;
     color: $mc-text;
-    font-size: 20px;
+    font-size: $mc-fs-metric;
     font-weight: $mc-fw-bold;
     font-variant-numeric: tabular-nums;
   }
@@ -6830,9 +6805,35 @@ body.mc-ngdetail .page-header h1 {
   background: transparent;
 }
 
-// Settings / Change Password render as a static modal form inside the page:
-// the .modal-content is already a card; give its help column and footer the
-// modal treatment.
+// Settings / Change Password render horizon/common/_modal.html with
+// hide=False: the outer div is .static_page and the inner divs get NO
+// .modal-dialog / .modal-content class, so nothing draws a card. The theme
+// cards .static_page itself (not .workflow.static_page, whose _workflow.html
+// keeps its .modal-content), gives the header the card-header treatment and
+// keeps the help column / footer rules below. No overflow: hidden (a
+// ThemableSelect menu inside must not be clipped): the footer rounds its own
+// bottom corners instead.
+#content_body .static_page:not(.workflow) {
+  margin-bottom: $mc-section-gap;
+  background: $mc-surface;
+  border: 1px solid $mc-border;
+  border-radius: $mc-radius-card;
+  box-shadow: $mc-shadow-card;
+}
+#content_body .static_page:not(.workflow) .modal-header {
+  padding: 14px 20px;
+  border-bottom: 1px solid $mc-border;
+
+  .modal-title {
+    margin: 0;
+    color: $mc-text;
+    font-size: $mc-fs-section;
+    font-weight: $mc-fw-bold;
+  }
+}
+#content_body .static_page:not(.workflow) .modal-footer {
+  border-radius: 0 0 $mc-radius-card-inner $mc-radius-card-inner;
+}
 #content_body .static_page .modal-body > .row > .col-sm-6:last-child:not(:first-child):not(:has(.form-group)) {
   padding-top: 12px;
   padding-bottom: 12px;
@@ -7203,7 +7204,13 @@ body.mc-ngdetail .page-header h1 {
 }
 
 // Modal title on one line; the close / help buttons are never pushed out.
+// The Angular wizard title is an inline span.h4.modal-title (framework/
+// widgets/wizard/wizard.html) next to the floated close button: as a block
+// with overflow hidden it sits beside the float and gets a width to cut.
 .modal .modal-header .modal-title {
+  display: block;
+  min-width: 0;
+  flex: 1 1 auto;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -7227,4 +7234,128 @@ body.mc-ngdetail .page-header h1 {
 // its column (Angular tables get no ellipsis / title, amendment C).
 .ng-wizard .transfer-table .table > tbody > tr > td:not(.actions_column) {
   overflow-wrap: anywhere;
+}
+
+// =====================================================================
+//  Round-7 P3 coverage (16-FIX-SPEC-r8)
+// =====================================================================
+
+// Themable radio (horizon/common/fields/_themable_radiobutton.html): upstream
+// hides the input (display: none) and draws a Font Awesome circle on the label;
+// draw it like the theme checkbox instead — control border, accent when
+// checked. The hidden input cannot take focus, so no focus-visible ring is
+// possible here (upstream limitation, see patches/README.md).
+.themable-radio input[type=radio] + label::before {
+  content: "";
+  display: inline-block;
+  width: $mc-check-size;
+  height: $mc-check-size;
+  box-sizing: border-box;
+  border: 1.5px solid $mc-border-ctl;
+  border-radius: 50%;
+  background: $mc-surface;
+  font-family: inherit;
+  vertical-align: middle;
+}
+.themable-radio input[type=radio]:checked + label::before {
+  border: 5px solid $mc-accent;
+}
+.themable-radio input[type=radio][disabled] + label {
+  color: $mc-text-muted;
+  cursor: not-allowed;
+}
+
+// Theme picker (header/_theme_list.html inside the user menu): match the
+// user-menu item rule's structure (.user-menu .dropdown-menu li > a) so the
+// pill radius and the selected colours win; the user-menu hover rule skips
+// .dropdown-selected.
+.user-menu .dropdown-menu.theme-picker li > a.theme-picker-item {
+  margin: 2px 4px;
+  border: 1px solid $mc-border;
+  border-radius: $mc-radius-pill;
+}
+.user-menu .dropdown-menu.theme-picker li > a.theme-picker-item.dropdown-selected,
+.user-menu .dropdown-menu.theme-picker li > a.theme-picker-item.dropdown-selected:hover,
+.user-menu .dropdown-menu.theme-picker li > a.theme-picker-item.dropdown-selected:focus {
+  border-color: $mc-accent;
+  background-color: $mc-accent-soft;
+  color: $mc-accent-hover;
+}
+
+// bootstrap-datepicker popup (date form of Admin › Overview / usage pages,
+// horizon/common/_datepicker_form.html): the popup is appended to <body> as
+// div.datepicker.datepicker-dropdown.dropdown-menu.
+.datepicker.datepicker-dropdown.dropdown-menu {
+  padding: 6px;
+  border-color: $mc-border;
+  border-radius: $mc-radius-menu;
+  box-shadow: $mc-shadow-menu;
+  color: $mc-text-2;
+  font-size: $mc-fs-body;
+
+  table tr td,
+  table tr th {
+    border-radius: $mc-radius-sm;
+  }
+  table tr td.day:hover,
+  table tr td span:hover,
+  table tr th.prev:hover,
+  table tr th.next:hover,
+  table tr th.datepicker-switch:hover {
+    background: $mc-bg;
+    color: $mc-text;
+  }
+  table tr td.today {
+    background: $mc-accent-soft;
+    background-image: none;
+    color: $mc-accent-hover;
+  }
+  table tr td.active.day,
+  table tr td.active.day:hover,
+  table tr td span.active,
+  table tr td span.active:hover {
+    background: $mc-accent;
+    background-image: none;
+    color: $mc-on-accent;
+    text-shadow: none;
+  }
+  table tr td.old,
+  table tr td.new,
+  table tr td.disabled {
+    color: $mc-text-faint;
+  }
+}
+
+// Rickshaw legend (horizon.d3linechart.js; no in-tree panel uses it on
+// 2026.1, kept for plugins): upstream paints it white / #404040.
+.rickshaw_legend {
+  border: 1px solid $mc-border;
+  border-radius: $mc-radius-control;
+  background: $mc-surface;
+  color: $mc-text-2;
+
+  .action {
+    color: $mc-text-muted;
+  }
+}
+
+// Angular wizard step-list toggle (button.navbar-toggle.wizard-nav-toggle in
+// framework/widgets/wizard/wizard.html, shown below 768px): a standard
+// secondary button, touch height.
+.ng-wizard .wizard-nav-toggle {
+  min-height: $mc-touch-h;
+  margin: 8px 0;
+  padding: 0 14px;
+  border: 1px solid $mc-border-ctl;
+  border-radius: $mc-radius-btn;
+  background: $mc-surface;
+  color: $mc-text-2;
+  font-weight: $mc-fw-semi;
+
+  &:hover,
+  &:focus {
+    border-color: $mc-border-hover;
+    background: $mc-surface-2;
+    color: $mc-text;
+  }
 }
