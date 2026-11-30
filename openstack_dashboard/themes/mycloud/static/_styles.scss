@@ -3512,8 +3512,8 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
   padding: 8px 12px !important;
   border: 1px solid $mc-border !important;
   border-bottom: 1px solid $mc-border !important;
-  border-radius: $mc-radius-card $mc-radius-card 0 0 !important;
-  background: $mc-surface;
+  border-radius: $mc-radius-menu $mc-radius-menu 0 0 !important;
+  background: $mc-surface-2;
   box-sizing: border-box;
 }
 
@@ -3522,7 +3522,7 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
   width: 100%;
   border: 1px solid $mc-border !important;
   border-top: 0 !important;
-  border-radius: 0 0 $mc-radius-card $mc-radius-card !important;
+  border-radius: 0 0 $mc-radius-menu $mc-radius-menu !important;
   background: $mc-surface !important;
   box-sizing: border-box;
 }
@@ -3553,7 +3553,7 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
 .ng-wizard .membership .members > ul.btn-group.last_stripe,
 .ng-wizard .membership .available_members > ul.btn-group.last_stripe {
   border-bottom: 0 !important;
-  border-radius: 0 0 $mc-radius-card-inner $mc-radius-card-inner !important;
+  border-radius: 0 0 ($mc-radius-menu - 1) ($mc-radius-menu - 1) !important;
 }
 
 .modal .membership .members > ul.btn-group:hover,
@@ -3587,10 +3587,10 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  width: 36px !important;
-  min-width: 36px !important;
-  height: 36px !important;
-  min-height: 36px !important;
+  width: $mc-btn-h-xs !important;
+  min-width: $mc-btn-h-xs !important;
+  height: $mc-btn-h-xs !important;
+  min-height: $mc-btn-h-xs !important;
   padding: 0 !important;
 }
 
@@ -3601,7 +3601,7 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
   padding: 8px 12px;
   border: 0;
   border-bottom: 0;
-  border-radius: 0 0 $mc-radius-card-inner $mc-radius-card-inner;
+  border-radius: 0 0 ($mc-radius-menu - 1) ($mc-radius-menu - 1);
   background: $mc-surface;
   box-sizing: border-box;
 }
@@ -4232,7 +4232,7 @@ a.btn-launch,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 40px;
+  min-height: $mc-btn-h;
   margin: 0;
   padding: 0 14px;
   border-radius: $mc-radius-pill !important;
@@ -6538,4 +6538,159 @@ input[type="radio"] {
     &.is-danger  { background: $mc-err; }
     &.is-neutral { background: $mc-neutral; }
   }
+}
+
+// =====================================================================
+//  §5 Modals, wizards, workflows, widgets (visual spec r2 §5 + amendment E)
+// =====================================================================
+
+// Help column. Django _modal_form.html renders the help text as the second
+// .col-sm-6 of .modal-body > .row (block modal-body-right); only a column
+// without form fields is treated as help. Angular forms use <help-panel>.
+.modal .modal-body > .row > .col-sm-6:last-child:not(:first-child):not(:has(.form-group)),
+.modal .help-panel {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  background: $mc-surface-2;
+  border-left: 1px solid $mc-border;
+  color: $mc-text-2;
+  font-size: $mc-fs-body;
+  line-height: 1.55;
+
+  h3,
+  h4 {
+    margin: 0 0 8px;
+    color: $mc-text-muted;
+    font-size: $mc-fs-overline;
+    font-weight: $mc-fw-bold;
+    letter-spacing: .04em;
+    line-height: 16px;
+    text-transform: uppercase;
+  }
+
+  p { margin: 0 0 10px; }
+}
+
+// Angular wizard step list: a numbered circle before every visible step.
+// Hidden steps (ng-show -> .ng-hide, display:none) do not count. No
+// "completed" check mark (amendment E); the required marker stays.
+.ng-wizard .wizard-nav > ul {
+  counter-reset: mc-step;
+}
+.ng-wizard .wizard-nav > ul > li {
+  counter-increment: mc-step;
+}
+.ng-wizard .wizard-nav > ul > li > a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: $mc-radius-control;
+
+  &::before {
+    content: counter(mc-step);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    border: 1px solid $mc-border-ctl;
+    border-radius: 50%;
+    background: $mc-surface;
+    color: $mc-text-2;
+    font-size: $mc-fs-caption;
+    font-weight: $mc-fw-bold;
+    line-height: 1;
+  }
+}
+.ng-wizard .wizard-nav > ul > li.active > a::before {
+  border-color: $mc-on-accent;
+  background: $mc-on-accent;
+  color: $mc-accent;
+}
+
+// Transfer tables: compact rows, the Allocated list on a light surface and
+// the "Select one / many" hint as a muted caption.
+.ng-wizard .transfer-table .transfer-allocated {
+  background: $mc-surface-2;
+}
+.ng-wizard .transfer-table .transfer-heading .help-text {
+  color: $mc-text-muted;
+  font-size: $mc-fs-caption;
+}
+
+// Django workflow tabs (.workflow .modal-body > .nav.nav-pills): numbered
+// steps; a step with errors (.error) turns red, .required keeps its "*".
+// The tab bar sticks to the top of the scrolling modal body.
+.workflow .modal-body > .nav.nav-pills {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin-top: -8px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  background: $mc-surface;
+  counter-reset: mc-wf-step;
+
+  > li {
+    counter-increment: mc-wf-step;
+  }
+
+  > li > a::before {
+    content: counter(mc-wf-step);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+    border: 1px solid $mc-border-ctl;
+    border-radius: 50%;
+    color: $mc-text-2;
+    font-size: $mc-fs-caption;
+    font-weight: $mc-fw-bold;
+    line-height: 1;
+  }
+
+  > li.active > a::before {
+    border-color: $mc-on-accent;
+    color: $mc-on-accent;
+  }
+
+  > li.error > a {
+    color: $mc-err-fg;
+  }
+
+  > li.error > a::before {
+    border-color: $mc-err;
+    background: $mc-err;
+    color: $mc-on-accent;
+  }
+}
+
+// Membership widget: two outlined columns, header on surface-2.
+.modal .membership .members_title,
+.ng-wizard .membership .members_title {
+  color: $mc-text;
+  font-weight: $mc-fw-bold;
+}
+.modal .membership .member,
+.ng-wizard .membership .member {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// Metadata tree: groups, inline values and descriptions on the token scale.
+.ng-wizard .metadata-tree .list-group-item {
+  border-color: $mc-border;
+}
+.ng-wizard .metadata-tree .list-group-item .help-block,
+.ng-wizard .metadata-tree .metadata-tree-item .help-block {
+  margin: 4px 0 0;
+  color: $mc-text-muted;
+  font-size: $mc-fs-caption;
+}
+.ng-wizard .metadata-tree .form-control {
+  border-radius: $mc-radius-control;
 }
