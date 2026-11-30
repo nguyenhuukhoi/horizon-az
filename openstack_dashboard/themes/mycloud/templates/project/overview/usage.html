@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% trans "Overview" %}{% endblock %}
+
+{% block css %}
+{{ block.super }}
+<style>
+  #sidebar #sidebar-accordion {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    padding: 4px 10px 24px !important;
+  }
+
+  #sidebar .panel {
+    margin: 0 !important;
+  }
+
+  #sidebar .panel > a,
+  #sidebar .list-group .list-group-item,
+  #sidebar .list-group > a.list-group-item {
+    margin: 2px 0 !important;
+    padding: 8px 12px !important;
+    border-radius: 8px !important;
+  }
+
+  #sidebar .openstack-dashboard > a {
+    padding: 16px 12px 6px !important;
+  }
+
+  #sidebar .openstack-panel-group > a {
+    margin: 4px 0 2px !important;
+    padding: 8px 12px !important;
+  }
+
+  .mc-topbar-pills {
+    padding: 0 !important;
+  }
+
+  .mc-topbar-pills .mc-ctx-pill > a.dropdown-toggle,
+  .mc-topbar-pills .mc-region-pill .mc-pill-static,
+  .mc-topbar-pills .mc-region-pill > a.dropdown-toggle {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    padding: 7px 13px !important;
+  }
+
+  .mc-topbar-pills .fa,
+  .mc-topbar-pills .mc-pill-icon {
+    font-size: 14px !important;
+  }
+
+  #content_body > .container-fluid {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  #content_body > .container-fluid > .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  #content_body > .container-fluid > .row > .col-xs-12 {
+    padding: 22px 26px 42px !important;
+  }
+
+  .mc-page-head {
+    margin-bottom: 16px !important;
+  }
+
+  .quota-dynamic.az-limit-summary,
+  .quota-dynamic.mc-quota-summary-wrap {
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .quota-dynamic.mc-key-stats {
+    overflow: visible !important;
+    padding-bottom: 4px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .mc-panel,
+  .mc-usage-table,
+  .mc-recent-panel {
+    margin-bottom: 16px !important;
+  }
+
+  .mc-quota-summary {
+    align-items: stretch !important;
+  }
+
+  .mc-quota-group {
+    height: 100% !important;
+  }
+
+  .mc-usage-table .table_wrapper,
+  .mc-usage-table .table-responsive {
+    box-shadow: none !important;
+    border: none !important;
+    margin-bottom: 0 !important;
+  }
+
+  .mc-key-stats .mc-stat--key,
+  .mc-panel,
+  .mc-usage-table,
+  .mc-recent-panel {
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 12px rgba(15, 23, 42, .06) !important;
+  }
+
+  .mc-key-stats .mc-stat--key {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
+  .mc-key-stats .mc-stat--key:hover,
+  .mc-key-stats .mc-stat--key:focus,
+  .mc-key-stats .mc-stat--key:active {
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 12px rgba(15, 23, 42, .06) !important;
+    transform: none !important;
+  }
+
+  .mc-az-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  .mc-quota-row {
+    grid-template-columns: minmax(128px, 160px) minmax(170px, 1fr) max-content !important;
+    gap: 14px !important;
+    padding: 10px 0 !important;
+  }
+
+  .mc-quota-group {
+    padding: 2px 18px 10px !important;
+  }
+
+  .mc-quota-val {
+    min-width: 64px !important;
+    text-align: right !important;
+  }
+
+  @media (max-width: 1200px) {
+    .mc-az-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+  }
+
+  @media (max-width: 800px) {
+    #content_body > .container-fluid > .row > .col-xs-12 {
+      padding: 18px 18px 42px !important;
+    }
+
+    .mc-az-grid {
+      grid-template-columns: 1fr !important;
+    }
+  }
+
+  @media (max-width: 520px) {
+    #content_body > .container-fluid > .row > .col-xs-12 {
+      padding: 14px 12px 34px !important;
+    }
+
+    .mc-quota-row {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block breadcrumb_nav %}{% endblock %}
+
+{% block page_header %}
+<div class="mc-page-crumb"><strong>{% trans "Project" %}</strong> / {% trans "Overview" %}</div>
+<div class="mc-page-head">
+  <div>
+    <h1 class="mc-page-title">{% trans "Overview" %}</h1>
+  </div>
+  <div class="mc-page-actions">
+    <a href="#"
+       ng-controller="LaunchInstanceModalController as modal"
+       ng-click="$event.preventDefault(); modal.openLaunchInstanceWizard({successUrl: '{% url 'horizon:project:instances:index' %}'})"
+       class="btn btn-primary mc-launch-btn btn-launch">
+      <svg class="mc-act-ic" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
+           stroke-linejoin="round" aria-hidden="true">
+        <rect width="20" height="8" x="2" y="2" rx="2" ry="2"/>
+        <rect width="20" height="8" x="2" y="14" rx="2" ry="2"/>
+        <line x1="6" x2="6.01" y1="6" y2="6"/>
+        <line x1="6" x2="6.01" y1="18" y2="18"/>
+      </svg>
+      {% trans "Launch Instance" %}
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block main %}
+  {% include "horizon/common/_limit_summary.html" %}
+  {% include "horizon/common/_az_limit_summary.html" %}
+  {% include "horizon/common/_quota_summary.html" %}
+
+  {% if simple_tenant_usage_enabled %}
+  <div class="mc-usage-table">
+    <div class="mc-usage-table-head">
+      <span class="mc-usage-table-title">{% trans "Recent Instances" %}</span>
+      <a href="{% url 'horizon:project:instances:index' %}" class="btn btn-default btn-sm mc-btn-ghost">{% trans "View All" %}</a>
+    </div>
+    {{ table.render }}
+  </div>
+  {% endif %}
+{% endblock %}

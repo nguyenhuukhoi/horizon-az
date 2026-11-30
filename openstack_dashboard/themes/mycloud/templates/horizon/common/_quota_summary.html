@@ -1,0 +1,55 @@
+{% comment %}
+  MyCloud v2 - Limit Summary panel.
+  Render Horizon quota sections as 3-column usage rows:
+  name | meter | used/limit.
+{% endcomment %}
+{% load i18n horizon %}
+
+{% spaceless %}
+<div class="quota-dynamic mc-quota-summary-wrap">
+  <div class="mc-panel">
+    <div class="mc-panel-head">
+      <div>
+        <h2 class="mc-panel-title">{% trans "Limit Summary" %}</h2>
+      </div>
+    </div>
+    <div class="mc-panel-body">
+      <div class="mc-quota-summary">
+        {% for section in charts %}
+          {% if section.charts %}
+            <div class="mc-quota-group">
+              <div class="mc-quota-head">{{ section.title }}</div>
+              {% for chart in section.charts %}
+                {% quotapercent chart.used chart.quota as pct %}
+                <div class="mc-quota-row">
+                  <span class="mc-quota-name" title="{{ chart.name }}">
+                    {% if chart.type == "ram" %}
+                      {% trans "RAM (GB)" %}
+                    {% elif chart.type == "gigabytes" %}
+                      {% trans "Storage (GB)" %}
+                    {% elif chart.type == "security_group_rule" %}
+                      {% trans "SG Rules" %}
+                    {% else %}
+                      {{ chart.name }}
+                    {% endif %}
+                  </span>
+                  <div class="mc-meter">
+                    <i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i>
+                  </div>
+                  <span class="mc-quota-val">
+                    {% if chart.type == "gigabytes" %}
+                      {{ chart.used|floatformat:0 }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota|floatformat:0 }} GB</span>{% else %} GB{% endif %}
+                    {% else %}
+                      {{ chart.used_display }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota_display }}</span>{% endif %}
+                    {% endif %}
+                  </span>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endspaceless %}
