@@ -1038,8 +1038,9 @@ button.mc-create-btn {
   }
 }
 
-// Clamp the magic-search bar to the same 38px row as the buttons.
-// Use min-height too in case the theme's $input-height-base is taller.
+// The magic-search bar is one $mc-search-h row like the toolbar buttons, but
+// only as a minimum: with several facet chips upstream's .search-main-area
+// wraps (flex-wrap) and the bar grows instead of clipping the chips.
 #content_body .hz-magic-search-bar {
   .magic-search-bar { margin: 0 !important; }
   .magic-search-bar,
@@ -1049,7 +1050,7 @@ button.mc-create-btn {
   .input-group-btn > button,
   .form-control,
   .magic-search,
-  .search-bar { height: $mc-search-h !important; min-height: $mc-search-h !important; max-height: $mc-search-h !important; }
+  .search-bar { height: auto !important; min-height: $mc-search-h !important; }
   // round the outer ends only (handles both with/without the settings cog)
   .input-group > :first-child { border-radius: $mc-radius-control 0 0 $mc-radius-control; }
   .input-group > :last-child { border-radius: 0 $mc-radius-control $mc-radius-control 0; }
@@ -3897,16 +3898,16 @@ body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-input:focus,
 // Metadata tree + buttons (a.btn.btn-primary.btn-xs in list items): square icon button.
 .ng-wizard .metadata-tree .list-group-item .btn.btn-primary,
 .ng-wizard .metadata-tree .input-group-btn .btn.btn-primary {
-  width: 36px !important; min-width: 36px !important;
-  height: 36px !important; min-height: 36px !important;
+  width: var(--mc-tr-size, #{$mc-btn-h}) !important; min-width: var(--mc-tr-size, #{$mc-btn-h}) !important;
+  height: var(--mc-tr-size, #{$mc-btn-h}) !important; min-height: var(--mc-tr-size, #{$mc-btn-h}) !important;
   padding: 0 !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
 }
 // Metadata tree remove buttons (a.btn.btn-default with fa-minus inside): red circle.
 .ng-wizard .metadata-tree .input-group-btn > .btn.btn-default,
 .ng-wizard .metadata-tree .metadata-tree-item-button {
-  width: 36px !important; min-width: 36px !important;
-  height: 36px !important; min-height: 36px !important;
+  width: var(--mc-tr-size, #{$mc-btn-h}) !important; min-width: var(--mc-tr-size, #{$mc-btn-h}) !important;
+  height: var(--mc-tr-size, #{$mc-btn-h}) !important; min-height: var(--mc-tr-size, #{$mc-btn-h}) !important;
   padding: 0 !important; border-radius: $mc-radius-pill !important;
   display: inline-flex !important; align-items: center !important; justify-content: center !important;
   background: var(--mc-tr-bg) !important; border-color: var(--mc-tr-border) !important;
@@ -4035,14 +4036,18 @@ a.btn-launch,
 .modal select.form-control:not([multiple]),
 .ng-wizard select.form-control:not([multiple]),
 .workflow.static_page select.form-control:not([multiple]) {
-  border: 1px solid $mc-border-ctl !important;
+  border-width: 1px;
+  border-style: solid;
+  border-color: $mc-border-ctl;
 }
 
 .modal select.form-control:not([multiple]):focus,
 .ng-wizard select.form-control:not([multiple]):focus,
 .workflow.static_page select.form-control:not([multiple]):focus {
-  border-color: $mc-accent !important;
+  border-color: $mc-accent;
 }
+// (Validation colours for these selects follow the hover rule further down,
+// so error / success win over the base, focus and hover colours.)
 
 // ThemableSelectWidget hides the native <select> and renders this wrapper.
 // Draw the outlined-field ring above its button so every edge remains visible
@@ -4071,6 +4076,19 @@ a.btn-launch,
 .ng-wizard .form-group .themable-select.form-control:focus-within::after,
 .ng-wizard .form-group .themable-select.form-control.open::after {
   border: 2px solid $mc-accent;
+}
+
+// Validation state on the drawn ring: .has-error / .has-success sit on the
+// .form-group itself (horizon/common/_form_field.html, Angular ng-class), so
+// these selectors outrank the base / focus rings above (0,5,1 > 0,4,1 and
+// equal to the focus ring but later): the colour wins, focus keeps 2px.
+.modal .form-group.has-error .themable-select.form-control::after,
+.ng-wizard .form-group.has-error .themable-select.form-control::after {
+  border-color: $mc-err;
+}
+.modal .form-group.has-success .themable-select.form-control::after,
+.ng-wizard .form-group.has-success .themable-select.form-control::after {
+  border-color: $mc-ok;
 }
 
 .modal .form-group .themable-select.form-control > .btn,
@@ -4176,7 +4194,20 @@ a.btn-launch,
 }
 .modal .form-group select.form-control:hover,
 .ng-wizard .form-group select.form-control:hover {
-  border-color: $mc-border-hover !important;
+  border-color: $mc-border-hover;
+}
+// Native selects in a field with a validation state (Create Volume, Launch
+// Instance …): same specificity as the hover rule (0,4,1), placed after it,
+// above the base (0,3,1) and focus (0,4,1) colours.
+.modal .has-error select.form-control:not([multiple]),
+.ng-wizard .has-error select.form-control:not([multiple]),
+.workflow.static_page .has-error select.form-control:not([multiple]) {
+  border-color: $mc-err;
+}
+.modal .has-success select.form-control:not([multiple]),
+.ng-wizard .has-success select.form-control:not([multiple]),
+.workflow.static_page .has-success select.form-control:not([multiple]) {
+  border-color: $mc-ok;
 }
 .modal .form-group select.form-control option,
 .ng-wizard .form-group select.form-control option {
@@ -4839,11 +4870,12 @@ a.btn-launch,
 .modal .hz-magic-search-bar .input-group-btn > button,
 .modal .hz-magic-search-bar .form-control,
 .modal .hz-magic-search-bar .magic-search,
-.modal .hz-magic-search-bar .search-bar,
-.modal .hz-magic-search-bar .search-input {
-  height: $mc-search-h !important;
+.modal .hz-magic-search-bar .search-bar {
+  height: auto !important;
   min-height: $mc-search-h !important;
-  max-height: $mc-search-h !important;
+}
+.modal .hz-magic-search-bar .search-input {
+  height: $mc-search-h;
 }
 
 .modal .form-group.has-feedback > .form-control-feedback.fa-check,
@@ -6691,6 +6723,18 @@ input[type="radio"] {
     background: $mc-err;
     color: $mc-on-accent;
   }
+
+  // _workflow.html can render a step both active and in error (the entry
+  // step after a failed submit): light error container, dark error text
+  // ($mc-err-fg on $mc-err-bg ≈ 6.8:1), 1px error border; the red numbered
+  // marker above stays the error cue.
+  > li.active.error > a,
+  > li.active.error > a:hover,
+  > li.active.error > a:focus {
+    border: 1px solid $mc-err;
+    background: $mc-err-bg;
+    color: $mc-err-fg;
+  }
 }
 
 // Membership widget: two outlined columns, header on surface-2.
@@ -6938,6 +6982,36 @@ body.mc-ngdetail .page-header h1 {
   border-color: $mc-accent;
   color: $mc-on-accent;
 }
+// Angular tables have no .pagination list: hz-table-footer.html renders an
+// <st-pagination> element whose template (framework/widgets/table/
+// pagination.html) is span.spacer + span > a "Prev" / "Next". Give those
+// links the same 28px outlined button (44px on phones, below).
+[hz-table-footer] st-pagination a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: $mc-btn-h-xs;
+  min-height: $mc-btn-h-xs;
+  margin-left: 4px;
+  padding: 0 8px;
+  border: 1px solid $pagination-border;
+  border-radius: $mc-radius-sm;
+  background-color: $pagination-bg;
+  color: $mc-text-2;
+  cursor: pointer;
+  text-decoration: none;
+
+  &:hover,
+  &:focus {
+    border-color: $pagination-hover-border;
+    background-color: $pagination-hover-bg;
+    color: $pagination-hover-color;
+    text-decoration: none;
+  }
+}
+[hz-table-footer] st-pagination .spacer {
+  color: $mc-text-faint;
+}
 
 // Dropdown menus: 10px card, menu shadow, 6px items (item rules above),
 // destructive items red 600, dividers and headers on the tokens.
@@ -7032,6 +7106,32 @@ body.mc-ngdetail .page-header h1 {
     min-width: $mc-touch-h;
     height: $mc-touch-h;
     line-height: ($mc-touch-h - 2);
+  }
+  [hz-table-footer] st-pagination a {
+    min-width: $mc-touch-h;
+    min-height: $mc-touch-h;
+  }
+  // Magic-search: chip remove (a.remove in span.item) and the bar's clear
+  // button (a.magic-search-clear), magic-search.html.
+  #content_body .hz-magic-search-bar .search-main-area .item .remove,
+  .modal .hz-magic-search-bar .search-main-area .item .remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: $mc-touch-h;
+    min-height: $mc-touch-h;
+    margin: -8px -8px -8px 0;
+  }
+  #content_body .hz-magic-search-bar .search-bar .magic-search-clear,
+  .modal .hz-magic-search-bar .search-bar .magic-search-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: $mc-touch-h;
+    min-height: $mc-touch-h;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
   }
   .messages .alert .close {
     top: 0;
