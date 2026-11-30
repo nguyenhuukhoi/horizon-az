@@ -95,6 +95,10 @@ NG_TEMPLATE_CACHE_AGE = 2592000
 # 'key', 'label', 'path'
 AVAILABLE_THEMES = [
     (
+        'mycloud',
+        pgettext_lazy('Modern dark-sidebar theme', 'MyCloud'),
+        'themes/mycloud'
+    ), (
         'default',
         pgettext_lazy('Default style theme', 'Default'),
         'themes/default'
@@ -104,6 +108,9 @@ AVAILABLE_THEMES = [
         'themes/material'
     ),
 ]
+
+# Keep the upstream 'default' theme as the default look & feel.
+# 'mycloud' is only offered as a selectable option in the theme picker.
 
 # None means to Use AVAILABLE_THEMES as the default value.
 SELECTABLE_THEMES = None
@@ -267,6 +274,11 @@ OPENSTACK_CLOUDS_YAML_CUSTOM_TEMPLATE = ('project/api_access/'
 # until today (if set to None). This setting should be used to limit the amount
 # of data fetched by default when rendering the Overview panel.
 OVERVIEW_DAYS_RANGE = 1
+
+# Show per-availability-zone resource usage in the Project Overview panel.
+# Operators can set this to False to avoid the additional Nova/Cinder API calls
+# on this frequently-loaded page.
+OVERVIEW_SHOW_AZ_USAGE = True
 
 # Projects and users can have extra attributes as defined by keystone v3.
 # Horizon has the ability to display these extra attributes via this setting.
