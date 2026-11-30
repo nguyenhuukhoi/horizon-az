@@ -2374,7 +2374,7 @@ body.mc-spinner-modal-open .modal-backdrop {
 // secondary-action treatment. The X icon is injected by decorateCancel().
 .ng-wizard .modal-footer .btn.pull-left {
   height: auto !important;
-  min-height: $mc-btn-h !important;
+  min-height: var(--mc-tr-size, #{$mc-btn-h}) !important;   // 44px on phones, like Back/Next/Launch
   padding: 0 14px !important;
   gap: 8px;
   background: $mc-surface !important;
@@ -7133,6 +7133,29 @@ body.mc-ngdetail .page-header h1 {
 // no card conversion (amendment G). Touch targets reach 44px (amendment H).
 @media (max-width: 600px) {
   :root { --mc-tr-size: #{$mc-touch-h}; }
+
+  // Angular wizard footer (framework/widgets/wizard/wizard.html: Cancel
+  // .pull-left, Back .back, Next .next, Launch .finish): Cancel / Back /
+  // Next share the first row, the primary action takes the second row in
+  // full width, 8px apart — no stray float / inline-block gaps.
+  .ng-wizard .modal-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .ng-wizard .modal-footer > .btn {
+    margin: 0;
+  }
+  .ng-wizard .modal-footer > .btn.pull-left {
+    float: none;
+    margin-right: auto;
+  }
+  .ng-wizard .modal-footer > .btn.finish {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
 
   .modal .modal-header .close {
     width: $mc-touch-h;
