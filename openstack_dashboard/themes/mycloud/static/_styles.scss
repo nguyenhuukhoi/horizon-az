@@ -6356,3 +6356,186 @@ input[type="radio"] {
 #content_body .table_wrapper:has(table#application_credentials) {
   overflow-x: auto;
 }
+
+// =====================================================================
+//  §4 Overview, Hypervisors, AZ (visual spec r2 §4 + amendment D)
+// =====================================================================
+
+// KPI card: 6px meter under the number (finite quotas only — the template
+// renders no meter for an unlimited quota); badge % stays top-right.
+.mc-stat .mc-stat-meter {
+  height: 6px;
+  margin-top: 12px;
+}
+
+// Usage by AZ: a horizontal table, one row per AZ.
+.mc-az-table-wrap {
+  overflow-x: auto;
+}
+.mc-az-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+
+  > thead > tr > th {
+    padding: 0 12px 8px;
+    border-bottom: 1px solid $mc-border;
+    color: $mc-text-muted;
+    font-size: $mc-fs-overline;
+    font-weight: $mc-fw-bold;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-align: left;
+  }
+
+  > tbody > tr > th,
+  > tbody > tr > td {
+    padding: 10px 12px;
+    border-bottom: 1px solid $mc-divider;
+    vertical-align: middle;
+  }
+
+  > tbody > tr:last-child > th,
+  > tbody > tr:last-child > td {
+    border-bottom: 0;
+  }
+
+  .mc-az-name {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: $mc-text;
+    font-size: $mc-fs-body;
+    font-weight: $mc-fw-bold;
+  }
+
+  .mc-az-cell {
+    min-width: 120px;
+  }
+
+  .mc-az-val {
+    display: block;
+    margin-bottom: 5px;
+    color: $mc-text-2;
+    font-size: $mc-fs-body;
+    font-weight: $mc-fw-semi;
+    white-space: nowrap;
+  }
+
+  .mc-az-missing {
+    color: $mc-text-muted;
+  }
+
+  .mc-meter {
+    height: 6px;
+  }
+
+  // The "Not assigned" bucket is real usage without a zone: quieter row.
+  .mc-az-unassigned .mc-az-name {
+    color: $mc-text-muted;
+    font-weight: $mc-fw-semi;
+  }
+}
+
+// Usage summary (upstream _usage_summary.html): keep the date form, the five
+// metrics and the CSV action where upstream puts them; only card the metrics.
+.mc-usage-summary .quota-heading {
+  margin: 0 0 12px;
+  font-size: $mc-fs-section;
+  font-weight: $mc-fw-bold;
+}
+.mc-usage-summary #activity {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
+  margin: 16px 0 0;
+  border: 1px solid $mc-border;
+  border-radius: $mc-radius-card;
+  overflow: hidden;
+
+  > dt,
+  > dd {
+    float: none;
+    width: auto;
+    margin: 0;
+    padding: 0 16px;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  > dt {
+    padding-top: 12px;
+    color: $mc-text-muted;
+    font-size: $mc-fs-overline;
+    font-weight: $mc-fw-bold;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: normal;
+  }
+
+  > dd {
+    padding-bottom: 12px;
+    color: $mc-text;
+    font-size: 20px;
+    font-weight: $mc-fw-bold;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 767px) {
+    display: block;
+  }
+}
+
+// Hypervisors: 5–6 KPI cards (pCPU only when Placement reports it) on one
+// auto-fit grid, never hidden.
+.mc-hv-stats .mc-stat-grid,
+.mc-hv-stats.mc-key-stats .mc-stat-grid {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+@media (max-width: 900px) {
+  .mc-hv-stats .mc-stat-grid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .mc-hv-stats .mc-stat-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.mc-hv-ratio-note {
+  margin-top: 4px;
+  font-size: $mc-fs-caption;
+}
+
+// Meter legend under the host tables.
+.mc-hv-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0 0 $mc-section-gap;
+  padding: 0;
+  list-style: none;
+  color: $mc-text-2;
+  font-size: $mc-fs-caption;
+
+  > li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  i {
+    width: 18px;
+    height: 6px;
+    border-radius: $mc-radius-pill;
+
+    &.is-ok      { background: $mc-accent; }
+    &.is-warn    { background: $mc-warn; }
+    &.is-danger  { background: $mc-err; }
+    &.is-neutral { background: $mc-neutral; }
+  }
+}

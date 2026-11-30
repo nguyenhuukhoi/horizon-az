@@ -2,7 +2,8 @@
   MyCloud — Overview KPI stat cards (single row): Instances · vCPUs · RAM ·
   Storage. Charts are picked by chart.type (instances/cores/ram/gigabytes),
   never by position, so a missing service (e.g. Cinder disabled) only drops
-  its card. Unlimited quotas show "No limit" and no percentage.
+  its card. Unlimited quotas show "No limit" and no percentage or meter;
+  finite quotas get a 6px meter under the number (quotapercent).
   Icons are inline stroke SVG (no emoji) — coloured via .mc-ic-N.
 {% endcomment %}
 {% load i18n horizon %}
@@ -39,6 +40,10 @@
             {% endif %}
           </div>
           <div class="mc-stat-num">{{ chart.used_display }}</div>
+          {% if chart.quota|quotainf != '-1' %}
+            {% quotapercent chart.used chart.quota as pct %}
+            <div class="mc-meter mc-stat-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
+          {% endif %}
           <div class="mc-stat-label">
             {% if chart.type == "ram" %}{% trans "RAM" %}{% elif chart.type == "gigabytes" %}{% trans "Storage" %}{% else %}{{ chart.name }}{% endif %}{% if chart.quota|quotainf != '-1' %} / {{ chart.quota_display }}{% endif %}
           </div>

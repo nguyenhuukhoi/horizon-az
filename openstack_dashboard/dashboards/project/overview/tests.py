@@ -626,15 +626,113 @@ class MyCloudOverviewTemplateTests(test.TestCase):
         self.assertNotIn('Storage', html)
         self.assertNotIn('security_group_rule', html)
 
-    def test_az_without_drawable_chart_has_no_card(self):
+    def _render_az(self, az_charts, compute_error=False, volume_error=False):
+        partial = compute_error or volume_error
+        return self._render('horizon/common/_az_limit_summary.html',
+                            {'az_usage_enabled': True,
+                             'az_charts': az_charts,
+                             'az_usage_errors': {'compute': compute_error,
+                                                 'volume': volume_error},
+                             'az_usage_partial': partial})
+
+    def _az_rows(self, html):
+        # One <tr class="mc-az-row ..."> per availability zone.
+        return html.split('<tr class="mc-az-row')[1:]
+
+    def test_az_without_drawable_chart_has_no_row(self):
         az_charts = [{'zone': 'az-1',
                       'charts': [{'title': 'Volume',
                                   'charts': [_chart('volumes', 1, 10)]}],
                       'types': ['volumes']}]
-        html = self._render('horizon/common/_az_limit_summary.html',
-                            {'az_usage_enabled': True,
-                             'az_charts': az_charts,
-                             'az_usage_errors': {'compute': False,
-                                                 'volume': False},
-                             'az_usage_partial': False})
-        self.assertNotIn('mc-az-card', html)
+        html = self._render_az(az_charts)
+        self.assertEqual([], self._az_rows(html))
+
+    def test_az_table_columns_in_order(self):
+        az_charts = [{'zone': 'az-1',
+                      'charts': [{'title': 'Compute',
+                                  'charts': [_chart('instances', 2, 10),
+                                             _chart('cores', 4, 20),
+                                             _chart('ram', 1024, 51200)]},
+                                 {'title': 'Volume',
+                                  'charts': [_chart('gigabytes', 30, 1000)]}],
+                      'types': ['instances', 'cores', 'ram', 'gigabytes']}]
+        html = self._render_az(az_charts)
+        head = html.split('<thead>')[1].split('</thead>')[0]
+        cols = [part.split('"')[0]
+                for part in head.split('data-mc-az-col="')[1:]]
+        self.assertEqual(['instances', 'cores', 'ram', 'gigabytes'], cols)
+        rows = self._az_rows(html)
+        self.assertEqual(1, len(rows))
+        cells = [part.split('"')[0]
+                 for part in rows[0].split('data-mc-az-col="')[1:]]
+        self.assertEqual(['instances', 'cores', 'ram', 'gigabytes'], cells)
+        self.assertIn('az-1', rows[0])
+        self.assertIn('/ 1000', rows[0])
+        self.assertEqual(4, rows[0].count('scaleX('))
+
+    def test_az_missing_service_shows_dash_not_zero(self):
+        # Cinder disabled: no volume chart for the AZ.
+        az_charts = [{'zone': 'az-1',
+                      'charts': [{'title': 'Compute',
+                                  'charts': [_chart('instances', 1, 10),
+                                             _chart('cores', 2, 20),
+                                             _chart('ram', 512, 51200)]}],
+                      'types': ['instances', 'cores', 'ram']}]
+        row = self._az_rows(self._render_az(az_charts))[0]
+        volumes = row.split('data-mc-az-col="gigabytes"')[1]
+        self.assertIn('mc-az-missing', row)
+        self.assertTrue(volumes.lstrip('>').startswith('&mdash;'))
+        self.assertEqual(3, row.count('scaleX('))
+
+    def test_az_unlimited_quota_has_no_meter(self):
+        inf = float('inf')
+        az_charts = [{'zone': 'az-1',
+                      'charts': [{'title': 'Compute',
+                                  'charts': [_chart('cores', 6, inf)]}],
+                      'types': ['cores']}]
+        row = self._az_rows(self._render_az(az_charts))[0]
+        self.assertIn('No limit', row)
+        self.assertNotIn('scaleX(', row)
+        self.assertNotIn('/ inf', row)
+
+    def test_az_unassigned_bucket_is_last_and_muted(self):
+        az_charts = [{'zone': 'az-1',
+                      'charts': [{'title': 'Compute',
+                                  'charts': [_chart('cores', 1, 20)]}],
+                      'types': ['cores']},
+                     {'zone': None,
+                      'charts': [{'title': 'Compute',
+                                  'charts': [_chart('cores', 2, 20)]}],
+                      'types': ['cores']}]
+        rows = self._az_rows(self._render_az(az_charts))
+        self.assertEqual(2, len(rows))
+        self.assertIn('az-1', rows[0])
+        self.assertTrue(rows[1].startswith(' mc-az-unassigned'))
+        self.assertIn('Not assigned', rows[1])
+
+    def test_az_partial_data_keeps_rows_and_warning(self):
+        az_charts = [{'zone': 'az-1',
+                      'charts': [{'title': 'Compute',
+                                  'charts': [_chart('cores', 1, 20)]}],
+                      'types': ['cores']}]
+        html = self._render_az(az_charts, volume_error=True)
+        self.assertIn('Volume usage per availability zone is unavailable.',
+                      html)
+        self.assertNotIn('Compute usage per availability zone', html)
+        self.assertEqual(1, len(self._az_rows(html)))
+
+    def test_az_partial_without_rows_hides_empty_message(self):
+        html = self._render_az([], compute_error=True)
+        self.assertIn('Compute usage per availability zone is unavailable.',
+                      html)
+        self.assertNotIn('No availability zone usage data', html)
+
+    def test_kpi_meter_only_for_finite_quota(self):
+        inf = float('inf')
+        charts = [{'title': 'Compute',
+                   'charts': [_chart('instances', 3, 10),
+                              _chart('cores', 6, inf)]}]
+        html = self._render('horizon/common/_limit_summary.html',
+                            {'charts': charts})
+        self.assertEqual(1, html.count('mc-stat-meter'))
+        self.assertEqual(1, html.count('scaleX('))

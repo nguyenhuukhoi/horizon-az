@@ -10,6 +10,9 @@
   <div class="mc-page-head mc-hv-page-head">
     <div>
       <h1 class="mc-page-title">{% trans "Hypervisors" %}</h1>
+      {% if providers %}
+        <p class="mc-page-sub mc-hv-ratio-note">{% trans "vCPU and RAM compare usage with the committed capacity: physical total × allocation ratio." %}</p>
+      {% endif %}
     </div>
   </div>
 {% endblock %}
@@ -82,6 +85,12 @@
   <div class="mc-hv-tabs-shell">
     {{ tab_group.render }}
   </div>
+  <ul class="mc-hv-legend" aria-label="{% trans "Meter colours" %}">
+    <li><i class="is-ok"></i>{% trans "Under 75% used" %}</li>
+    <li><i class="is-warn"></i>{% trans "75% to 89% used" %}</li>
+    <li><i class="is-danger"></i>{% trans "90% or more used" %}</li>
+    <li><i class="is-neutral"></i>{% trans "Physical total (allocation ratio unknown)" %}</li>
+  </ul>
 
   {% mycloud_hv_data stats providers tab_group as mc_hv %}
 
