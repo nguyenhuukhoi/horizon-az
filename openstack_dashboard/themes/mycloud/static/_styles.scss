@@ -418,14 +418,14 @@ dl.dl-horizontal dt {
     }
 
     .dl-horizontal dt {
-      width: 160px;
+      width: 120px;
       color: $mc-text-muted;
       font-weight: 600;
       text-align: right;
     }
 
     .dl-horizontal dd {
-      margin-left: 178px;
+      margin-left: 136px;
       min-height: 20px;
       color: $mc-text;
       overflow-wrap: anywhere;
@@ -5079,12 +5079,12 @@ body {
 #content_body pre.logs {
   margin: 12px 0 0;
   padding: 16px 18px;
-  background: $mc-surface-2;
-  color: $mc-text;
-  border: 1px solid $mc-border;
+  background: $mc-code-bg;
+  color: $mc-code-fg;
+  border: 1px solid $mc-code-bg;
   border-radius: $mc-radius-card;
   box-shadow: $mc-shadow-card;
-  font-size: 13px;
+  font-size: $mc-fs-caption;
   line-height: 1.55;
   overflow-x: auto;
 }
@@ -6693,4 +6693,106 @@ input[type="radio"] {
 }
 .ng-wizard .metadata-tree .form-control {
   border-radius: $mc-radius-control;
+}
+
+// =====================================================================
+//  §6 Detail pages, Log / Console, Settings, Topology (visual spec r2 §6 +
+//  amendment F)
+// =====================================================================
+
+// Detail title: 22/700, wraps anywhere, at most two lines (full text stays
+// in the DOM).
+.page-header.detail-header .detail-title .h1,
+.page-header.detail-header .detail-title h1,
+body.mc-ngdetail .page-header h1 {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: $mc-fs-page;
+  font-weight: $mc-fw-bold;
+}
+
+// Definition lists: muted 120px labels (set above on the instance cards),
+// long values wrap instead of widening the card.
+#content_body dl.dl-horizontal dd,
+#content_body hz-resource-property-list dd {
+  overflow-wrap: anywhere;
+}
+#content_body hz-resource-property-list dt {
+  color: $mc-text-muted;
+  font-weight: $mc-fw-semi;
+}
+
+// Existing pre / code blocks (keys, user data, fingerprints): mono 12 on a
+// light surface, scrolling sideways instead of overflowing. The console log
+// (pre.logs, above) is the dark variant.
+#content_body pre:not(.logs) {
+  max-width: 100%;
+  padding: 10px 12px;
+  border: 1px solid $mc-border;
+  border-radius: $mc-radius-control;
+  background: $mc-surface-2;
+  color: $mc-text;
+  font-size: $mc-fs-caption;
+  line-height: 1.55;
+  overflow: auto;
+}
+#content_body code {
+  padding: 1px 5px;
+  border-radius: $mc-radius-sm;
+  background: $mc-bg;
+  color: $mc-text;
+  font-size: $mc-fs-caption;
+}
+#content_body pre code {
+  padding: 0;
+  background: transparent;
+}
+
+// Settings / Change Password render as a static modal form inside the page:
+// the .modal-content is already a card; give its help column and footer the
+// modal treatment.
+#content_body .static_page .modal-body > .row > .col-sm-6:last-child:not(:first-child):not(:has(.form-group)) {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  background: $mc-surface-2;
+  border-left: 1px solid $mc-border;
+  color: $mc-text-2;
+
+  h3 {
+    margin: 0 0 8px;
+    color: $mc-text-muted;
+    font-size: $mc-fs-overline;
+    font-weight: $mc-fw-bold;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+}
+#content_body .static_page .modal-footer {
+  --mc-btn-radius: #{$mc-radius-pill};
+  border-top: 1px solid $mc-border;
+  background: $mc-surface-2;
+}
+
+// Network Topology: both renderers (graph #topologyCanvasContainer, SVG
+// #topology_canvas) scroll inside a card; the Small/Normal and view toggles
+// read as one segmented control. Network colours stay upstream.
+#content_body #topologyCanvasContainer,
+#content_body #topology_canvas {
+  max-width: 100%;
+  border: 1px solid $mc-border;
+  border-radius: $mc-radius-card;
+  background: $mc-surface;
+  box-shadow: $mc-shadow-card;
+}
+#content_body #topologyCanvasContainer {
+  overflow: auto;
+}
+#content_body .toggle-view.btn-group > .btn.active,
+#content_body .btn-group[data-toggle="buttons"] > .btn.active {
+  background-color: $mc-accent-soft;
+  border-color: $mc-accent;
+  color: $mc-accent-hover;
 }
