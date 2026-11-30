@@ -47,6 +47,7 @@ def mycloud_i18n():
         'hv_memory_group': _("RAM (used / committed · reserved · ratio)"),
         'hv_pcpus_group': _("pCPUs (used / committed · reserved · ratio)"),
         'hv_placement_unavailable': _("Placement data unavailable"),
+        'hv_physical': _("physical"),
         'hv_ram': _("RAM"),
         'hv_reserved_ratio': _("reserved %(reserved)s · ratio %(ratio)s"),
         'hv_resource_providers': _("Resource Providers"),
@@ -93,7 +94,12 @@ _HYPERVISOR_FIELDS = ('memory_mb_used', 'memory_mb',
 
 
 def _hypervisor_rows(tab_group):
-    """Raw numbers of the rows shown in the Hypervisor tab's table."""
+    """Raw numbers of the rows shown in the Hypervisor tab's table.
+
+    The table data is loaded by TabView.get_context_data() (load_tab_data)
+    for preloaded tabs, and in any case by tab_group.render; the template
+    calls this tag after rendering the tab group so both paths are covered.
+    """
     try:
         table = tab_group.get_tab('hypervisor')._tables['hypervisors']
         hypervisors = table.data or []

@@ -15,7 +15,11 @@
 {% endblock %}
 
 {% block main %}
-  {% mycloud_hv_data stats providers tab_group as mc_hv %}
+  {% comment %}
+    Placement totals for the cards. The per-row data (mc_hv below) is built
+    after tab_group.render, once the Hypervisor table data is loaded.
+  {% endcomment %}
+  {% mycloud_hv_data stats providers as mc_hv_totals %}
   {% widthratio stats.vcpus_used stats.vcpus 100 as vcpu_pct %}
   {% widthratio stats.memory_mb_used stats.memory_mb 100 as ram_pct %}
   {% widthratio stats.local_gb_used stats.local_gb 100 as disk_pct %}
@@ -53,15 +57,15 @@
         <div class="mc-stat-num">{{ stats.local_gb_used|default:0|diskgbformat }}</div>
         <div class="mc-stat-label">{% trans "Local Disk Usage" %} / {{ stats.local_gb|default:0|diskgbformat }}</div>
       </div>
-      {% if mc_hv.totals.pcpus_capacity %}
-        {% widthratio mc_hv.totals.pcpus_used mc_hv.totals.pcpus_capacity 100 as pcpu_pct %}
+      {% if mc_hv_totals.totals.pcpus_capacity %}
+        {% widthratio mc_hv_totals.totals.pcpus_used mc_hv_totals.totals.pcpus_capacity 100 as pcpu_pct %}
         <div class="mc-stat mc-stat--key">
           <div class="mc-stat-top">
             <span class="mc-stat-ic mc-ic-5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v2"/> <path d="M12 2v2"/> <path d="M17 20v2"/> <path d="M17 2v2"/> <path d="M2 12h2"/> <path d="M2 17h2"/> <path d="M2 7h2"/> <path d="M20 12h2"/> <path d="M20 17h2"/> <path d="M20 7h2"/> <path d="M7 20v2"/> <path d="M7 2v2"/> <rect x="4" y="4" width="16" height="16" rx="2"/> <rect x="8" y="8" width="8" height="8" rx="1"/></svg></span>
             <span class="mc-trend is-ok">{{ pcpu_pct|default:0 }}%</span>
           </div>
-          <div class="mc-stat-num">{{ mc_hv.totals.pcpus_used|default:0|intcomma }}</div>
-          <div class="mc-stat-label">{% trans "pCPU Usage" %} / {{ mc_hv.totals.pcpus_capacity|intcomma }}</div>
+          <div class="mc-stat-num">{{ mc_hv_totals.totals.pcpus_used|default:0|intcomma }}</div>
+          <div class="mc-stat-label">{% trans "pCPU Usage" %} / {{ mc_hv_totals.totals.pcpus_capacity|intcomma }}</div>
         </div>
       {% endif %}
       <div class="mc-stat mc-stat--key">
@@ -78,6 +82,8 @@
   <div class="mc-hv-tabs-shell">
     {{ tab_group.render }}
   </div>
+
+  {% mycloud_hv_data stats providers tab_group as mc_hv %}
 
   {% comment %}
     Typed numbers for static/js/mycloud.js: physical totals drive the

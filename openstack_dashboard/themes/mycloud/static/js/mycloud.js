@@ -813,25 +813,40 @@ window.addEventListener('beforeunload', function () {
   }
   function pct(used, total) {
     if (!isNum(used) || !isNum(total) || total <= 0) return null;
-    return Math.max(0, Math.min(100, Math.round((used / total) * 100)));
+    return Math.max(0, Math.round((used / total) * 100));
   }
   function meterClass(value) {
     if (value >= 90) return 'is-danger';
     if (value >= 75) return 'is-warn';
     return 'is-ok';
   }
-  function meterBar(value) {
+  // neutral: the denominator is a physical total, not what the scheduler
+  // allows (allocation ratio unknown), so the meter is grey, not a warning.
+  function meterBar(value, neutral) {
     if (value === null) return '';
-    return '<div class="mc-meter"><i class="' + meterClass(value) +
-      '" style="transform:scaleX(' + (value / 100) + ')"></i></div>';
+    return '<div class="mc-meter"><i class="' + (neutral ? 'is-neutral' : meterClass(value)) +
+      '" style="transform:scaleX(' + (Math.min(value, 100) / 100) + ')"></i></div>';
   }
-  function meterHtml(usedText, totalText, value, cls, meta) {
+  function meterHtml(usedText, totalText, value, cls, meta, neutral) {
     return '<div class="' + cls + '">' +
       '<div class="mc-hv-meter-line"><span>' + esc(usedText) + ' / ' + esc(totalText) + '</span>' +
       '<span class="mc-hv-pct">' + (value === null ? NONE : value + '%') + '</span></div>' +
-      meterBar(value) +
+      meterBar(value, neutral) +
       (meta ? '<div class="mc-hv-provider-meta">' + esc(meta) + '</div>' : '') +
       '</div>';
+  }
+  // Hypervisor tab meter for an overcommittable resource (vCPU, RAM): the
+  // committed capacity (total x allocation ratio, from the host's Placement
+  // provider) is the denominator when known; otherwise the physical total,
+  // shown neutral with a "physical" note.
+  function capacityMeter(used, physical, committed, fmt) {
+    if (isNum(committed) && committed > 0) {
+      return meterHtml(fmt(isNum(used) ? used : 0), fmt(committed),
+                       pct(isNum(used) ? used : 0, committed), 'mc-hv-meter');
+    }
+    return meterHtml(fmt(isNum(used) ? used : 0), fmt(physical),
+                     pct(isNum(used) ? used : 0, physical), 'mc-hv-meter',
+                     t('hv_physical', 'physical'), true);
   }
 
   // th[data-mc-col] -> column index, for one table.
@@ -928,9 +943,10 @@ window.addEventListener('beforeunload', function () {
       var provider = providerForHost(hv ? hv.host : text(cells[cols.hostname]));
       var td = document.createElement('td');
       td.setAttribute('data-mc-vcpu', '1');
-      if (provider && isNum(provider.vcpus) && provider.vcpus > 0) {
-        td.innerHTML = meterHtml(fmtNum(provider.vcpus_used || 0), fmtNum(provider.vcpus),
-                                 pct(provider.vcpus_used || 0, provider.vcpus), 'mc-hv-meter');
+      if (provider && ((isNum(provider.vcpus_capacity) && provider.vcpus_capacity > 0) ||
+                       (isNum(provider.vcpus) && provider.vcpus > 0))) {
+        td.innerHTML = capacityMeter(provider.vcpus_used, provider.vcpus,
+                                     provider.vcpus_capacity, fmtNum);
       } else {
         td.textContent = NONE;
       }
@@ -971,8 +987,9 @@ window.addEventListener('beforeunload', function () {
       }
       // Without raw numbers for this row the localized text stays as is.
       if (hv && cells[memUsed]) {
-        cells[memUsed].innerHTML = meterHtml(fmtMB(hv.memory_mb_used), fmtMB(hv.memory_mb),
-                                             pct(hv.memory_mb_used, hv.memory_mb), 'mc-hv-meter');
+        var memProvider = providerForHost(hv.host);
+        cells[memUsed].innerHTML = capacityMeter(hv.memory_mb_used, hv.memory_mb,
+                                                 memProvider && memProvider.memory_mb_capacity, fmtMB);
       }
       if (hv && cells[diskUsed]) {
         cells[diskUsed].innerHTML = meterHtml(fmtGB(hv.local_gb_used), fmtGB(hv.local_gb),
@@ -1077,22 +1094,31 @@ window.addEventListener('beforeunload', function () {
     }
   }
 
-  // Summary cards: physical totals on the Hypervisor / Compute Host tabs,
-  // Placement committed capacity on the Resource Provider tab. Without
-  // Placement data the Resource Provider tab says so instead of falling back
-  // to the physical numbers.
+  // Summary cards. Hypervisor / Compute Host tabs: Nova usage against the
+  // committed Placement capacity when it is known, else against the physical
+  // total, shown neutral with a "physical" note (same rule as the meters).
+  // Resource Provider tab: Placement usage against committed capacity;
+  // without Placement data it says so instead of showing physical numbers.
   function setText(id, value) {
     var el = document.getElementById(id);
     if (el) el.textContent = value;
   }
+  function setTrend(id, value, text, neutral) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('is-ok', 'is-warn', 'is-danger');
+    if (text !== undefined) { el.textContent = text; return; }
+    if (value === null) { el.textContent = NONE; return; }
+    el.textContent = value + '%' + (neutral ? ' ' + t('hv_physical', 'physical') : '');
+    if (!neutral) el.classList.add(meterClass(value));
+  }
   function renderCapacity(d) {
-    var vp = pct(d.vu, d.vt), mp = pct(d.mu, d.mt);
     setText('mc-hv-vcpu-used', fmtNum(d.vu));
     setText('mc-hv-vcpu-total', fmtNum(d.vt));
-    setText('mc-hv-vcpu-pct', d.vpct !== undefined ? d.vpct : (vp === null ? NONE : vp + '%'));
+    setTrend('mc-hv-vcpu-pct', pct(d.vu, d.vt), d.vpct, d.vNeutral);
     setText('mc-hv-ram-used', fmtMB(d.mu));
     setText('mc-hv-ram-total', fmtMB(d.mt));
-    setText('mc-hv-ram-pct', d.mpct !== undefined ? d.mpct : (mp === null ? NONE : mp + '%'));
+    setTrend('mc-hv-ram-pct', pct(d.mu, d.mt), d.mpct, d.mNeutral);
   }
   function sum(key) {
     var s = null;
@@ -1104,11 +1130,15 @@ window.addEventListener('beforeunload', function () {
   function syncCapacity() {
     var active = document.querySelector('.mc-hv-tabs-shell .nav-tabs li.active a');
     var target = active ? (active.getAttribute('data-target') || active.getAttribute('href') || '') : '';
+    var vc = sum('vcpus_capacity'), mc = sum('memory_mb_capacity');
     if (target.indexOf('__provider') === -1) {
-      renderCapacity({ vu: PHYS.vcpus_used, vt: PHYS.vcpus, mu: PHYS.memory_mb_used, mt: PHYS.memory_mb });
+      var vOk = isNum(vc) && vc > 0, mOk = isNum(mc) && mc > 0;
+      renderCapacity({
+        vu: PHYS.vcpus_used, vt: vOk ? vc : PHYS.vcpus, vNeutral: !vOk,
+        mu: PHYS.memory_mb_used, mt: mOk ? mc : PHYS.memory_mb, mNeutral: !mOk
+      });
       return;
     }
-    var vc = sum('vcpus_capacity'), mc = sum('memory_mb_capacity');
     if (isNum(vc) && vc > 0 && isNum(mc) && mc > 0) {
       renderCapacity({ vu: sum('vcpus_used') || 0, vt: vc, mu: sum('memory_mb_used') || 0, mt: mc });
     } else {

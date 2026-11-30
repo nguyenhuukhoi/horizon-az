@@ -46,3 +46,14 @@ class StaticAssetTests(unittest.TestCase):
         scripts = _read(MYCLOUD_ROOT, 'templates', 'horizon', '_scripts.html')
         self.assertIn('{% block custom_js_files %}', scripts)
         self.assertIn('mycloud/js/mycloud.js', scripts)
+
+    def test_hypervisor_row_data_is_built_after_tab_render(self):
+        # The per-row JSON needs the Hypervisor table data, which is only
+        # guaranteed to be loaded once the tab group has been rendered.
+        content = _read(MYCLOUD_ROOT, 'templates', 'admin', 'hypervisors',
+                        'index.html')
+        render_at = content.index('{{ tab_group.render }}')
+        rows_at = content.index(
+            '{% mycloud_hv_data stats providers tab_group as mc_hv %}')
+        self.assertLess(render_at, rows_at)
+        self.assertLess(rows_at, content.index('json_script:"mc-hv-list"'))

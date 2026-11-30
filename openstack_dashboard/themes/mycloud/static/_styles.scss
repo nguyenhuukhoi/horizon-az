@@ -726,7 +726,7 @@ dl.dl-horizontal dt {
   font-size: 12px;
   font-weight: 600;
   line-height: 1.4;
-  padding: 3px 10px;
+  padding: 3px 8px;
   border-radius: 20px;
   white-space: nowrap;
 
@@ -1269,8 +1269,8 @@ td.actions_column .btn,
 form.actions_column .btn {
   height: 36px !important;
   min-height: 36px !important;
-  padding-left: 14px !important;
-  padding-right: 14px !important;
+  padding-left: 10px !important;
+  padding-right: 10px !important;
 }
 
 // Icon span with no resolved class renders as phantom space — hide it
@@ -1781,6 +1781,7 @@ form.actions_column .btn {
     &.is-ok     { background: $brand-primary; }
     &.is-warn   { background: $brand-warning; }
     &.is-danger { background: $brand-danger; }
+    &.is-neutral { background: #94a3b8; }
   }
 }
 
@@ -1827,15 +1828,22 @@ form.actions_column .btn {
   margin-bottom: 2px;
 }
 
+// name | meter | value. The value column takes exactly its text width and
+// the meter absorbs whatever is left (it may shrink to nothing), so long
+// values such as "495GB / 507.8GB" are never pushed past the card edge.
 .mc-quota-row {
   display: grid;
-  grid-template-columns: minmax(128px, 160px) minmax(170px, 1fr) max-content;
+  grid-template-columns: minmax(96px, 30%) minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   padding: 10px 0;
   border-bottom: 1px solid #f8fafc;
 
   &:last-child { border-bottom: 0; }
+
+  > * {
+    min-width: 0;
+  }
 
   .mc-meter {
     height: 6px;
@@ -1856,7 +1864,6 @@ form.actions_column .btn {
   color: #64748b;
   font-size: 12px;
   font-weight: 600;
-  min-width: 64px;
   text-align: right;
   white-space: nowrap;
 }
@@ -5214,19 +5221,18 @@ body.mc-project-instances-page #instances > tbody > tr > td:last-child {
     overflow-x: visible;
   }
 
-  body.mc-project-instances-page #instances th:nth-child(1), body.mc-project-instances-page #instances td:nth-child(1) { width: 40px; min-width: 40px; }
-  body.mc-project-instances-page #instances th:nth-child(2), body.mc-project-instances-page #instances td:nth-child(2) { width: 170px; }
-  body.mc-project-instances-page #instances th:nth-child(3), body.mc-project-instances-page #instances td:nth-child(3) { width: 145px; }
-  body.mc-project-instances-page #instances th:nth-child(4), body.mc-project-instances-page #instances td:nth-child(4) { width: 220px; }
-  body.mc-project-instances-page #instances th:nth-child(5), body.mc-project-instances-page #instances td:nth-child(5) { width: 115px; }
-  body.mc-project-instances-page #instances th:nth-child(6), body.mc-project-instances-page #instances td:nth-child(6) { width: 130px; }
-  body.mc-project-instances-page #instances th:nth-child(7), body.mc-project-instances-page #instances td:nth-child(7) { width: 100px; }
+  // Only the two fixed-size columns get a width. Fixed widths on every
+  // column added up to ~1300 px, wider than the card at 1440 px, so the
+  // table overflowed, clipped the Actions caret and broke names/IPs inside
+  // words. The other columns now take their content width.
+  body.mc-project-instances-page #instances th:nth-child(1), body.mc-project-instances-page #instances td:nth-child(1) { width: 36px; min-width: 36px; }
   body.mc-project-instances-page #instances th:nth-child(8), body.mc-project-instances-page #instances td:nth-child(8) { width: 34px; padding-left: 6px; padding-right: 6px; }
-  body.mc-project-instances-page #instances th:nth-child(9), body.mc-project-instances-page #instances td:nth-child(9) { width: 100px; }
-  body.mc-project-instances-page #instances th:nth-child(10), body.mc-project-instances-page #instances td:nth-child(10) { width: 80px; }
-  body.mc-project-instances-page #instances th:nth-child(11), body.mc-project-instances-page #instances td:nth-child(11) { width: 112px; }
-  body.mc-project-instances-page #instances th:nth-child(12), body.mc-project-instances-page #instances td:nth-child(12) { width: 130px; min-width: 130px; }
-  body.mc-project-instances-page #instances th:nth-child(13), body.mc-project-instances-page #instances td:nth-child(13) { width: 150px; min-width: 150px; }
+
+  // Headers may wrap between words ("AVAILABILITY ZONE"), so a header is
+  // never what makes a column wide.
+  body.mc-project-instances-page #instances > thead > tr.table_column_header > th {
+    white-space: normal;
+  }
 
   body.mc-project-instances-page #instances th:nth-child(1), body.mc-project-instances-page #instances td:nth-child(1),
   body.mc-project-instances-page #instances th:nth-child(5), body.mc-project-instances-page #instances td:nth-child(5),
@@ -5240,11 +5246,16 @@ body.mc-project-instances-page #instances > tbody > tr > td:last-child {
     white-space: nowrap;
   }
 
-  body.mc-project-instances-page #instances td:nth-child(2),
+  // Instance names and addresses are not broken inside a word (a name
+  // split over two lines left a dead click area between the lines).
+  body.mc-project-instances-page #instances td.anchor a,
+  body.mc-project-instances-page #instances td:nth-child(4) {
+    white-space: nowrap;
+  }
+
   body.mc-project-instances-page #instances td:nth-child(3),
-  body.mc-project-instances-page #instances td:nth-child(4),
   body.mc-project-instances-page #instances td:nth-child(6) {
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
     word-break: normal;
   }
 }
