@@ -62,7 +62,8 @@ class StaticAssetTests(unittest.TestCase):
     def test_mycloud_js_reaches_horizon_js_files(self):
         # Load the enabled directory the way Horizon does and check that
         # the theme script ends up in the common JS bundle list.
-        configs = dict(settings_utils.import_dashboard_config([enabled_modules]))
+        configs = dict(
+            settings_utils.import_dashboard_config([enabled_modules]))
         self.assertIn('_9030_mycloud_theme', configs)
         self.assertIn('themes/mycloud/js/mycloud.js',
                       configs['_9030_mycloud_theme']['ADD_JS_FILES'])
