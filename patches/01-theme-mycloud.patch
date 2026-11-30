@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..36bf36162
+index 000000000..df76d1336
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,6003 @@
+@@ -0,0 +1,6005 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -2335,13 +2335,15 @@ index 000000000..36bf36162
 +
 +// Create Application Credential has a long explanatory column. Keep the
 +// modal itself stable and let only that help column scroll on desktop.
++// Targets the upstream form id (CreateView.form_id) and its right column, so
++// no template override is needed.
 +@media (min-width: 768px) {
-+  .modal .mc-app-credential-form .modal-body > .row {
++  .modal #create_application_credential_form .modal-body > .row {
 +    display: flex;
 +    align-items: stretch;
 +  }
 +
-+  .modal .mc-app-credential-form .mc-app-credential-help {
++  .modal #create_application_credential_form .modal-body > .row > .col-sm-6:last-child {
 +    max-height: calc(100vh - 250px);
 +    overflow-x: hidden;
 +    overflow-y: auto;
@@ -12178,26 +12180,6 @@ index 000000000..f452b10ba
 +{% endcomment %}
 +{% mycloud_i18n as mc_i18n %}
 +{{ mc_i18n|json_script:"mc-i18n" }}
-diff --git a/openstack_dashboard/themes/mycloud/templates/identity/application_credentials/_create.html b/openstack_dashboard/themes/mycloud/templates/identity/application_credentials/_create.html
-new file mode 100644
-index 000000000..5cd23ce86
---- /dev/null
-+++ b/openstack_dashboard/themes/mycloud/templates/identity/application_credentials/_create.html
-@@ -0,0 +1,14 @@
-+{% extends "identity/application_credentials/_create.html" %}
-+
-+{% comment %}
-+  MyCloud: same form as Horizon; only adds hooks so the long description
-+  column scrolls on its own (see .mc-app-credential-form in _styles.scss).
-+{% endcomment %}
-+
-+{% block form_class %}mc-app-credential-form{% endblock %}
-+
-+{% block modal-body-right %}
-+<div class="mc-app-credential-help">
-+  {{ block.super }}
-+</div>
-+{% endblock %}
 diff --git a/openstack_dashboard/themes/mycloud/templates/project/instances/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/instances/_detail_overview.html
 new file mode 100644
 index 000000000..592d80ab7
