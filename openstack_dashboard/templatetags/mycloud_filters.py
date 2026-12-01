@@ -273,3 +273,32 @@ def mycloud_back_url(context):
             return url
     return ''
 
+
+@register.simple_tag(takes_context=True)
+def mycloud_card_title(context):
+    """Heading of the leading card of a carded detail overview (R20-11).
+
+    The resource type, taken from the breadcrumb's last link (the list name,
+    already translated); English plurals are singularised (Volumes ->
+    Volume, RBAC Policies -> RBAC Policy), other languages keep the list
+    name. Same rule the theme script applied after the first paint.
+    """
+    try:
+        crumbs = breadcrumb_nav(context)['breadcrumb']
+    except Exception as e:
+        LOG.debug("MyCloud: no breadcrumb for the card title: %s", e)
+        crumbs = []
+    title = ''
+    for name, url in reversed(crumbs):
+        if url:
+            title = str(name or '').strip()
+            break
+    if not title:
+        return _("Details")
+    if not (translation.get_language() or 'en').lower().startswith('en'):
+        return title
+    if title.lower().endswith('ies'):
+        return title[:-3] + 'y'
+    if title.lower().endswith('s'):
+        return title[:-1]
+    return title

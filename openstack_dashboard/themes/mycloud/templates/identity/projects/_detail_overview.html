@@ -1,0 +1,34 @@
+{% load i18n  %}{% load mycloud_filters %}{% comment %}
+  MyCloud (R20-11): the upstream template with its sections rendered as the
+  theme's detail cards (same markup the theme script used to build after
+  the first paint); content and conditions are unchanged.
+{% endcomment %}
+
+<div class="detail mc-instance-overview">
+  <section class="mc-instance-card mc-instance-card--wide">
+    <h4>{% mycloud_card_title %}</h4>
+    <dl class="dl-horizontal">
+      <dt>{% trans "Name" %}</dt>
+      <dd data-display="{{ project.name|default:project.id }}">{{ project.name }}</dd>
+      <dt>{% trans "ID" %}</dt>
+      <dd>{{ project.id }}</dd>
+      {% if domain_name %}
+        <dt>{% trans "Domain Name" %}</dt>
+        <dd>{{ domain_name }}</dd>
+      {% endif %}
+      <dt>{% trans "Domain ID" %}</dt>
+      <dd>{{ project.domain_id }}</dd>
+      <dt>{% trans "Enabled" %}</dt>
+      <dd>{{ project.enabled|yesno|capfirst }}</dd>
+      <dt>{% trans "Description" %}</dt>
+      <dd>{{ project.description|default:_("-") }}</dd>
+      {% if extras %}
+        {% for key, value in extras.items %}
+          <dt>{{ key }}</dt>
+          <dd>{{ value }}</dd>
+        {% endfor %}
+      {% endif %}
+    </dl>
+  </section>
+</div>
+
