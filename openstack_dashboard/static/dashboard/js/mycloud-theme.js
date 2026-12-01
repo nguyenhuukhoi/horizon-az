@@ -267,21 +267,14 @@
 // Everything up to the login module only runs on MyCloud dashboard pages.
   if (MC_PAGE) {
 
-// MyCloud: replace Font Awesome sidebar icons with inline stroke SVG
-// (matches horizon_redesign_interactive.html — all-SVG icon system).
+// MyCloud: sidebar behaviour (static Project / Admin / Identity headers, A11;
+// group classes). Icons and chevrons are CSS (R20-01 / R20-02).
 // Dashboards and panel groups are recognised by their slug (from the ids that
 // Horizon's sidebar template renders), never by their translated label.
     (function () {
       var u = window._mcUtil;
       if (!u) {
         return;
-      }
-      var ICN = u.ICONS;
-      function svg(p, cls, size) {
-        return '<svg class="' + cls + '" aria-hidden="true" width="' + size +
-          '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-          'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ' +
-          'style="flex:0 0 auto">' + p + '</svg>';
       }
   // <ul id="sidebar-accordion-<dashboard slug>" class="panel-collapse">
       function dashboardSlug(dashboard) {
@@ -344,23 +337,8 @@
           }
         }
 
-        var links = document.querySelectorAll('#sidebar a.openstack-panel');
-        for (var i = 0; i < links.length; i++) {
-          var a = links[i];
-          if (a.querySelector('.mc-nav-ic')) {
-            continue;
-          }
-          var href = a.getAttribute('href') || '';
-          a.insertAdjacentHTML('afterbegin',
-            svg(ICN[u.iconForPath(href, true)] || ICN.dot, 'mc-nav-ic', 16));
-        }
-        var tg = document.querySelectorAll('#sidebar .openstack-toggle');
-        for (var j = 0; j < tg.length; j++) {
-          if (tg[j].querySelector('.mc-cv')) {
-            continue;
-          }
-          tg[j].innerHTML = svg('<path d="M6 9l6 6 6-6"/>', 'mc-cv', 16);
-        }
+    // Panel icons and group chevrons are CSS masks (_styles.scss, R20-01 /
+    // R20-02), painted with the first frame; nothing to insert here.
       }
   // The theme bundle is loaded at the end of <body>, after the sidebar markup,
   // so run now (before DOMContentLoaded) to swap the icons as early as possible.

@@ -323,17 +323,33 @@ body {
     }
   }
 
-  // Group chevron — Font Awesome glyph suppressed; an inline SVG (.mc-cv,
-  // pointing down) is injected by mycloud-theme.js. The toggle itself never
-  // turns; the SVG does (R13-01): down when open, right when .collapsed.
+  // Group chevron (R20-02): the Font Awesome glyph is replaced by a CSS mask
+  // on the same ::before (it was an SVG the script inserted after the first
+  // paint). The toggle itself never turns; the chevron does (R13-01): down
+  // when open, right when .collapsed.
   .openstack-toggle.fa {
+    display: inline-flex;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
     float: none !important;
     margin-left: auto;
     color: $mc-sidebar-caption;
     opacity: .7;
     transform: none !important;
 
-    &::before { content: none !important; }
+    &::before {
+      content: "" !important;
+      display: block;
+      width: 16px;
+      height: 16px;
+      background-color: currentColor;
+      -webkit-mask: mc-icon(chevron-down) center / contain no-repeat;
+      mask: mc-icon(chevron-down) center / contain no-repeat;
+      transform: rotate(0deg);
+      transform-origin: center;
+      transition: transform var(--mc-motion-state) $mc-motion-ease;
+    }
   }
 
   .collapsed > .openstack-toggle.fa,
@@ -341,13 +357,7 @@ body {
     transform: none !important;
   }
 
-  .openstack-toggle .mc-cv {
-    transform: rotate(0deg);
-    transform-origin: center;  // A15: also if the node is ever not the original svg
-    transition: transform var(--mc-motion-state) $mc-motion-ease;
-  }
-
-  a.collapsed .openstack-toggle .mc-cv {
+  a.collapsed .openstack-toggle.fa::before {
     transform: rotate(-90deg);
   }
 
@@ -2221,31 +2231,44 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
 }
 
 // =====================================================================
-//  Sidebar — left align + per-panel icons (inline SVG, injected by JS)
+//  Sidebar — left align + per-panel icons (CSS masks, R20-01)
 // =====================================================================
+// R20-01: the panel icon is a ::before mask chosen from the link's href
+// (the panel URL Horizon renders), so the sidebar is complete on the first
+// paint; mycloud-theme.js used to insert an inline SVG 10-250 ms after it.
+// Same suffix table as the script's PATH_ICONS (first match there = last
+// rule here), anything else (plugins) gets the dot.
 #sidebar {
   .openstack-panel,
   .openstack-panel-group,
   .openstack-dashboard > a { text-align: left; }
 
-  // inline SVG panel icon (injected by the _sidebar.html script)
   a.openstack-panel {
     display: flex;
     align-items: center;
   }
 
-  .mc-nav-ic {
+  a.openstack-panel::before {
+    content: "";
+    flex: 0 0 16px;
     width: 16px;
     height: 16px;
-    flex-shrink: 0;
     margin-right: 9px;
+    background-color: currentColor;
     opacity: .9;
+    -webkit-mask: mc-icon(dot) center / contain no-repeat;
+    mask: mc-icon(dot) center / contain no-repeat;
   }
-  .mc-cv {
-    width: 16px;
-    height: 16px;
+  a.openstack-panel.active::before { opacity: 1; }
+
+  // the script takes the first suffix match, CSS the last rule: walk backwards
+  @for $i from length($mc-path-icons) through 1 {
+    $entry: nth($mc-path-icons, $i);
+    a.openstack-panel[href$="#{nth($entry, 1)}"]::before {
+      -webkit-mask-image: mc-icon(nth($entry, 2));
+      mask-image: mc-icon(nth($entry, 2));
+    }
   }
-  a.openstack-panel.active .mc-nav-ic { opacity: 1; }
 }
 
 // =====================================================================
@@ -3897,17 +3920,6 @@ body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-input:focus,
 // Icon scale: navigation icons are 16px; every icon rendered inside a button
 // is 14px, except the 16px user-menu icon of the Sign Out row (B3).
 // Brand/logo and non-button status graphics remain unchanged.
-#sidebar a.openstack-panel .mc-nav-ic,
-#sidebar .openstack-toggle .mc-cv {
-  width: 16px !important;
-  height: 16px !important;
-  min-width: 16px !important;
-  max-width: 16px !important;
-  min-height: 16px !important;
-  max-height: 16px !important;
-  flex: 0 0 16px !important;
-}
-
 .btn > svg:not(.mc-menu-ic),
 .btn .mc-act-ic,
 .btn .mc-btn-ic,
