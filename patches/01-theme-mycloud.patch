@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..3dda33c2e
+index 000000000..e3de476e7
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,7749 @@
+@@ -0,0 +1,7814 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -5535,6 +5535,71 @@ index 000000000..3dda33c2e
 +  }
 +}
 +
++// R16: the four list tables the r15 sweep still found overflowing
++// (28b-FIX-r15-RESULT.md section 5). Hidden columns are guarded by the
++// header cell's data-mc-col like R15-02.
++// - Load Balancers (Angular, no data-mc-col to hide columns safely): the
++//   table scrolls inside its card up to 1439 px (+186 / +106 / +20 px at
++//   1200 / 1280 / 1366). Same specificity as the lbaas block's
++//   overflow: visible and later in the file, so no important flag.
++@media (max-width: 1439px) {
++  body.mc-lbaas-page #content_body hz-resource-table .hz-magic-search-context {
++    overflow-x: auto;
++  }
++}
++
++@media (min-width: 1200px) and (max-width: 1365px) {
++  // - Hypervisors (both tabs +114 / +34 px at 1200 / 1280): the tab tables
++  //   carry min-width: 980px so they scroll below 1200 px; the 1200-1365 px
++  //   card is narrower (866-1032 px), so drop it here. The three theme meters
++  //   of the Hypervisor tab may narrow to a 170px column (numbers stay on one
++  //   line); the tab has no row menu, so if it still does not fit it scrolls
++  //   inside its card instead of widening the page.
++  #content_body .mc-hv-tabs-shell .table_wrapper table.datatable {
++    min-width: 0;
++  }
++  #content_body #hypervisors .mc-hv-meter {
++    min-width: $mc-hv-meter-min-narrow;
++  }
++  #content_body .mc-hv-tabs-shell .table_wrapper:has(> table#hypervisors) {
++    overflow-x: auto;
++  }
++}
++
++// - Hypervisors, Compute Host tab: with the min-width gone it fits from
++//   1280 px (r16 lab: 945 / 946 px with all six columns); below that Updated
++//   At (a timestamp) gives way, 1200-1279 px.
++@media (min-width: 1200px) and (max-width: 1279px) {
++  #content_body table#compute_host:has(> thead > tr.table_column_header > th:nth-child(5)[data-mc-col="updated_at"]) > thead > tr.table_column_header > th:nth-child(5),
++  #content_body table#compute_host:has(> thead > tr.table_column_header > th:nth-child(5)[data-mc-col="updated_at"]) > tbody > tr > td:nth-child(5) {
++    display: none;
++  }
++}
++
++// - Admin > Flavors (+9 px at 1200): Swap gives way at 1200-1279 px (also in
++//   the Edit Flavor form; flavors have no detail page).
++@media (min-width: 1200px) and (max-width: 1279px) {
++  #content_body table#flavors:has(> thead > tr.table_column_header > th:nth-child(7)[data-mc-col="swap"]) > thead > tr.table_column_header > th:nth-child(7),
++  #content_body table#flavors:has(> thead > tr.table_column_header > th:nth-child(7)[data-mc-col="swap"]) > tbody > tr > td:nth-child(7) {
++    display: none;
++  }
++}
++
++// - Metadata Definitions (+197 / +117 / +31 px): Description gets a
++//   preferred width like a name column and a floor, and wraps (it is read,
++//   so no ellipsis; long URLs may break).
++@media (min-width: 1200px) {
++  #content_body table#namespaces:has(> thead > tr.table_column_header > th:nth-child(3)[data-mc-col="description"]) > thead > tr.table_column_header > th:nth-child(3) {
++    width: $mc-name-max;
++  }
++  #content_body table#namespaces:has(> thead > tr.table_column_header > th:nth-child(3)[data-mc-col="description"]) > tbody > tr > td:nth-child(3) {
++    min-width: $mc-desc-min;
++    max-width: 0;
++    white-space: normal;
++    overflow-wrap: anywhere;
++  }
++}
++
 +// R15-02: list tables that still overflowed their card at 1200-1279 px in
 +// the r14 sweep and need one low-value column that is also on the detail
 +// page. Each rule only applies when the header cell at that position really
@@ -7755,10 +7820,10 @@ index 000000000..3dda33c2e
 +}
 diff --git a/openstack_dashboard/themes/mycloud/static/_variables.scss b/openstack_dashboard/themes/mycloud/static/_variables.scss
 new file mode 100644
-index 000000000..6f02360bf
+index 000000000..0b461168d
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_variables.scss
-@@ -0,0 +1,327 @@
+@@ -0,0 +1,329 @@
 +//
 +// MyCloud theme — design tokens + Bootstrap variable overrides
 +// Style: "Clean Corporate + Dark Sidebar", blue accent.
@@ -7898,6 +7963,8 @@ index 000000000..6f02360bf
 +$mc-name-max:  280px;  // preferred width of a table's name column
 +$mc-name-min:  120px;  // narrowest a table's name column may get
 +$mc-host-min:  90px;   // narrowest Admin Instances Host column (R13-15)
++$mc-desc-min:  160px;  // narrowest Metadata Definitions Description column (R16-05)
++$mc-hv-meter-min-narrow: 154px;  // Hypervisors meter at 1200-1365 px: 170px column with the 8px cell padding (R16-02)
 +$mc-image-min: 100px;  // narrowest Admin Instances Image Name column, >= 1600px
 +
 +// ----- Layout -----
