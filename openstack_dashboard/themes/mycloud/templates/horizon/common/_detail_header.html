@@ -1,0 +1,22 @@
+{% load i18n mycloud_filters %}{% comment %}
+  MyCloud (R20-06): Horizon's detail header verbatim, plus the "Back to
+  list" link rendered here (href = the breadcrumb's last link, the resource
+  list) instead of being inserted by mycloud-theme.js after the first paint.
+{% endcomment %}
+<div class="page-header detail-header">
+  <div class="row">
+    <div class="detail-title col-xs-12 col-sm-9">
+      <span class="h1 word-wrap">{{ page_title }}</span>
+    </div>
+
+    <div class="detail-actions col-xs-12 col-sm-3 text-right">
+      {% if actions %}
+      <form class="detail-actions-form actions_column" action="{{ url }}" method="POST">
+        {% csrf_token %}
+        {{ actions }}
+      </form>
+      {% endif %}
+    </div>
+    {% mycloud_back_url as mc_back_url %}{% if mc_back_url %}<a class="mc-back-to-list" href="{{ mc_back_url }}">{% trans "Back to list" %}</a>{% endif %}
+  </div>
+</div>

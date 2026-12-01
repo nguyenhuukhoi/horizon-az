@@ -677,15 +677,18 @@
         if (row.querySelector('.mc-back-to-list')) {
           return;
         }
-        var a = document.createElement('a');
-        a.className = 'mc-back-to-list';
+    // R20-06: horizon/common/_detail_header.html renders the link with the
+    // breadcrumb's list URL. Only a header without one gets a button here.
         var url = listUrl();
-        a.href = url || '#';
+        var a = document.createElement(url ? 'a' : 'button');
+        a.className = 'mc-back-to-list';
         a.textContent = window._mcUtil ? window._mcUtil.t('back_to_list', 'Back to ' +
             'list') : 'Back to list';
-        if (!url) {
-          a.addEventListener('click', function (e) {
-            e.preventDefault();
+        if (url) {
+          a.href = url;
+        } else {
+          a.type = 'button';
+          a.addEventListener('click', function () {
             history.back();
           });
         }

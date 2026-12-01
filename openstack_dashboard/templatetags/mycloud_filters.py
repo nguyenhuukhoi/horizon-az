@@ -19,6 +19,7 @@ from django import template
 from django.utils import translation
 from django.utils.translation import gettext as _
 
+from horizon.templatetags.breadcrumb_nav import breadcrumb_nav
 from horizon.utils.filters import parse_isotime
 
 
@@ -251,3 +252,24 @@ def mycloud_status_kind(cell):
     except Exception as e:  # never break a table over a colour
         LOG.debug("MyCloud: no status pill: %s", e)
         return ''
+
+
+@register.simple_tag(takes_context=True)
+def mycloud_back_url(context):
+    """List URL for the detail header's "Back to list" link (R20-06).
+
+    The last linked item of the page breadcrumb, built the same way as
+    Horizon's breadcrumb_nav tag (panel, then any custom_breadcrumb), so the
+    link points where the breadcrumb does. '' when there is none; the theme
+    script then adds a history.back() button.
+    """
+    try:
+        crumbs = breadcrumb_nav(context)['breadcrumb']
+    except Exception as e:
+        LOG.debug("MyCloud: no breadcrumb for Back to list: %s", e)
+        return ''
+    for _name, url in reversed(crumbs):
+        if url:
+            return url
+    return ''
+
