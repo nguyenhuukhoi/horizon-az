@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..b725f70a3
+index 000000000..b13e51813
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,7821 @@
+@@ -0,0 +1,7894 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -57,11 +57,11 @@ index 000000000..b725f70a3
 +  .navbar-brand {
 +    display: flex;
 +    align-items: center;
-+    font-weight: 700;
++    font-weight: $mc-fw-bold;
 +  }
 +
 +  .navbar-nav > li > a {
-+    font-weight: 500;
++    font-weight: $mc-fw-medium;
 +    border-radius: $mc-radius-control;
 +    margin: 8px 2px;
 +    padding-top: 8px;
@@ -97,13 +97,13 @@ index 000000000..b725f70a3
 +    border-radius: $mc-radius-control;
 +    background: $mc-bg;
 +    color: $mc-text;
-+    font-size: 14px;
-+    font-weight: 500;
++    font-size: $mc-fs-lead;
++    font-weight: $mc-fw-medium;
 +    line-height: 1.5;
 +    white-space: nowrap;
 +    transition: border-color var(--mc-motion-fast), background var(--mc-motion-fast);
 +
-+    .fa, .mc-pill-icon { color: $mc-text-faint !important; font-size: 14px; }
++    .fa, .mc-pill-icon { color: $mc-text-faint !important; font-size: $mc-fs-lead; }
 +
 +    &:hover {
 +      border-color: darken($mc-border, 10%);
@@ -118,7 +118,7 @@ index 000000000..b725f70a3
 +      @extend %mc-pill;
 +    }
 +    // dropdown menu below
-+    .dropdown-menu { margin-top: 4px; border-radius: 10px; }
++    .dropdown-menu { margin-top: 4px; border-radius: $mc-radius-menu; }
 +  }
 +
 +  // Static region pill
@@ -228,9 +228,9 @@ index 000000000..b725f70a3
 +    border-radius: $mc-radius-pill !important;
 +    margin: 2px 0 !important;
 +    padding: 8px 12px !important;
-+    font-size: 14px;
++    font-size: $mc-fs-lead;
 +    line-height: 1.4;
-+    font-weight: 500;
++    font-weight: $mc-fw-medium;
 +    transition: background var(--mc-motion-fast) ease, color var(--mc-motion-fast) ease;
 +  }
 +
@@ -250,8 +250,8 @@ index 000000000..b725f70a3
 +    justify-content: space-between;
 +    color: $mc-sidebar-caption;            // ~5.9:1 on $mc-sidebar — passes WCAG AA
 +    text-transform: uppercase;
-+    font-size: 11px;
-+    font-weight: 700;
++    font-size: $mc-fs-overline;
++    font-weight: $mc-fw-bold;
 +    letter-spacing: .7px;
 +    margin: 0 !important;
 +    padding: 16px 12px 6px !important;
@@ -293,8 +293,8 @@ index 000000000..b725f70a3
 +    align-items: center;
 +    justify-content: space-between;
 +    color: $mc-sidebar-caption !important;
-+    font-size: 14px;
-+    font-weight: 600;
++    font-size: $mc-fs-lead;
++    font-weight: $mc-fw-semi;
 +    margin-top: 4px !important;
 +  }
 +
@@ -339,6 +339,7 @@ index 000000000..b725f70a3
 +
 +  .openstack-toggle .mc-cv {
 +    transform: rotate(0deg);
++    transform-origin: center;  // A15: also if the node is ever not the original svg
 +    transition: transform var(--mc-motion-state) $mc-motion-ease;
 +  }
 +
@@ -361,10 +362,10 @@ index 000000000..b725f70a3
 +    float: right;
 +    background: rgba($mc-surface, .14);
 +    color: $mc-on-accent;
-+    font-size: 11px;
++    font-size: $mc-fs-overline;
 +    padding: 1px 7px;
-+    border-radius: 20px;
-+    font-weight: 700;
++    border-radius: $mc-radius-pill;
++    font-weight: $mc-fw-bold;
 +  }
 +}
 +
@@ -383,7 +384,7 @@ index 000000000..b725f70a3
 +.panel-heading {
 +  border-top-left-radius: $mc-radius-card-inner;
 +  border-top-right-radius: $mc-radius-card-inner;
-+  font-weight: 600;
++  font-weight: $mc-fw-semi;
 +}
 +
 +// Custom card headers that fill the card's top edge (e.g. the Hypervisors
@@ -399,7 +400,7 @@ index 000000000..b725f70a3
 +// "info rows" / dl summaries on detail pages
 +dl.dl-horizontal dt {
 +  color: $mc-text-muted;
-+  font-weight: 600;
++  font-weight: $mc-fw-semi;
 +}
 +
 +.mc-instance-overview {
@@ -424,8 +425,8 @@ index 000000000..b725f70a3
 +      padding-bottom: 12px;
 +      border-bottom: 1px solid $mc-border;
 +      color: $mc-text;
-+      font-size: 16px;
-+      font-weight: 700;
++      font-size: $mc-fs-title;
++      font-weight: $mc-fw-bold;
 +      line-height: 1.25;
 +    }
 +
@@ -436,7 +437,7 @@ index 000000000..b725f70a3
 +    .dl-horizontal dt {
 +      width: 120px;
 +      color: $mc-text-muted;
-+      font-weight: 600;
++      font-weight: $mc-fw-semi;
 +      text-align: right;
 +    }
 +
@@ -445,6 +446,17 @@ index 000000000..b725f70a3
 +      min-height: 20px;
 +      color: $mc-text;
 +      overflow-wrap: anywhere;
++    }
++
++    // E1: Fault > Details is a Nova traceback: keep its line breaks and
++    // indentation, monospace, in its own scroll box.
++    .dl-horizontal dd.mc-fault-details {
++      max-height: 320px;
++      overflow: auto;
++      overscroll-behavior: contain;
++      font-family: $font-family-monospace;
++      font-size: $mc-fs-caption;
++      white-space: pre-wrap;
 +    }
 +  }
 +
@@ -478,7 +490,7 @@ index 000000000..b725f70a3
 +    color: $mc-text-muted;
 +    font-size: $mc-fs-overline;
 +    text-transform: uppercase;
-+    letter-spacing: .04em;
++    letter-spacing: $mc-ls-overline;
 +    border-bottom: 1px solid $mc-border;
 +    font-weight: $mc-fw-bold;
 +    padding: 11px 18px;
@@ -500,12 +512,12 @@ index 000000000..b725f70a3
 +  }
 +
 +  // instance name (and other linked first column) a touch bolder
-+  > tbody > tr > td a { font-weight: 600; }
++  > tbody > tr > td a { font-weight: $mc-fw-semi; }
 +
 +  // uniform checkbox size (the "select all" th font is smaller, so its 1em
 +  // FontAwesome glyph rendered smaller than the row checkboxes)
-+  .multi_select_column { font-size: 16px; }
-+  .themable-checkbox label::before { font-size: 16px; line-height: 1; }
++  .multi_select_column { font-size: $mc-fs-icon; }
++  .themable-checkbox label::before { font-size: $mc-fs-icon; line-height: 1; }
 +  .multi_select_column input[type="checkbox"] { width: 15px; height: 15px; margin: 0; vertical-align: middle; }
 +}
 +
@@ -586,7 +598,7 @@ index 000000000..b725f70a3
 +  padding: 44px 16px;
 +  color: $mc-text-muted;
 +  font-style: normal;
-+  font-size: 14px;
++  font-size: $mc-fs-lead;
 +}
 +#content_body .table_wrapper table:has(tbody tr.empty) > tbody > tr.empty > td::before,
 +#content_body table:has(td.no-rows-help) > tbody > tr > td.no-rows-help::before {
@@ -665,8 +677,8 @@ index 000000000..b725f70a3
 +  border-radius: $mc-radius-sm;
 +  padding: 7px 10px;
 +  margin: 0;
-+  font-weight: 400;
-+  line-height: 20px;                 // §7 item = 7px x 10px padding
++  font-weight: $mc-fw-regular;
++  line-height: $mc-lh-body;                 // §7 item = 7px x 10px padding
 +  text-align: left;
 +}
 +// keep any leading action icon centred on the tall line
@@ -720,7 +732,7 @@ index 000000000..b725f70a3
 +#content_body [hz-table-footer] td > span:first-child {
 +  color: $mc-text-muted;
 +  font-size: $mc-fs-caption;
-+  font-weight: 400;
++  font-weight: $mc-fw-regular;
 +  text-transform: none;
 +  letter-spacing: normal;
 +}
@@ -731,11 +743,11 @@ index 000000000..b725f70a3
 +  display: inline-flex;
 +  align-items: center;
 +  gap: 6px;
-+  font-size: 12px;
-+  font-weight: 600;
++  font-size: $mc-fs-caption;
++  font-weight: $mc-fw-semi;
 +  line-height: 1.4;
 +  padding: 2px 8px;
-+  border-radius: 20px;
++  border-radius: $mc-radius-pill;
 +  white-space: nowrap;
 +  transition: background-color var(--mc-motion-state) $mc-motion-ease,
 +              color var(--mc-motion-state) $mc-motion-ease;
@@ -1013,7 +1025,7 @@ index 000000000..b725f70a3
 +@keyframes mc-toolbar-reveal { to { opacity: 1; } }
 +#content_body .hz-dynamic-table-preamble { animation: mc-toolbar-reveal .01s linear 1.8s forwards; }
 +#content_body .hz-dynamic-table-preamble:not(:has(.hz-dynamic-table-actions .btn)) { opacity: 0; }
-+#content_body .hz-dynamic-table-preamble:has(.hz-dynamic-table-actions .btn) { opacity: 1; animation: none; transition: opacity .2s ease; }
++#content_body .hz-dynamic-table-preamble:has(.hz-dynamic-table-actions .btn) { opacity: 1; animation: none; transition: opacity var(--mc-motion-state) $mc-motion-ease; }
 +#content_body .hz-magic-search-context > table,
 +#content_body .hz-magic-search-context table.table {
 +  width: 100%;
@@ -1158,6 +1170,9 @@ index 000000000..b725f70a3
 +    height: 1px !important;
 +    margin: 0 !important;
 +    opacity: 0;
++    // A9: out of the Tab order too; the theme filter bar still drives it
++    // with dispatched input/keyup events, which visibility does not block.
++    visibility: hidden;
 +    overflow: hidden;
 +    pointer-events: none;
 +  }
@@ -1178,13 +1193,22 @@ index 000000000..b725f70a3
 +    display: inline-flex;
 +    align-items: center;
 +    gap: 7px;
-+    font-weight: 600;
++    font-weight: $mc-fw-semi;
 +    white-space: nowrap;
 +  }
 +
++  // A12: "Name =" is a static label (the filter only matches names), not a
++  // button: field-label look, no hover, no caret.
 +  #content_body hz-resource-table .mc-lb-filter-field {
 +    min-width: 106px;
 +    justify-content: center;
++    padding: 0 14px;
++    border: 1px solid $mc-border;
++    background: $mc-surface-2;
++    color: $mc-text-2;
++    font-size: $mc-fs-label;
++    cursor: default;
++    user-select: none;
 +  }
 +
 +  #content_body hz-resource-table .mc-lb-filter-input {
@@ -1349,15 +1373,15 @@ index 000000000..b725f70a3
 +//  Labels / badges (status chips)
 +// =====================================================================
 +.label {
-+  border-radius: 20px;
++  border-radius: $mc-radius-pill;
 +  padding: .3em .7em;
-+  font-weight: 600;
++  font-weight: $mc-fw-semi;
 +  font-size: 85%;
 +}
 +
 +.badge {
 +  border-radius: $mc-radius-pill;
-+  font-weight: 600;
++  font-weight: $mc-fw-semi;
 +}
 +
 +// =====================================================================
@@ -1375,18 +1399,18 @@ index 000000000..b725f70a3
 +  border-radius: 0;
 +  margin: 0 0 8px;
 +  padding: 0;
-+  font-size: 14px;
++  font-size: $mc-fs-lead;
 +  line-height: 1.4;
 +  color: $mc-text-2;
 +
 +  > li + li::before { content: "/"; color: $mc-border-ctl; padding: 0 7px; }
-+  a { color: $mc-text-2; font-weight: 600; }
++  a { color: $mc-text-2; font-weight: $mc-fw-semi; }
 +  a:hover { color: $mc-accent; }
 +  > .active { color: $mc-text-2; }
 +}
 +
 +.alert {
-+  border-radius: 10px;
++  border-radius: $mc-radius-menu;
 +  border: 1px solid transparent;
 +}
 +
@@ -1505,14 +1529,14 @@ index 000000000..b725f70a3
 +  h1 {
 +    flex: 1 1 auto;
 +    min-width: 0;
-+    font-size: 22px;
-+    font-weight: 700;
++    font-size: $mc-fs-page;
++    font-weight: $mc-fw-bold;
 +    line-height: 1.2;
 +    margin: 0;
 +    color: $mc-text;
 +  }
 +
-+  h2 { font-weight: 700; }
++  h2 { font-weight: $mc-fw-bold; }
 +
 +  // action buttons that live in the header (e.g. some panels)
 +  .actions_column,
@@ -1552,16 +1576,16 @@ index 000000000..b725f70a3
 +  margin-bottom: $mc-section-gap;
 +
 +  .mc-section-title {
-+    font-size: 22px;
-+    font-weight: 700;
++    font-size: $mc-fs-page;
++    font-weight: $mc-fw-bold;
 +    color: $mc-text;
 +    margin: 6px 0 16px;
 +  }
 +
 +  // "Compute" / "Volume" / "Network" group labels
 +  .mc-group-title {
-+    font-size: 12px;
-+    font-weight: 700;
++    font-size: $mc-fs-caption;
++    font-weight: $mc-fw-bold;
 +    text-transform: uppercase;
 +    letter-spacing: .5px;
 +    color: $mc-text-2;
@@ -1640,22 +1664,22 @@ index 000000000..b725f70a3
 +    justify-content: center;
 +    min-height: 24px;
 +    white-space: nowrap;
-+    font-size: 12px;
-+    font-weight: 700;
++    font-size: $mc-fs-caption;
++    font-weight: $mc-fw-bold;
 +    padding: 3px 10px;
-+    border-radius: 20px;
++    border-radius: $mc-radius-pill;
 +    background: $mc-neutral-bg;
 +    color: $mc-neutral-fg;
 +
 +    &.is-ok     { background: $mc-ok-bg; color: $mc-ok-fg; }
 +    &.is-warn   { background: $mc-warn-bg; color: $mc-warn-fg; }
 +    &.is-danger { background: $mc-err-bg; color: $mc-err-fg; }
-+    &.mc-trend--nolimit { background: $mc-neutral-bg; color: $mc-neutral-fg; font-weight: 600; }
++    &.mc-trend--nolimit { background: $mc-neutral-bg; color: $mc-neutral-fg; font-weight: $mc-fw-semi; }
 +  }
 +
 +  .mc-stat-num {
-+    font-size: 28px;
-+    font-weight: 700;
++    font-size: 28px;  // 28px stat number, single size
++    font-weight: $mc-fw-bold;
 +    line-height: 1;
 +    letter-spacing: 0;
 +    color: $mc-text;
@@ -1663,8 +1687,8 @@ index 000000000..b725f70a3
 +  }
 +
 +  .mc-stat-label {
-+    font-size: 14px;
-+    font-weight: 600;
++    font-size: $mc-fs-lead;
++    font-weight: $mc-fw-semi;
 +    color: $mc-text-muted;
 +    margin-top: 8px;
 +    line-height: 1.35;
@@ -1674,7 +1698,7 @@ index 000000000..b725f70a3
 +  }
 +
 +  .mc-stat-sub {
-+    font-size: 12px;
++    font-size: $mc-fs-caption;
 +    color: $mc-text-muted;
 +    margin-top: 2px;
 +  }
@@ -1698,14 +1722,14 @@ index 000000000..b725f70a3
 +  }
 +
 +  .mc-panel-title {
-+    font-size: 16px;
-+    font-weight: 700;
++    font-size: $mc-fs-title;
++    font-weight: $mc-fw-bold;
 +    margin: 0;
 +    color: $mc-text;
 +  }
 +
 +  .mc-panel-sub {
-+    font-size: 12px;
++    font-size: $mc-fs-caption;
 +    color: $mc-text-muted;
 +    margin-top: 2px;
 +  }
@@ -1719,14 +1743,14 @@ index 000000000..b725f70a3
 +  .ml {
 +    display: flex;
 +    justify-content: space-between;
-+    font-size: 14px;
++    font-size: $mc-fs-lead;
 +    margin-bottom: 5px;
 +    gap: 8px;
 +  }
 +
 +  .mc-meter-name {
 +    color: $mc-text-2;
-+    font-weight: 500;
++    font-weight: $mc-fw-medium;
 +    white-space: nowrap;
 +    overflow: hidden;
 +    text-overflow: ellipsis;
@@ -1739,14 +1763,14 @@ index 000000000..b725f70a3
 +.mc-meter {
 +  height: 7px;
 +  background: $mc-divider;
-+  border-radius: 20px;
++  border-radius: $mc-radius-meter;
 +  overflow: hidden;
 +
 +  > i {
 +    display: block;
 +    height: 100%;
 +    width: 100%;
-+    border-radius: 20px;
++    border-radius: $mc-radius-meter;
 +    transform-origin: left center;
 +    transition: transform var(--mc-motion-state) $mc-motion-ease;
 +
@@ -1760,7 +1784,7 @@ index 000000000..b725f70a3
 +// Unlimited quota: no meter (a percentage of "no limit" means nothing).
 +.mc-meter-nolimit {
 +  color: $mc-text-muted;
-+  font-size: 12px;
++  font-size: $mc-fs-caption;
 +  line-height: 7px;
 +}
 +
@@ -1791,8 +1815,8 @@ index 000000000..b725f70a3
 +
 +.mc-quota-head {
 +  color: $mc-text-muted;
-+  font-size: 11px;
-+  font-weight: 700;
++  font-size: $mc-fs-overline;
++  font-weight: $mc-fw-bold;
 +  letter-spacing: .05em;
 +  text-transform: uppercase;
 +  padding: 13px 0 9px;
@@ -1828,14 +1852,14 @@ index 000000000..b725f70a3
 +  text-overflow: ellipsis;
 +  white-space: nowrap;
 +  color: $mc-text;
-+  font-size: 14px;
-+  font-weight: 600;
++  font-size: $mc-fs-lead;
++  font-weight: $mc-fw-semi;
 +}
 +
 +.mc-quota-val {
 +  color: $mc-text-muted;
-+  font-size: 12px;
-+  font-weight: 600;
++  font-size: $mc-fs-caption;
++  font-weight: $mc-fw-semi;
 +  text-align: right;
 +  white-space: nowrap;
 +}
@@ -1857,7 +1881,7 @@ index 000000000..b725f70a3
 +  display: inline-flex;
 +  align-items: center;
 +  gap: 7px;
-+  font-weight: 600;
++  font-weight: $mc-fw-semi;
 +}
 +
 +.mc-hv-stats {
@@ -1887,8 +1911,8 @@ index 000000000..b725f70a3
 +    border-radius: 0;
 +    background: transparent !important;
 +    color: $mc-text-2;    // on $mc-bg: muted is 4.34:1, text-2 passes (amendment H)
-+    font-size: 14px;
-+    font-weight: 600;
++    font-size: $mc-fs-lead;
++    font-weight: $mc-fw-semi;
 +    padding: 10px 14px;
 +    margin: 0;
 +    outline: 0 !important;
@@ -1945,8 +1969,8 @@ index 000000000..b725f70a3
 +  }
 +
 +  .table.datatable > thead > tr > th {
-+    font-size: 12px;
-+    font-weight: 700;
++    font-size: $mc-fs-caption;
++    font-weight: $mc-fw-bold;
 +    letter-spacing: .4px;
 +  }
 +
@@ -2012,7 +2036,7 @@ index 000000000..b725f70a3
 +  border-radius: $mc-radius-control;
 +  background: $mc-surface-2;
 +  color: $mc-text;
-+  font-size: 14px;
++  font-size: $mc-fs-lead;
 +  padding: 0 14px 0 36px;
 +  outline: 0;
 +  box-shadow: none;
@@ -2054,8 +2078,8 @@ index 000000000..b725f70a3
 +
 +.mc-hv-table-title {
 +  color: $mc-text;
-+  font-size: 16px;
-+  font-weight: 700;
++  font-size: $mc-fs-title;
++  font-weight: $mc-fw-bold;
 +  line-height: 1.3;
 +}
 +
@@ -2064,12 +2088,12 @@ index 000000000..b725f70a3
 +  align-items: center;
 +  gap: 6px;
 +  min-height: 24px;
-+  border-radius: 20px;
++  border-radius: $mc-radius-pill;
 +  padding: 3px 10px;
 +  background: $mc-neutral-bg;
 +  color: $mc-neutral-fg;
-+  font-size: 12px;
-+  font-weight: 700;
++  font-size: $mc-fs-caption;
++  font-weight: $mc-fw-bold;
 +  white-space: nowrap;
 +}
 +
@@ -2077,7 +2101,7 @@ index 000000000..b725f70a3
 +  display: inline-flex;
 +  align-items: center;
 +  gap: 8px;
-+  font-weight: 700;
++  font-weight: $mc-fw-bold;
 +}
 +
 +.mc-hv-dot {
@@ -2093,8 +2117,8 @@ index 000000000..b725f70a3
 +  border-radius: $mc-radius-sm;
 +  background: $mc-neutral-bg;
 +  color: $mc-neutral-fg;
-+  font-size: 11px;
-+  font-weight: 700;
++  font-size: $mc-fs-overline;
++  font-weight: $mc-fw-bold;
 +  padding: 2px 9px;
 +}
 +
@@ -2108,8 +2132,8 @@ index 000000000..b725f70a3
 +  justify-content: space-between;
 +  gap: 12px;
 +  color: $mc-text-muted;
-+  font-size: 13px;
-+  font-weight: 600;
++  font-size: $mc-fs-label;
++  font-weight: $mc-fw-semi;
 +  margin-bottom: 5px;
 +  white-space: nowrap;
 +}
@@ -2120,7 +2144,7 @@ index 000000000..b725f70a3
 +
 +.mc-hv-instances {
 +  color: $mc-text;
-+  font-weight: 700;
++  font-weight: $mc-fw-bold;
 +}
 +
 +.mc-hv-col-hide {
@@ -2131,14 +2155,14 @@ index 000000000..b725f70a3
 +  min-width: 230px;
 +
 +  .mc-hv-meter-line {
-+    font-size: 12px;
++    font-size: $mc-fs-caption;
 +  }
 +}
 +
 +.mc-hv-provider-meta {
 +  color: $mc-text-muted;
-+  font-size: 11px;
-+  font-weight: 600;
++  font-size: $mc-fs-overline;
++  font-weight: $mc-fw-semi;
 +  margin-top: 4px;
 +  white-space: nowrap;
 +}
@@ -2405,7 +2429,7 @@ index 000000000..b725f70a3
 +  border-radius: $mc-radius-btn;  // one button radius (R7-10)
 +  font-size: $mc-fs-label;
 +  font-weight: $mc-fw-semi;
-+  line-height: 20px;
++  line-height: $mc-lh-body;
 +  letter-spacing: 0;
 +
 +  &[disabled],
@@ -2482,9 +2506,9 @@ index 000000000..b725f70a3
 +  .nav-pills > li > a {
 +    border-radius: $mc-radius-pill;
 +    color: $mc-text-muted;
-+    font-size: 14px;
-+    font-weight: 500;
-+    line-height: 20px;
++    font-size: $mc-fs-lead;
++    font-weight: $mc-fw-medium;
++    line-height: $mc-lh-body;
 +    letter-spacing: 0.1px;
 +  }
 +  .nav-pills > li.active > a,
@@ -2500,7 +2524,7 @@ index 000000000..b725f70a3
 +  // transfer table (available / allocated)
 +  .transfer-available .panel-heading,
 +  .transfer-allocated .panel-heading {
-+    font-weight: 700;
++    font-weight: $mc-fw-bold;
 +    background: $mc-surface-2;
 +  }
 +
@@ -2512,9 +2536,9 @@ index 000000000..b725f70a3
 +    .transfer-heading {
 +      display: block;
 +      margin: 0 0 8px;
-+      font-size: 20px;
++      font-size: 20px;  // 20px wizard transfer heading
 +      line-height: 1.3;
-+      font-weight: 600;
++      font-weight: $mc-fw-semi;
 +
 +      .fa {
 +        margin-right: 6px;
@@ -2527,9 +2551,9 @@ index 000000000..b725f70a3
 +      .help-text {
 +        margin-top: 6px;
 +        margin-right: 6px;
-+        font-size: 13px;
++        font-size: $mc-fs-body;
 +        line-height: 1.4;
-+        font-weight: 500;
++        font-weight: $mc-fw-medium;
 +        color: $mc-text-muted;
 +      }
 +    }
@@ -2586,7 +2610,7 @@ index 000000000..b725f70a3
 +  display: inline-flex;
 +  align-items: center;
 +  justify-content: center;
-+  font-size: 14px;
++  font-size: $mc-fs-lead;
 +  background: $mc-surface;
 +  border: 1px solid $mc-border;
 +  color: $mc-text-muted;
@@ -2667,7 +2691,7 @@ index 000000000..b725f70a3
 +  width: 34px !important;
 +  height: 34px !important;
 +  line-height: 34px !important;
-+  font-size: 14px !important;
++  font-size: $mc-fs-lead !important;
 +  vertical-align: middle;
 +}
 +
@@ -2688,8 +2712,8 @@ index 000000000..b725f70a3
 +  height: auto;
 +  margin-left: 3px;
 +  font-family: inherit !important;
-+  font-size: 12px;
-+  font-weight: 700;
++  font-size: $mc-fs-caption;
++  font-weight: $mc-fw-bold;
 +  line-height: 1;
 +  vertical-align: .35em;
 +  color: $mc-err !important;
@@ -2812,6 +2836,7 @@ index 000000000..b725f70a3
 +  height: auto;
 +  min-height: 0;
 +  overflow: auto;
++  overscroll-behavior: contain;  // A8: scrolling past the end leaves the page alone
 +}
 +
 +.modal .transfer-available,
@@ -2846,6 +2871,7 @@ index 000000000..b725f70a3
 +  height: 100vh;
 +  overflow-y: auto;
 +  overflow-x: hidden;
++  overscroll-behavior: contain;  // A8
 +  z-index: 1035; // above Bootstrap navbar (z-index 1030)
 +
 +  &::-webkit-scrollbar { width: 6px; }
@@ -2858,8 +2884,8 @@ index 000000000..b725f70a3
 +  align-items: center;
 +  gap: 10px;
 +  padding: 18px 20px;
-+  font-weight: 700;
-+  font-size: 16px;
++  font-weight: $mc-fw-bold;
++  font-size: $mc-fs-title;
 +  color: $mc-on-accent;
 +  position: sticky;
 +  top: 0;
@@ -2879,12 +2905,12 @@ index 000000000..b725f70a3
 +  display: inline-flex;
 +  align-items: center;
 +  justify-content: center;
-+  font-size: 16px;
++  font-size: $mc-fs-icon;
 +  flex-shrink: 0;
 +
 +  .fa {
 +    color: $mc-on-accent;
-+    font-size: 14px;
++    font-size: $mc-fs-lead;
 +  }
 +
 +  svg {
@@ -3005,8 +3031,8 @@ index 000000000..b725f70a3
 +  display: inline-flex;
 +  align-items: center;
 +  justify-content: center;
-+  font-weight: 700;
-+  font-size: 13px;
++  font-weight: $mc-fw-bold;
++  font-size: $mc-fs-label;
 +  flex-shrink: 0;
 +  vertical-align: middle;
 +}
@@ -3030,7 +3056,7 @@ index 000000000..b725f70a3
 +  border-radius: $mc-radius-control !important;
 +  padding: 6px 14px !important;
 +  margin: 11px 4px !important;
-+  font-weight: 500;
++  font-weight: $mc-fw-medium;
 +  line-height: 1.4;
 +}
 +
@@ -3051,24 +3077,24 @@ index 000000000..b725f70a3
 +}
 +
 +.mc-page-title {
-+  font-size: 22px;
-+  font-weight: 700;
++  font-size: $mc-fs-page;
++  font-weight: $mc-fw-bold;
 +  margin: 0;
 +  color: $mc-text;
 +}
 +
 +.mc-page-crumb {
 +  color: $mc-text-2;
-+  font-size: 14px;
++  font-size: $mc-fs-lead;
 +  line-height: 1.4;
 +  margin-bottom: 8px;
 +
-+  strong { color: inherit; font-weight: 400; }
++  strong { color: inherit; font-weight: $mc-fw-regular; }
 +}
 +
 +.mc-page-sub {
 +  color: $mc-text-2;
-+  font-size: 14px;
++  font-size: $mc-fs-lead;
 +  margin: 0;
 +}
 +
@@ -3085,8 +3111,8 @@ index 000000000..b725f70a3
 +  padding: 9px 14px;
 +  border: 0;
 +  border-radius: $mc-radius-control;
-+  font-size: 14px;
-+  font-weight: 600;
++  font-size: $mc-fs-lead;
++  font-weight: $mc-fw-semi;
 +  line-height: 1.4;
 +  box-shadow: $mc-shadow-sm;
 +}
@@ -3135,8 +3161,8 @@ index 000000000..b725f70a3
 +}
 +
 +.mc-recent-title {
-+  font-size: 16px;
-+  font-weight: 700;
++  font-size: $mc-fs-title;
++  font-weight: $mc-fw-bold;
 +  margin: 0;
 +  color: $mc-text;
 +}
@@ -3151,13 +3177,13 @@ index 000000000..b725f70a3
 +  input[type="text"] {
 +    height: 32px;
 +    padding: 4px 14px;
-+    font-size: 13px;
++    font-size: $mc-fs-body;
 +    border: 1px solid $mc-border;
-+    border-radius: 7px;
++    border-radius: $mc-radius-control;
 +    width: 100px;
 +  }
 +
-+  .btn { height: 32px; padding: 4px 14px; font-size: 13px; }
++  .btn { height: 32px; padding: 4px 14px; font-size: $mc-fs-label; }
 +}
 +
 +.mc-activity-dl {
@@ -3173,8 +3199,8 @@ index 000000000..b725f70a3
 +  &:last-child { border-right: none; }
 +
 +  dt {
-+    font-size: 11px;
-+    font-weight: 700;
++    font-size: $mc-fs-overline;
++    font-weight: $mc-fw-bold;
 +    text-transform: uppercase;
 +    letter-spacing: .5px;
 +    color: $mc-text-muted;
@@ -3182,8 +3208,8 @@ index 000000000..b725f70a3
 +  }
 +
 +  dd {
-+    font-size: 20px;
-+    font-weight: 700;
++    font-size: $mc-fs-metric;
++    font-weight: $mc-fw-bold;
 +    color: $mc-text;
 +    margin: 0;
 +  }
@@ -3208,8 +3234,8 @@ index 000000000..b725f70a3
 +  }
 +
 +  .mc-usage-table-title {
-+    font-size: 16px;
-+    font-weight: 700;
++    font-size: $mc-fs-title;
++    font-weight: $mc-fw-bold;
 +    color: $mc-text;
 +  }
 +
@@ -3277,7 +3303,7 @@ index 000000000..b725f70a3
 +      display: inline-flex;
 +      align-items: center;
 +      justify-content: center;
-+      font-size: 18px;
++      font-size: 18px;  // 18px KPI icon glyph
 +      flex-shrink: 0;
 +
 +      svg { width: 22px; height: 22px; }
@@ -3288,16 +3314,16 @@ index 000000000..b725f70a3
 +      &.mc-ic-4 { background: $mc-warn-bg; color: $mc-warn; }
 +    }
 +
-+    .mc-stat-num small { font-size: 14px; font-weight: 600; color: $mc-text-muted; }
++    .mc-stat-num small { font-size: $mc-fs-lead; font-weight: $mc-fw-semi; color: $mc-text-muted; }
 +
 +    .mc-trend {
 +      display: inline-flex;
 +      align-items: center;
 +      min-height: 24px;
-+      font-size: 12px;
-+      font-weight: 700;
++      font-size: $mc-fs-caption;
++      font-weight: $mc-fw-bold;
 +      padding: 3px 10px;
-+      border-radius: 20px;
++      border-radius: $mc-radius-pill;
 +      background: $mc-neutral-bg;
 +      color: $mc-neutral-fg;
 +      white-space: nowrap;
@@ -3309,16 +3335,16 @@ index 000000000..b725f70a3
 +    }
 +
 +    .mc-stat-num {
-+      font-size: 28px;
-+      font-weight: 700;
++      font-size: 28px;  // 28px stat number, single size
++      font-weight: $mc-fw-bold;
 +      line-height: 1;
 +      color: $mc-text;
 +      margin-top: 20px;
 +    }
 +
 +    .mc-stat-label {
-+      font-size: 14px;
-+      font-weight: 600;
++      font-size: $mc-fs-lead;
++      font-weight: $mc-fw-semi;
 +      line-height: 1.35;
 +      color: $mc-text-muted;
 +      margin-top: 8px;
@@ -3336,7 +3362,7 @@ index 000000000..b725f70a3
 +   lay its h3/hr/dl out in a row). The .row parent is the flex container. ===== */
 +hz-details,hz-resource-property-list,hz-resource-property,hz-field,hz-magic-search,ng-include{display:block}
 +[ng-controller^="ImageOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0;overflow:hidden}
-+[ng-controller^="ImageOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
++[ng-controller^="ImageOverviewController"] .detail h3{font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;margin:0;padding:16px 0 14px}
 +[ng-controller^="ImageOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +[ng-controller^="ImageOverviewController"] > .row::before,
 +[ng-controller^="ImageOverviewController"] > .row::after{content:none;display:none}
@@ -3349,27 +3375,27 @@ index 000000000..b725f70a3
 +[ng-controller^="UserOverviewController"] .row{margin:0}
 +[ng-controller^="UserOverviewController"] .row > .col-md-6{float:none;width:100%}
 +[ng-controller^="UserOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
-+[ng-controller^="UserOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
++[ng-controller^="UserOverviewController"] .detail h3{font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;margin:0;padding:16px 0 14px}
 +[ng-controller^="UserOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +[ng-controller^="ServerGroupOverviewController"]{display:block;background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px}
 +[ng-controller^="ServerGroupOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:$mc-fs-section;line-height:var(--mc-type-title-line);font-weight:$mc-fw-bold;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
-+[ng-controller^="ServerGroupOverviewController"] .h4{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:14px 0 12px}
++[ng-controller^="ServerGroupOverviewController"] .h4{font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;margin:0;padding:14px 0 12px}
 +[ng-controller^="ServerGroupOverviewController"] hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +/* network_qos — image-like (2 cards side-by-side + Rules full; JS normaliser). */
 +[ng-controller^="NetworkQoSOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
-+[ng-controller^="NetworkQoSOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
++[ng-controller^="NetworkQoSOverviewController"] .detail h3{font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;margin:0;padding:16px 0 14px}
 +[ng-controller^="NetworkQoSOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +[ng-controller^="NetworkQoSOverviewController"] > .row::before,[ng-controller^="NetworkQoSOverviewController"] > .row::after{content:none;display:none}
 +/* trunks — flat, card the controller div (like server group) */
 +[ng-controller^="TrunkOverviewController"]{display:block;background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px}
 +[ng-controller^="TrunkOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:$mc-fs-section;line-height:var(--mc-type-title-line);font-weight:$mc-fw-bold;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
-+[ng-controller^="TrunkOverviewController"] .h4{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:14px 0 12px}
++[ng-controller^="TrunkOverviewController"] .h4{font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;margin:0;padding:14px 0 12px}
 +[ng-controller^="TrunkOverviewController"] hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +/* domains — single full-width card (like users) */
 +[ng-controller^="DomainOverviewController"] .row{margin:0}
 +[ng-controller^="DomainOverviewController"] .row > .col-md-6{float:none;width:100%}
 +[ng-controller^="DomainOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
-+[ng-controller^="DomainOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
++[ng-controller^="DomainOverviewController"] .detail h3{font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;margin:0;padding:16px 0 14px}
 +[ng-controller^="DomainOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +/* Django volume-family detail: cards built by JS (reuses .mc-instance-card). */
 +body.mc-ngdetail .page-header{display:flex !important;flex-wrap:wrap;align-items:center;gap:10px}
@@ -3380,8 +3406,8 @@ index 000000000..b725f70a3
 +body.mc-ngdetail .page-header > .row > .details-item-actions:not(:has(.btn))::after{content:"";display:inline-block;width:104px;height:38px;border-radius:$mc-radius-control;background:linear-gradient(90deg,$mc-divider 25%,$mc-border 50%,$mc-divider 75%);background-size:200% 100%;animation:var(--mc-skel-name) 1.2s ease-in-out infinite}
 +body.mc-ngdetail .page-header > .breadcrumb > li{display:inline}
 +body.mc-ngdetail .page-header > .breadcrumb > li::before{content:none}
-+body.mc-ngdetail .page-header .breadcrumb a{display:inline-flex;align-items:center;border:1px solid $mc-border-ctl;border-radius:$mc-radius-control;padding:7px 14px;background:$mc-surface;color:$mc-text-2;font-weight:600;font-size:13px;line-height:1;text-decoration:none;white-space:nowrap}
-+body.mc-ngdetail .page-header .breadcrumb a::before{content:"\2039";font-size:16px;margin-right:6px}
++body.mc-ngdetail .page-header .breadcrumb a{display:inline-flex;align-items:center;border:1px solid $mc-border-ctl;border-radius:$mc-radius-control;padding:7px 14px;background:$mc-surface;color:$mc-text-2;font-weight:$mc-fw-semi;font-size:$mc-fs-label;line-height:1;text-decoration:none;white-space:nowrap}
++body.mc-ngdetail .page-header .breadcrumb a::before{content:"\2039";font-size:$mc-fs-icon;margin-right:6px}
 +body.mc-ngdetail .page-header .breadcrumb a:hover{background:$mc-bg;color:$mc-text}
 +
 +/* Django detail header -> flex so the injected "Back to list" button sits
@@ -3391,8 +3417,8 @@ index 000000000..b725f70a3
 +.page-header.detail-header > .row{display:contents !important}
 +.page-header.detail-header .detail-title{order:1 !important;flex:1 1 auto !important;float:none !important;width:auto !important;padding:0 !important}
 +.page-header.detail-header .detail-actions{order:3 !important;float:none !important;width:auto !important;padding:0 !important;display:inline-flex !important;align-items:center}
-+.page-header.detail-header .mc-back-to-list{order:2 !important;display:inline-flex;align-items:center;border:1px solid $mc-border-ctl;border-radius:$mc-radius-control;padding:7px 14px;background:$mc-surface;color:$mc-text-2;font-weight:600;font-size:13px;line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer}
-+.page-header.detail-header .mc-back-to-list::before{content:"\2039";font-size:16px;margin-right:6px}
++.page-header.detail-header .mc-back-to-list{order:2 !important;display:inline-flex;align-items:center;border:1px solid $mc-border-ctl;border-radius:$mc-radius-control;padding:7px 14px;background:$mc-surface;color:$mc-text-2;font-weight:$mc-fw-semi;font-size:$mc-fs-label;line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer}
++.page-header.detail-header .mc-back-to-list::before{content:"\2039";font-size:$mc-fs-icon;margin-right:6px}
 +.page-header.detail-header .mc-back-to-list:hover{background:$mc-bg;color:$mc-text}
 +@media (max-width:767px){.page-header.detail-header .detail-title{flex:1 1 100% !important}}
 +
@@ -3400,7 +3426,7 @@ index 000000000..b725f70a3
 +   L7Rule): card the Overview tab's .col-md-6.detail section. Scoped to
 +   mc-lbaas-page; only detail pages have .col-md-6.detail (list is a table). */
 +body.mc-lbaas-page .col-md-6.detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:16px 20px;margin:0 0 16px;float:none;width:100%;box-sizing:border-box}
-+body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid $mc-border;font-size:16px;font-weight:700;color:$mc-text;line-height:1.25}
++body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid $mc-border;font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;line-height:1.25}
 +
 +// Transfer-table allocate/deallocate: the fa-arrow class sits on the <button>
 +// itself (empty content), so the masked ::before collapses to 0. Centre it and
@@ -3469,9 +3495,9 @@ index 000000000..b725f70a3
 +}
 +
 +.membership a[href="#add_remove"] {
-+  font-size: 20px !important;
-+  font-weight: 400 !important;
-+  line-height: 20px !important;
++  font-size: 20px !important;  // 20px add/remove glyph
++  font-weight: $mc-fw-regular !important;
++  line-height: $mc-lh-body !important;
 +  text-decoration: none !important;
 +
 +  > .mc-act-ic,
@@ -3543,6 +3569,7 @@ index 000000000..b725f70a3
 +.ng-wizard .membership .filterable > .fake_table:has(ul.available_members) {
 +  max-height: 500px;
 +  overflow-y: auto;
++  overscroll-behavior: contain;  // A8
 +}
 +
 +.modal .membership .members > ul.btn-group.last_stripe,
@@ -3575,8 +3602,8 @@ index 000000000..b725f70a3
 +  align-items: center;
 +  min-height: 40px;
 +  padding: 0 !important;
-+  font-size: 14px;
-+  line-height: 20px;
++  font-size: $mc-fs-lead;
++  line-height: $mc-lh-body;
 +}
 +
 +.modal .membership a[href="#add_remove"],
@@ -3618,7 +3645,7 @@ index 000000000..b725f70a3
 +.themable-checkbox input[type=checkbox] + label::before {
 +  content: "" !important; font-family: inherit !important;
 +  display: inline-block; width: 16px !important; height: 16px !important;
-+  box-sizing: border-box; border: 1.5px solid $mc-border-ctl; border-radius: 4px;
++  box-sizing: border-box; border: 1.5px solid $mc-border-ctl; border-radius: 4px;  // drawn 16px checkbox glyph, kept (T2)
 +  background: $mc-surface; vertical-align: middle;
 +  -webkit-mask: none !important; mask: none !important;
 +}
@@ -3847,7 +3874,8 @@ index 000000000..b725f70a3
 +}
 +
 +// Icon scale: navigation icons are 16px; every icon rendered inside a button
-+// is 14px. Brand/logo and non-button status graphics remain unchanged.
++// is 14px, except the 16px user-menu icon of the Sign Out row (B3).
++// Brand/logo and non-button status graphics remain unchanged.
 +#sidebar a.openstack-panel .mc-nav-ic,
 +#sidebar .openstack-toggle .mc-cv {
 +  width: 16px !important;
@@ -3859,7 +3887,7 @@ index 000000000..b725f70a3
 +  flex: 0 0 16px !important;
 +}
 +
-+.btn > svg,
++.btn > svg:not(.mc-menu-ic),
 +.btn .mc-act-ic,
 +.btn .mc-btn-ic,
 +.btn .fa,
@@ -3979,8 +4007,8 @@ index 000000000..b725f70a3
 +  border-width: 1px !important;
 +  border-radius: $mc-radius-btn !important;
 +  font-size: $mc-fs-label !important;
-+  font-weight: 600 !important;
-+  line-height: 20px !important;
++  font-weight: $mc-fw-semi !important;
++  line-height: $mc-lh-body !important;
 +  white-space: nowrap;
 +}
 +
@@ -3988,8 +4016,8 @@ index 000000000..b725f70a3
 +// section captions (PROJECT / ADMIN / IDENTITY) retain their 11px treatment.
 +#sidebar a.openstack-panel,
 +#sidebar .openstack-panel-group > a {
-+  font-size: 14px !important;
-+  line-height: 20px !important;
++  font-size: $mc-fs-lead !important;
++  line-height: $mc-lh-body !important;
 +}
 +
 +// Overview and table toolbars now share the same .fa icon source. Lock both
@@ -4305,7 +4333,7 @@ index 000000000..b725f70a3
 +  margin: 0;
 +  padding: 0 14px;
 +  border-radius: $mc-radius-pill !important;
-+  font-weight: 600;
++  font-weight: $mc-fw-semi;
 +}
 +
 +.modal textarea.form-control,
@@ -4316,11 +4344,12 @@ index 000000000..b725f70a3
 +}
 +
 +// Create User keeps its native Django fields and add-project workflow. Limit
-+// the description's initial footprint, then separate the add action from the
++// the description's initial footprint (A7: without the important flag, so
++// the user can still drag it taller), then separate the add action from the
 +// select so the two outlined controls never overlap.
 +#create_user_form #id_description {
-+  height: 70px !important;
-+  min-height: 70px !important;
++  height: 70px;
++  min-height: 70px;
 +}
 +
 +#create_user_form .form-group:has(#id_project) .input-group {
@@ -4353,8 +4382,8 @@ index 000000000..b725f70a3
 +  border-radius: $mc-radius-sm;
 +  margin: 0 5px;
 +  padding: 7px 10px;
-+  font-weight: 400;
-+  line-height: 20px;
++  font-weight: $mc-fw-regular;
++  line-height: $mc-lh-body;
 +}
 +#content_body .themable-select .dropdown-menu > li > a:hover,
 +#content_body .themable-select .dropdown-menu > li > a:focus,
@@ -4374,8 +4403,8 @@ index 000000000..b725f70a3
 +  border-radius: $mc-radius-sm;
 +  margin: 0 5px;
 +  padding: 7px 10px;
-+  line-height: 20px;
-+  font-weight: 400;
++  line-height: $mc-lh-body;
++  font-weight: $mc-fw-regular;
 +}
 +#content_body .f-dropdown > li > a:hover,
 +#content_body .f-dropdown > li > a:focus,
@@ -4397,7 +4426,7 @@ index 000000000..b725f70a3
 +  border-radius: $mc-radius-sm;
 +  margin: 1px 4px;
 +  padding: 7px 10px;
-+  font-weight: 400;
++  font-weight: $mc-fw-regular;
 +}
 +#context_selection .dropdown-menu li > a:hover,
 +#context_selection .dropdown-menu li > a:focus,
@@ -4579,8 +4608,13 @@ index 000000000..b725f70a3
 +  background: $mc-surface;
 +  color: $mc-text;
 +  font: inherit;
-+  font-weight: 600;
++  font-weight: $mc-fw-semi;
 +  vertical-align: middle;
++
++  &:hover {  // A16: same hover as an outlined .btn
++    background: $mc-surface-2;
++    border-color: $mc-border-hover;
++  }
 +}
 +
 +.modal .has-success .control-label,
@@ -4632,7 +4666,7 @@ index 000000000..b725f70a3
 +  display: flex;
 +  align-items: center;
 +  min-height: $mc-input-h;
-+  line-height: 20px;
++  line-height: $mc-lh-body;
 +}
 +
 +.ng-wizard .metadata-tree .panel-heading .has-feedback {
@@ -4658,7 +4692,7 @@ index 000000000..b725f70a3
 +  height: $mc-input-h !important;
 +  margin: 0 !important;
 +  color: $mc-text-muted;
-+  font-size: 18px !important;
++  font-size: 18px !important;  // 18px search icon glyph
 +  line-height: $mc-input-h !important;
 +  pointer-events: none;
 +}
@@ -4694,7 +4728,7 @@ index 000000000..b725f70a3
 +  width: $mc-input-h !important;
 +  height: $mc-input-h !important;
 +  margin: 0 !important;
-+  font-size: 18px !important;
++  font-size: 18px !important;  // 18px search icon glyph
 +  line-height: 1 !important;
 +  transform: none;
 +  pointer-events: none;
@@ -4736,8 +4770,8 @@ index 000000000..b725f70a3
 +  display: inline-flex;
 +  align-items: center;
 +  padding-left: 14px !important;
-+  font-size: 14px;
-+  line-height: 20px;
++  font-size: $mc-fs-lead;
++  line-height: $mc-lh-body;
 +}
 +
 +.ng-wizard .metadata-tree .metadata-list-group > .list-group-item >
@@ -4789,8 +4823,8 @@ index 000000000..b725f70a3
 +.ng-wizard .metadata-tree .metadata-tree-item > .input-group > .form-control {
 +  position: static;
 +  float: none;
-+  font-size: 14px;
-+  line-height: 20px;
++  font-size: $mc-fs-lead;
++  line-height: $mc-lh-body;
 +}
 +
 +.ng-wizard .metadata-tree .metadata-tree-item > .input-group > .input-group-addon {
@@ -4973,6 +5007,18 @@ index 000000000..b725f70a3
 +  outline: 0 !important;
 +}
 +
++// A2: no double-tap-zoom delay and no grey tap flash on touch screens for
++// the controls people tap most (Horizon sets neither).
++.btn,
++.dropdown-toggle,
++#sidebar a,
++.nav-tabs > li > a,
++.nav-pills > li > a,
++.pagination > li > a {
++  touch-action: manipulation;
++  -webkit-tap-highlight-color: transparent;
++}
++
 +.btn:not([disabled]):not(.disabled):focus-visible,
 +button:not([disabled]):not(.disabled):focus-visible,
 +a[role="button"]:not(.disabled):focus-visible,
@@ -5026,7 +5072,7 @@ index 000000000..b725f70a3
 +    max-height: calc(100vh - 24px);
 +    max-height: calc(100dvh - 24px);
 +  }
-+  .modal .modal-content { border-radius: 20px !important; }
++  .modal .modal-content { border-radius: 20px !important; }  // phone sheet radius (with the footer below), single use
 +  .modal .modal-footer {
 +    border-bottom-left-radius: 20px;
 +    border-bottom-right-radius: 20px;
@@ -5072,7 +5118,7 @@ index 000000000..b725f70a3
 +#content_body .mc-page-title,
 +#content_body h1 {
 +  font-size: var(--mc-type-page-size);
-+  font-weight: 700;
++  font-weight: $mc-fw-bold;
 +  line-height: var(--mc-type-page-line);
 +  letter-spacing: 0;
 +}
@@ -5138,7 +5184,7 @@ index 000000000..b725f70a3
 +  padding: 10px;
 +  font-size: var(--mc-type-caption-size);
 +  line-height: var(--mc-type-label-line);
-+  letter-spacing: .04em;
++  letter-spacing: $mc-ls-overline;
 +  white-space: nowrap;
 +}
 +
@@ -5175,7 +5221,7 @@ index 000000000..b725f70a3
 +#content_body #tail_length label {
 +  vertical-align: middle;
 +  margin-right: 6px;
-+  font-weight: 600;
++  font-weight: $mc-fw-semi;
 +  color: $mc-text;
 +}
 +
@@ -5189,7 +5235,7 @@ index 000000000..b725f70a3
 +  border-radius: $mc-radius-control;
 +  background: $mc-surface;
 +  box-shadow: none;
-+  font-size: 14px;
++  font-size: $mc-fs-lead;
 +  line-height: 30px;
 +  color: $mc-text;
 +}
@@ -5236,7 +5282,7 @@ index 000000000..b725f70a3
 +  height: 600px !important;
 +  background: $mc-code-bg;
 +  border: 1px solid $mc-border;
-+  border-radius: 10px;
++  border-radius: $mc-radius-menu;
 +  box-sizing: border-box;
 +}
 +
@@ -5246,7 +5292,7 @@ index 000000000..b725f70a3
 +  padding: 18px;
 +  background: $mc-surface-2;
 +  border: 1px solid $mc-border;
-+  border-radius: 10px;
++  border-radius: $mc-radius-menu;
 +  box-shadow: none;
 +}
 +
@@ -5407,7 +5453,7 @@ index 000000000..b725f70a3
 +  }
 +
 +  body.mc-project-instances-page #instances > tbody > tr > td {
-+    font-size: 13px;
++    font-size: $mc-fs-body;
 +  }
 +
 +  // Instance names are not broken inside a word (a name split over two
@@ -5459,7 +5505,9 @@ index 000000000..b725f70a3
 +//   1200-1439:  Task hidden as well
 +//   1200-1365:  Age hidden as well (same step as Project Instances)
 +//   >= 1200:    Age wraps at its spaces
-+// 1200-1279 px may still overflow (see patches/README.md section 7).
++//   1200-1279:  Power State hidden as well (B2, r17 lab: +76 px at 1200,
++//               page +49; every other column was already at its content
++//               width; Status stays and Power State is on the detail page)
 +body.mc-admin-instances-page #instances > thead > tr.table_column_header > th:nth-child(3) {
 +  width: $mc-name-max;
 +}
@@ -5508,6 +5556,14 @@ index 000000000..b725f70a3
 +  }
 +}
 +
++// B2: only when column 11 really is Power State (th[data-mc-col]).
++@media (min-width: 1200px) and (max-width: 1279px) {
++  body.mc-admin-instances-page #instances:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="state"]) > thead > tr.table_column_header > th:nth-child(11),
++  body.mc-admin-instances-page #instances:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="state"]) > tbody > tr > td:nth-child(11) {
++    display: none;
++  }
++}
++
 +// R15-01: Project / Admin > Volumes (body classes set by mycloud-theme.js).
 +// From 1200 px the tables are back to overflow: visible (row menus escape the
 +// card), and 12 columns overflowed the card (r14 lab, 1200 px: project 175 px,
@@ -5519,18 +5575,27 @@ index 000000000..b725f70a3
 +//   8 Type, 9 Attached To, 10 Bootable, 11 Encrypted, 12 Actions.
 +//   1200-1439: Bootable and Encrypted hidden
 +//   1200-1365: Group hidden as well
++// B4: each column is only hidden when the header cell at that position
++// really is that column (th[data-mc-col], like R15-02 / R16), so a table
++// whose columns move (dropped API extension, plugin) never loses another.
 +@media (min-width: 1200px) and (max-width: 1439px) {
-+  body.mc-project-volumes-page #volumes th:nth-child(10), body.mc-project-volumes-page #volumes td:nth-child(10),
-+  body.mc-project-volumes-page #volumes th:nth-child(11), body.mc-project-volumes-page #volumes td:nth-child(11),
-+  body.mc-admin-volumes-page #volumes th:nth-child(10), body.mc-admin-volumes-page #volumes td:nth-child(10),
-+  body.mc-admin-volumes-page #volumes th:nth-child(11), body.mc-admin-volumes-page #volumes td:nth-child(11) {
++  body.mc-project-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(10)[data-mc-col="bootable"]) > thead > tr.table_column_header > th:nth-child(10),
++  body.mc-project-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(10)[data-mc-col="bootable"]) > tbody > tr > td:nth-child(10),
++  body.mc-project-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="encryption"]) > thead > tr.table_column_header > th:nth-child(11),
++  body.mc-project-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="encryption"]) > tbody > tr > td:nth-child(11),
++  body.mc-admin-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(10)[data-mc-col="bootable"]) > thead > tr.table_column_header > th:nth-child(10),
++  body.mc-admin-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(10)[data-mc-col="bootable"]) > tbody > tr > td:nth-child(10),
++  body.mc-admin-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="encryption"]) > thead > tr.table_column_header > th:nth-child(11),
++  body.mc-admin-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="encryption"]) > tbody > tr > td:nth-child(11) {
 +    display: none;
 +  }
 +}
 +
 +@media (min-width: 1200px) and (max-width: 1365px) {
-+  body.mc-project-volumes-page #volumes th:nth-child(6), body.mc-project-volumes-page #volumes td:nth-child(6),
-+  body.mc-admin-volumes-page #volumes th:nth-child(7), body.mc-admin-volumes-page #volumes td:nth-child(7) {
++  body.mc-project-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(6)[data-mc-col="group"]) > thead > tr.table_column_header > th:nth-child(6),
++  body.mc-project-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(6)[data-mc-col="group"]) > tbody > tr > td:nth-child(6),
++  body.mc-admin-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(7)[data-mc-col="group"]) > thead > tr.table_column_header > th:nth-child(7),
++  body.mc-admin-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(7)[data-mc-col="group"]) > tbody > tr > td:nth-child(7) {
 +    display: none;
 +  }
 +}
@@ -5643,9 +5708,9 @@ index 000000000..b725f70a3
 +    gap: 8px;
 +    min-height: 40px;
 +    margin: 0 0 8px;
-+    font-size: 16px;
++    font-size: $mc-fs-title;
 +    line-height: 24px;
-+    font-weight: 600;
++    font-weight: $mc-fw-semi;
 +
 +    .fa {
 +      flex: 0 0 auto;
@@ -5654,9 +5719,9 @@ index 000000000..b725f70a3
 +
 +    .help-text {
 +      margin: 0 0 0 auto;
-+      font-size: 12px;
-+      line-height: 16px;
-+      font-weight: 500;
++      font-size: $mc-fs-caption;
++      line-height: $mc-lh-tight;
++      font-weight: $mc-fw-medium;
 +    }
 +  }
 +
@@ -5716,9 +5781,9 @@ index 000000000..b725f70a3
 +    height: 48px;
 +    padding: 8px 16px;
 +    border-bottom: 1px solid $mc-border;
-+    font-size: 12px;
-+    line-height: 16px;
-+    font-weight: 600;
++    font-size: $mc-fs-caption;
++    line-height: $mc-lh-tight;
++    font-weight: $mc-fw-semi;
 +    vertical-align: middle;
 +  }
 +
@@ -5726,8 +5791,8 @@ index 000000000..b725f70a3
 +    height: 52px;
 +    padding: 8px 16px;
 +    border-bottom: 1px solid $mc-border;
-+    font-size: 14px;
-+    line-height: 20px;
++    font-size: $mc-fs-lead;
++    line-height: $mc-lh-body;
 +    vertical-align: middle;
 +  }
 +
@@ -5807,9 +5872,9 @@ index 000000000..b725f70a3
 +    border-left: 0;
 +    border-right: 0;
 +    border-bottom: 1px solid $mc-border;
-+    font-size: 12px;
-+    line-height: 16px;
-+    font-weight: 600;
++    font-size: $mc-fs-caption;
++    line-height: $mc-lh-tight;
++    font-weight: $mc-fw-semi;
 +    vertical-align: middle;
 +  }
 +
@@ -5820,8 +5885,8 @@ index 000000000..b725f70a3
 +    border-left: 0;
 +    border-right: 0;
 +    border-bottom: 1px solid $mc-border;
-+    font-size: 14px;
-+    line-height: 20px;
++    font-size: $mc-fs-lead;
++    line-height: $mc-lh-body;
 +    vertical-align: middle;
 +  }
 +
@@ -5833,7 +5898,7 @@ index 000000000..b725f70a3
 +
 +.workflow.wizard .flavor_table .flavor_name {
 +  width: 44%;
-+  font-weight: 600;
++  font-weight: $mc-fw-semi;
 +}
 +
 +// Membership is Horizon's Django "fake table". It already has MD3 outlined
@@ -5855,9 +5920,9 @@ index 000000000..b725f70a3
 +  align-items: center;
 +  min-height: 40px;
 +  padding: 0;
-+  font-size: 14px;
-+  line-height: 20px;
-+  font-weight: 600;
++  font-size: $mc-fs-lead;
++  line-height: $mc-lh-body;
++  font-weight: $mc-fw-semi;
 +}
 +
 +.workflow.wizard .membership .role_options > .btn {
@@ -5994,16 +6059,26 @@ index 000000000..b725f70a3
 +    margin: 0 8px 0 0;
 +    padding: 0;
 +    border: 1px solid $mc-border;
-+    border-radius: 10px;
++    border-radius: $mc-radius-menu;
 +    background: $mc-surface;
 +    flex: 0 0 auto;
++
++    &:hover {  // A17
++      border-color: $mc-border-hover;
++      background: $mc-surface-2;
++    }
++
++    &:focus-visible {
++      outline: $mc-focus-outline;
++      outline-offset: $mc-focus-offset;
++    }
 +  }
 +
 +  .navbar.navbar-default.navbar-fixed-top #sidebar-toggle .icon-bar {
 +    display: block;
 +    width: 18px;
 +    height: 2px;
-+    border-radius: 2px;
++    border-radius: 2px;  // hamburger bar glyph, kept (T2)
 +    background: $mc-text-2;
 +  }
 +
@@ -6075,13 +6150,13 @@ index 000000000..b725f70a3
 +  to { transform: rotate(360deg); }
 +}
 +
++// r18 L2: a plain card on the page background, like Horizon's own login
++// panel (horizon/templates/auth/_login_form.html): logo, "Log in", fields,
++// button. Fields and the button share the control height of every other
++// form in the theme.
 +body#splash {
 +  min-height: 100vh;
-+  background:
-+    radial-gradient(900px circle at 14% 12%, rgba($mc-accent, .16), transparent 42%),
-+    radial-gradient(860px circle at 88% 82%, rgba($mc-accent, .08), transparent 46%),
-+    linear-gradient(160deg, $mc-surface-2 0%, $mc-bg-deep 100%);
-+  background-attachment: fixed;
++  background: $mc-bg;
 +}
 +
 +#splash .login {
@@ -6093,7 +6168,7 @@ index 000000000..b725f70a3
 +  padding: 40px 16px;
 +
 +  > .row {
-+    width: 440px;
++    width: 400px;
 +    max-width: 100%;
 +    margin: 0;
 +  }
@@ -6106,39 +6181,27 @@ index 000000000..b725f70a3
 +  }
 +
 +  .panel {
-+    position: relative;
 +    margin: 0;
-+    overflow: hidden;
-+    background: rgba($mc-surface, .94);
-+    border: 1px solid rgba($mc-border-ctl, .72);
-+    border-radius: 28px;
-+    box-shadow: 0 18px 48px rgba($mc-text, .18), 0 8px 20px rgba($mc-text, .10);
++    background: $mc-surface;
++    border: 1px solid $mc-border;
++    border-radius: $mc-radius-card;
++    box-shadow: $mc-shadow-menu;
 +    animation: mc-rise var(--mc-motion-enter) $mc-motion-ease;
-+
-+    &::before {
-+      content: "";
-+      position: absolute;
-+      top: 0;
-+      left: 0;
-+      right: 0;
-+      height: 5px;
-+      background: $mc-accent;
-+    }
 +  }
 +
 +  .panel-heading {
-+    padding: 42px 42px 0;
++    padding: 32px 32px 0;
 +    text-align: center;
 +    background: transparent;
 +    border: 0;
 +  }
 +
 +  .panel-body {
-+    padding: 24px 42px 0;
++    padding: 20px 32px 0;
 +  }
 +
 +  .panel-footer {
-+    padding: 4px 42px 36px;
++    padding: 0 32px 32px;
 +    background: transparent;
 +    border: 0;
 +  }
@@ -6149,20 +6212,9 @@ index 000000000..b725f70a3
 +    justify-content: center;
 +  }
 +
-+  .mc-logo-surface {
-+    display: flex;
-+    align-items: center;
-+    justify-content: center;
-+    min-height: 64px;
-+    padding: 0 10px;
-+    border-radius: 24px;
-+    background: $mc-surface-2;
-+    box-shadow: inset 0 0 0 1px rgba($mc-border, .82);
-+  }
-+
 +  .splash-logo.mc-logo {
 +    display: block;
-+    width: 184px;
++    width: 160px;
 +    max-width: 100%;
 +    height: auto;
 +    margin: 0;
@@ -6170,20 +6222,11 @@ index 000000000..b725f70a3
 +
 +  .login-title {
 +    display: block;
-+    margin: 24px 0 0;
++    margin: 18px 0 0;
 +    color: $mc-text;
-+    font-size: 22px;
-+    font-weight: 700;
-+    line-height: 28px;
-+    letter-spacing: -.018em;
-+  }
-+
-+  .mc-login-subtitle {
-+    margin: 6px 0 0;
-+    color: $mc-text-muted;
-+    font-size: 14px;
-+    font-weight: 500;
-+    line-height: 20px;
++    font-size: $mc-fs-page;
++    font-weight: $mc-fw-bold;
++    line-height: $mc-lh-title;
 +  }
 +
 +  fieldset {
@@ -6193,34 +6236,41 @@ index 000000000..b725f70a3
 +  }
 +
 +  .alert {
-+    border-radius: 16px;
-+    font-size: 14px;
-+    line-height: 20px;
++    border-radius: $mc-radius-control;
++    font-size: $mc-fs-lead;
++    line-height: $mc-lh-body;
 +  }
 +
 +  .form-group {
-+    margin-bottom: 18px;
++    margin-bottom: 16px;
 +  }
 +
 +  .control-label {
 +    display: block;
-+    margin-bottom: 8px;
++    margin-bottom: 6px;
 +    color: $mc-text-2;
-+    font-size: 14px;
-+    font-weight: 600;
-+    line-height: 20px;
++    font-size: $mc-fs-label;
++    font-weight: $mc-fw-semi;
++    line-height: $mc-lh-body;
++  }
++
++  // L3: Horizon's _login.scss hides the required marker on the login form
++  // (both fields are required); the theme-wide marker rule would show it on
++  // a line of its own under the block label.
++  .hz-icon-required {
++    display: none;
 +  }
 +
 +  .form-control {
 +    height: auto;
-+    min-height: 56px;
-+    padding: 14px;
++    min-height: $mc-input-h;
++    padding: 8px 12px;
 +    color: $mc-text;
-+    font-size: 14px;
-+    line-height: 20px;
-+    background-color: $mc-surface-2;
++    font-size: $mc-fs-lead;
++    line-height: $mc-lh-body;
++    background-color: $mc-surface;
 +    border: 1px solid $mc-border-ctl;
-+    border-radius: 16px;
++    border-radius: $mc-radius-control;
 +    box-shadow: none;
 +    caret-color: $mc-accent;
 +    transition: background-color var(--mc-motion-state) ease, border-color var(--mc-motion-state) ease,
@@ -6271,7 +6321,9 @@ index 000000000..b725f70a3
 +  }
 +
 +  // Show/hide password button added by static/dashboard/js/mycloud-theme.js; it replaces
-+  // Horizon's non-focusable .password-icon only when it is present.
++  // Horizon's non-focusable .password-icon only when it is present. The
++  // field's value wrapper only holds the input (errors follow it), so 50%
++  // is the middle of the input.
 +  form.mc-has-eye {
 +    .form-group > div {
 +      position: relative;
@@ -6282,20 +6334,20 @@ index 000000000..b725f70a3
 +    }
 +
 +    input.mc-pw {
-+      padding-right: 50px;
++      padding-right: 44px;
 +    }
 +  }
 +
 +  .mc-eye {
 +    position: absolute;
-+    top: 28px;
-+    right: 8px;
++    top: 50%;
++    right: 6px;
 +    z-index: 3;
 +    display: grid;
 +    place-items: center;
-+    width: 40px;
-+    height: 40px;
-+    margin-top: -20px;
++    width: 32px;
++    height: 32px;
++    margin-top: -16px;
 +    padding: 0;
 +    color: $mc-text-muted;
 +    background: transparent;
@@ -6316,6 +6368,7 @@ index 000000000..b725f70a3
 +    }
 +  }
 +
++  // Same height as the fields above it.
 +  #loginBtn {
 +    display: flex;
 +    float: none;
@@ -6323,10 +6376,10 @@ index 000000000..b725f70a3
 +    justify-content: center;
 +    gap: 10px;
 +    width: 100%;
-+    min-height: 48px;
-+    margin-top: 16px;
-+    font-size: 14px;
-+    font-weight: 700;
++    min-height: $mc-input-h;
++    margin-top: 8px;
++    font-size: $mc-fs-lead;
++    font-weight: $mc-fw-bold;
 +    border-radius: $mc-radius-btn;
 +
 +    &.mc-busy {
@@ -6355,10 +6408,9 @@ index 000000000..b725f70a3
 +  #splash .login {
 +    padding: 24px 14px;
 +
-+    .panel-heading { padding: 34px 24px 0; }
++    .panel-heading { padding: 24px 24px 0; }
 +    .panel-body { padding: 20px 24px 0; }
-+    .panel-footer { padding: 4px 24px 28px; }
-+    .login-title { font-size: 20px; }
++    .panel-footer { padding: 0 24px 24px; }
 +  }
 +}
 +
@@ -6533,10 +6585,14 @@ index 000000000..b725f70a3
 +  background-color: $mc-surface;
 +  border-color: $mc-border-ctl;
 +  color: $mc-text;
-+  font-weight: 400;
++  font-weight: $mc-fw-regular;
 +}
 +#content_body .table_search .themable-select > .btn.dropdown-toggle {
 +  min-height: $mc-search-h;
++}
++// A20: the rule above outranks .btn-default:hover; hover like a .form-control.
++#content_body .themable-select > .btn.dropdown-toggle:hover {
++  border-color: $mc-border-hover;
 +}
 +
 +// Windows high-contrast: let the system paint controls and keep focus visible.
@@ -6698,12 +6754,17 @@ index 000000000..b725f70a3
 +// C45 — tables wider than any card and WITHOUT a multi-item row dropdown
 +// scroll inside their card instead of widening the page: the Placement
 +// Resource Provider tab (no row actions) and Application Credentials (one
-+// Delete button per row, no dropdown to clip). Every other wrapper keeps
-+// overflow: visible so row-action menus escape the card (C31). Where a
-+// wrapper does scroll (these two, every list table up to 1199 px, Load
-+// Balancers up to 1439 px, Admin Flavors at 1200-1279 px) a row menu only
-+// opens upward when it fits below the card's top edge, otherwise downward,
-+// scrolling with the card (mycloud-theme.js, R17-01).
++// Delete button per row, no dropdown to clip). From 1200 px the other
++// Django list wrappers keep overflow: visible so row-action menus escape
++// the card (C31).
++// Where a wrapper does scroll (these two, every list table up to 1199 px,
++// Admin Flavors at 1200-1279 px, Load Balancers up to 1439 px):
++// - Django tables (td.actions_column, R17-01 decorator in mycloud-theme.js):
++//   a row menu only opens upward when it fits below the card's top edge,
++//   otherwise downward, scrolling with the card;
++// - Angular tables (Load Balancers): the menu opens downward like
++//   Bootstrap's default and scrolls with the card.
++// Same rules as patches/README.md section 7.
 +#content_body .table_wrapper:has(table#providers),
 +#content_body .table_wrapper:has(table#application_credentials) {
 +  overflow-x: auto;
@@ -6736,7 +6797,7 @@ index 000000000..b725f70a3
 +    color: $mc-text-muted;
 +    font-size: $mc-fs-overline;
 +    font-weight: $mc-fw-bold;
-+    letter-spacing: .04em;
++    letter-spacing: $mc-ls-overline;
 +    text-transform: uppercase;
 +    white-space: nowrap;
 +    text-align: left;
@@ -6849,7 +6910,7 @@ index 000000000..b725f70a3
 +    color: $mc-text-muted;
 +    font-size: $mc-fs-overline;
 +    font-weight: $mc-fw-bold;
-+    letter-spacing: .04em;
++    letter-spacing: $mc-ls-overline;
 +    text-transform: uppercase;
 +    white-space: normal;
 +  }
@@ -6940,8 +7001,8 @@ index 000000000..b725f70a3
 +    color: $mc-text-muted;
 +    font-size: $mc-fs-overline;
 +    font-weight: $mc-fw-bold;
-+    letter-spacing: .04em;
-+    line-height: 16px;
++    letter-spacing: $mc-ls-overline;
++    line-height: $mc-lh-tight;
 +    text-transform: uppercase;
 +  }
 +
@@ -6999,6 +7060,16 @@ index 000000000..b725f70a3
 +// Django workflow tabs (.workflow .modal-body > .nav.nav-pills): numbered
 +// steps; a step with errors (.error) turns red, .required keeps its "*".
 +// The tab bar sticks to the top of the scrolling modal body.
++// A21: a field scrolled into view by focus (Shift+Tab, first invalid field)
++// lands below that bar with its label: 15px body padding + 52px bar
++// (measured on the lab, Create Flavor / Create Project) + 25px label + 8px.
++// The browser scrolls the focused control itself, not its .form-group.
++.workflow .modal-body .form-group input,
++.workflow .modal-body .form-group select,
++.workflow .modal-body .form-group textarea,
++.workflow .modal-body .form-group .btn {
++  scroll-margin-top: 100px;
++}
 +.workflow .modal-body > .nav.nav-pills {
 +  position: sticky;
 +  top: 0;
@@ -7181,7 +7252,7 @@ index 000000000..b725f70a3
 +    color: $mc-text-muted;
 +    font-size: $mc-fs-overline;
 +    font-weight: $mc-fw-bold;
-+    letter-spacing: .04em;
++    letter-spacing: $mc-ls-overline;
 +    text-transform: uppercase;
 +  }
 +}
@@ -7387,7 +7458,7 @@ index 000000000..b725f70a3
 +    color: $mc-text-muted;
 +    font-size: $mc-fs-overline;
 +    font-weight: $mc-fw-bold;
-+    letter-spacing: .04em;
++    letter-spacing: $mc-ls-overline;
 +    text-transform: uppercase;
 +  }
 +}
@@ -7777,20 +7848,22 @@ index 000000000..b725f70a3
 +// layer of the anchor rows above it (.user-menu .dropdown-menu li > a:
 +// margin 1px 4px, padding 7px 10px, 13px / line-height-base, $mc-text-2,
 +// $mc-bg + $mc-text on hover and focus). Keyboard focus keeps the .btn
-+// :focus-visible outline. Two things stay with .btn on purpose: the 8px
-+// radius ($mc-radius-btn, forced for every .btn) and the 14px button icon,
-+// so the gap is 2px wider than the menu's 8px to start the label where the
-+// anchors' labels start (16px icon + 8px).
++// :focus-visible outline. B3 (r18, measured on the lab: Settings 6px
++// radius / 16px icon, Sign Out 8px / 14px): the row also takes the menu-row
++// radius and the 16px menu icon (.mc-menu-ic, left out of the 14px button
++// icon rule) + 8px gap, so both rows have the same box
++// and the labels start at the same x.
 +.user-menu .dropdown-menu > li > form > .btn {
 +  width: calc(100% - 8px);   // full row minus the 4px side margins
 +  min-height: 0;
 +  margin: 1px 4px;
 +  padding: 7px 10px;
 +  border: 0;
++  border-radius: $mc-radius-sm !important;  // beats the radius forced on every .btn
 +  justify-content: flex-start;
-+  gap: 10px;
++  gap: 8px;
 +  color: $mc-text-2;
-+  font-weight: 400;
++  font-weight: $mc-fw-regular;
 +  line-height: $line-height-base;
 +
 +  > .mc-menu-ic {
@@ -7827,10 +7900,10 @@ index 000000000..b725f70a3
 +}
 diff --git a/openstack_dashboard/themes/mycloud/static/_variables.scss b/openstack_dashboard/themes/mycloud/static/_variables.scss
 new file mode 100644
-index 000000000..0b461168d
+index 000000000..a5c6afedb
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_variables.scss
-@@ -0,0 +1,329 @@
+@@ -0,0 +1,344 @@
 +//
 +// MyCloud theme — design tokens + Bootstrap variable overrides
 +// Style: "Clean Corporate + Dark Sidebar", blue accent.
@@ -7867,7 +7940,6 @@ index 000000000..0b461168d
 +
 +// ----- Surfaces / borders -----
 +$mc-bg:           #f1f5f9;
-+$mc-bg-deep:      #e8eef7;   // login backdrop gradient end
 +$mc-surface:      #fff;
 +$mc-surface-2:    #f8fafc;
 +$mc-row-alt:      #fafbfc;   // even table rows
@@ -7910,13 +7982,14 @@ index 000000000..0b461168d
 +$mc-violet:    #7c3aed;  $mc-violet-bg: #ede9fe;
 +
 +// ----- Radius -----
-+$mc-radius-card:         12px;
++$mc-radius-card:         12px;   // cards, panels, modals, login card
 +$mc-radius-card-inner:   11px;  // card radius minus its 1px border
-+$mc-radius-menu:         10px;
-+$mc-radius-control:      8px;
-+$mc-radius-sidebar-item: 8px;
-+$mc-radius-sm:           6px;
++$mc-radius-menu:         10px;   // dropdown menus, hamburger, menu-like surfaces
++$mc-radius-control:      8px;    // fields, buttons, alerts
++$mc-radius-sidebar-item: 8px;    // sidebar links
++$mc-radius-sm:           6px;    // menu rows, tooltips, small controls
 +$mc-radius-pill:         999px;  // chips, badges, status only — never a .btn
++$mc-radius-meter:        20px;   // meter track and fill ends
 +$mc-radius-btn:          $mc-radius-control;  // every .btn: page, modal, wizard, login
 +
 +// ----- Motion (R13-00) -----
@@ -7945,18 +8018,33 @@ index 000000000..0b461168d
 +$mc-focus-ring-ctl: 0 0 0 3px rgba($mc-accent, .18);
 +$mc-focus-ring-err: 0 0 0 3px rgba($mc-err, .18);
 +
-+// ----- Typography (size / weight) -----
-+$mc-fs-page:     22px;   // 700  page title
++// ----- Typography (size / weight / line height / tracking) -----
++// One scale for page, panel, button, form and text (r18 T). Sizes outside
++// it stay literal in _styles.scss with a comment (28px stat number, 18px
++// icon glyphs, 20px wizard transfer heading and add/remove glyph).
++// Size:
++$mc-fs-page:     22px;   // 700  page title, login title
 +$mc-fs-modal:    17px;   // 700  modal title
++$mc-fs-title:    16px;   // 700  card / detail-section title (h4), sidebar brand
 +$mc-fs-section:  15px;   // 700  panel / card / section title
++$mc-fs-lead:     14px;   //      empty-state message, sidebar links, fields
 +$mc-fs-label:    13px;   // 600  labels, buttons
 +$mc-fs-body:     13px;   // 400  body, table cells
 +$mc-fs-caption:  12px;   //      captions, counts, help text
 +$mc-fs-overline: 11px;   // 700  uppercase overlines, column labels
-+$mc-fs-lead:     14px;   //      empty-state message, sidebar links
 +$mc-fs-metric:   20px;   // 700  usage-summary period totals
-+$mc-fw-bold:     700;
-+$mc-fw-semi:     600;
++$mc-fs-icon:     16px;   //      text glyphs used as icons (checkbox, chevron)
++// Weight:
++$mc-fw-bold:     700;    // titles, overlines, numbers
++$mc-fw-semi:     600;    // labels, buttons, links in tables
++$mc-fw-medium:   500;    // pills, secondary labels
++$mc-fw-regular:  400;    // body text, field values
++// Line height (px for single-line controls; unitless 1.x elsewhere):
++$mc-lh-title:    28px;   // page / login title
++$mc-lh-body:     20px;   // body text in fields, menus, alerts
++$mc-lh-tight:    16px;   // captions, badges
++// Tracking:
++$mc-ls-overline: .04em;  // uppercase overlines
 +
 +// ----- Control sizes -----
 +$mc-btn-h:     36px;
@@ -12052,7 +12140,7 @@ index 000000000..6fc03853d
 +</svg>
 diff --git a/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html b/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html
 new file mode 100644
-index 000000000..f52d3d13b
+index 000000000..1e1f3b5d7
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html
 @@ -0,0 +1,105 @@
@@ -12089,7 +12177,7 @@ index 000000000..f52d3d13b
 +      <div class="mc-stat mc-stat--key">
 +        <div class="mc-stat-top">
 +          <span class="mc-stat-ic mc-ic-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/> <rect width="20" height="8" x="2" y="14" rx="2" ry="2"/> <line x1="6" x2="6.01" y1="6" y2="6"/> <line x1="6" x2="6.01" y1="18" y2="18"/></svg></span>
-+          <span class="mc-trend is-ok" id="mc-hv-host-trend">{{ stats.count|default:0|intcomma }} {% trans "hosts" %}</span>
++          <span class="mc-trend is-ok" id="mc-hv-host-trend">{{ stats.count|default:0|intcomma }} {% trans "Hosts" %}</span>
 +        </div>
 +        <div class="mc-stat-num">{{ stats.count|default:0|intcomma }}</div>
 +        <div class="mc-stat-label">{% trans "Hypervisors" %}</div>
@@ -12116,7 +12204,7 @@ index 000000000..f52d3d13b
 +          <span class="mc-trend is-ok">{{ disk_pct|default:0 }}%</span>
 +        </div>
 +        <div class="mc-stat-num">{{ stats.local_gb_used|default:0|diskgbformat }}</div>
-+        <div class="mc-stat-label">{% trans "Local Disk Usage" %} / {{ stats.local_gb|default:0|diskgbformat }}</div>
++        <div class="mc-stat-label">{% trans "Local Disk" %} / {{ stats.local_gb|default:0|diskgbformat }}</div>
 +      </div>
 +      {% if mc_hv_totals.totals.pcpus_capacity %}
 +        {% widthratio mc_hv_totals.totals.pcpus_used mc_hv_totals.totals.pcpus_capacity 100 as pcpu_pct %}
@@ -12132,10 +12220,10 @@ index 000000000..f52d3d13b
 +      <div class="mc-stat mc-stat--key">
 +        <div class="mc-stat-top">
 +          <span class="mc-stat-ic mc-ic-6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/> <path d="M3 5V19A9 3 0 0 0 21 19V5"/> <path d="M3 12A9 3 0 0 0 21 12"/></svg></span>
-+          <span class="mc-trend is-ok">{% trans "live" %}</span>
++          <span class="mc-trend is-ok">{% trans "Live" %}</span>
 +        </div>
 +        <div class="mc-stat-num">{{ stats.running_vms|default:0|intcomma }}</div>
-+        <div class="mc-stat-label">{% trans "Running instances" %}</div>
++        <div class="mc-stat-label">{% trans "Running Instances" %}</div>
 +      </div>
 +    </div>
 +  </div>
@@ -12163,12 +12251,12 @@ index 000000000..f52d3d13b
 +{% endblock %}
 diff --git a/openstack_dashboard/themes/mycloud/templates/auth/_login_form.html b/openstack_dashboard/themes/mycloud/templates/auth/_login_form.html
 new file mode 100644
-index 000000000..d055c4b87
+index 000000000..f115be807
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/auth/_login_form.html
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,26 @@
 +{% extends "auth/_login_form.html" %}
-+{% load branding i18n %}
++{% load i18n %}
 +
 +{% comment %}
 +  MyCloud login: only the header and footer blocks of Horizon's login form
@@ -12180,8 +12268,7 @@ index 000000000..d055c4b87
 +{% endcomment %}
 +
 +{% block login_header %}
-+  <h3 class="login-title">{% site_branding %}</h3>
-+  <p class="mc-login-subtitle">{% trans "Log in" %}</p>
++  <h3 class="login-title">{% trans "Log in" %}</h3>
 +{% endblock %}
 +
 +{% block login_footer %}
@@ -12196,7 +12283,7 @@ index 000000000..d055c4b87
 +{% endblock %}
 diff --git a/openstack_dashboard/themes/mycloud/templates/auth/_splash.html b/openstack_dashboard/themes/mycloud/templates/auth/_splash.html
 new file mode 100644
-index 000000000..aafb30bd8
+index 000000000..92cc27cb1
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/auth/_splash.html
 @@ -0,0 +1,11 @@
@@ -12204,12 +12291,12 @@ index 000000000..aafb30bd8
 +
 +{% comment %}
 +  Login logo. Operators replace static/img/logo.svg of the theme (also used
-+  by the top bar brand) to show their own mark.
++  by the top bar brand) to show their own mark. width/height are the
++  intrinsic ratio of logo.svg; the stylesheet sets the rendered width and
++  height: auto, so the box is reserved before the image loads.
 +{% endcomment %}
 +<div class="text-center mc-brand">
-+  <span class="mc-logo-surface">
-+    <img class="splash-logo mc-logo" src="{% themable_asset 'img/logo.svg' %}" alt="{% site_branding %}">
-+  </span>
++  <img class="splash-logo mc-logo" src="{% themable_asset 'img/logo.svg' %}" alt="{% site_branding %}" width="184" height="44">
 +</div>
 diff --git a/openstack_dashboard/themes/mycloud/templates/context_selection/_overview.html b/openstack_dashboard/themes/mycloud/templates/context_selection/_overview.html
 new file mode 100644
@@ -12338,7 +12425,7 @@ index 000000000..1a44c3436
 +{% endif %}
 diff --git a/openstack_dashboard/themes/mycloud/templates/header/_user_menu.html b/openstack_dashboard/themes/mycloud/templates/header/_user_menu.html
 new file mode 100644
-index 000000000..9824ef068
+index 000000000..eeb5d7529
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/header/_user_menu.html
 @@ -0,0 +1,68 @@
@@ -12346,7 +12433,7 @@ index 000000000..9824ef068
 +{% load themes %}
 +
 +<li class="dropdown user-menu">
-+  <a data-toggle="dropdown" href="#" class="dropdown-toggle" role="button" aria-expanded="false">
++  <a data-toggle="dropdown" href="#" class="dropdown-toggle" role="button" aria-expanded="false" aria-label="{{ request.user.username }}">
 +    <span class="mc-user-avatar">{{ request.user.username|first|upper }}</span>
 +    <span class="user-name"><span class="mc-user-name-text" title="{{ request.user.username }}">{{ request.user.username }}</span> <svg class="mc-pill-cv" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
 +  </a>
@@ -12412,7 +12499,7 @@ index 000000000..9824ef068
 +</li>
 diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_az_limit_summary.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_az_limit_summary.html
 new file mode 100644
-index 000000000..b25b30180
+index 000000000..61cf0e578
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/horizon/common/_az_limit_summary.html
 @@ -0,0 +1,121 @@
@@ -12469,7 +12556,7 @@ index 000000000..b25b30180
 +                              <span class="mc-az-val">{{ chart.used_display }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota_display }}</span>{% endif %}</span>
 +                              {% if chart.quota|quotainf != '-1' %}
 +                                {% quotapercent chart.used chart.quota as pct %}
-+                                <div class="mc-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
++                                <div class="mc-meter" aria-hidden="true"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
 +                              {% else %}
 +                                <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
 +                              {% endif %}
@@ -12484,7 +12571,7 @@ index 000000000..b25b30180
 +                              <span class="mc-az-val">{{ chart.used_display }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota_display }}</span>{% endif %}</span>
 +                              {% if chart.quota|quotainf != '-1' %}
 +                                {% quotapercent chart.used chart.quota as pct %}
-+                                <div class="mc-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
++                                <div class="mc-meter" aria-hidden="true"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
 +                              {% else %}
 +                                <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
 +                              {% endif %}
@@ -12499,7 +12586,7 @@ index 000000000..b25b30180
 +                              <span class="mc-az-val">{{ chart.used_display }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota_display }}</span>{% endif %}</span>
 +                              {% if chart.quota|quotainf != '-1' %}
 +                                {% quotapercent chart.used chart.quota as pct %}
-+                                <div class="mc-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
++                                <div class="mc-meter" aria-hidden="true"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
 +                              {% else %}
 +                                <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
 +                              {% endif %}
@@ -12514,7 +12601,7 @@ index 000000000..b25b30180
 +                              <span class="mc-az-val">{{ chart.used|floatformat:0 }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota|floatformat:0 }}</span>{% endif %}</span>
 +                              {% if chart.quota|quotainf != '-1' %}
 +                                {% quotapercent chart.used chart.quota as pct %}
-+                                <div class="mc-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
++                                <div class="mc-meter" aria-hidden="true"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
 +                              {% else %}
 +                                <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
 +                              {% endif %}
@@ -12587,7 +12674,7 @@ index 000000000..79dfeb5ea
 +</tr>
 diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_limit_summary.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_limit_summary.html
 new file mode 100644
-index 000000000..d69616cc8
+index 000000000..1c8ac2a66
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/horizon/common/_limit_summary.html
 @@ -0,0 +1,55 @@
@@ -12635,7 +12722,7 @@ index 000000000..d69616cc8
 +          <div class="mc-stat-num">{{ chart.used_display }}</div>
 +          {% if chart.quota|quotainf != '-1' %}
 +            {% quotapercent chart.used chart.quota as pct %}
-+            <div class="mc-meter mc-stat-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
++            <div class="mc-meter mc-stat-meter" aria-hidden="true"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
 +          {% endif %}
 +          <div class="mc-stat-label">
 +            {% if chart.type == "ram" %}{% trans "RAM" %}{% elif chart.type == "gigabytes" %}{% trans "Storage" %}{% else %}{{ chart.name }}{% endif %}{% if chart.quota|quotainf != '-1' %} / {{ chart.quota_display }}{% endif %}
@@ -12648,7 +12735,7 @@ index 000000000..d69616cc8
 +{% endspaceless %}
 diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_quota_summary.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_quota_summary.html
 new file mode 100644
-index 000000000..f629aad8d
+index 000000000..1652c7137
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/horizon/common/_quota_summary.html
 @@ -0,0 +1,60 @@
@@ -12689,7 +12776,7 @@ index 000000000..f629aad8d
 +                  </span>
 +                  {% if chart.quota|quotainf != '-1' %}
 +                    {% quotapercent chart.used chart.quota as pct %}
-+                    <div class="mc-meter">
++                    <div class="mc-meter" aria-hidden="true">
 +                      <i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i>
 +                    </div>
 +                  {% else %}
@@ -12735,7 +12822,7 @@ index 000000000..215fa2a4f
 +{{ mc_i18n|json_script:"mc-i18n" }}
 diff --git a/openstack_dashboard/themes/mycloud/templates/project/instances/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/instances/_detail_overview.html
 new file mode 100644
-index 000000000..592d80ab7
+index 000000000..3ad6ccde4
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/project/instances/_detail_overview.html
 @@ -0,0 +1,184 @@
@@ -12797,7 +12884,7 @@ index 000000000..592d80ab7
 +      <dt>{% trans "Code" %}</dt>
 +      <dd>{{ instance.fault.code }}</dd>
 +      <dt>{% trans "Details" %}</dt>
-+      <dd>{{ instance.fault.details }}</dd>
++      <dd class="mc-fault-details">{{ instance.fault.details }}</dd>
 +      <dt>{% trans "Created" %}</dt>
 +      <dd>{{ instance.fault.created|parse_isotime }}</dd>
 +    </dl>

@@ -182,10 +182,10 @@ index 000000000..0c5f51dfc
 +ADD_JS_FILES = ['dashboard/js/mycloud-theme.js']
 diff --git a/openstack_dashboard/static/dashboard/js/mycloud-theme.js b/openstack_dashboard/static/dashboard/js/mycloud-theme.js
 new file mode 100644
-index 000000000..9d4832230
+index 000000000..323c13e41
 --- /dev/null
 +++ b/openstack_dashboard/static/dashboard/js/mycloud-theme.js
-@@ -0,0 +1,2213 @@
+@@ -0,0 +1,2229 @@
 +/*
 + * MyCloud theme behaviour.
 + *
@@ -521,7 +521,10 @@ index 000000000..9d4832230
 +          label.removeAttribute('data-toggle');
 +          label.removeAttribute('data-target');
 +          label.removeAttribute('href');
-+          label.setAttribute('aria-expanded', 'true');
++      // A11: no longer a toggle (always open, no href): drop aria-expanded and
++      // keep it out of the Tab order.
++          label.removeAttribute('aria-expanded');
++          label.setAttribute('tabindex', '-1');
 +          var body = dashboards[d].querySelector(':scope > .panel-collapse');
 +          if (body) {
 +            body.classList.add('in');
@@ -886,26 +889,33 @@ index 000000000..9d4832230
 +        }
 +        var a = document.createElement('a');
 +        a.className = 'mc-back-to-list';
-+        a.href = '#';
++        var url = listUrl();
++        a.href = url || '#';
 +        a.textContent = window._mcUtil ? window._mcUtil.t('back_to_list', 'Back to ' +
 +            'list') : 'Back to list';
-+        a.addEventListener('click', function (e) {
-+          e.preventDefault();
-+      // The page breadcrumb's last link is the resource list URL; go straight
-+      // there so Back always lands on the right list (fallback: history.back()).
-+          var bc = document.querySelector('.page-breadcrumb .breadcrumb, .breadcrumb');
-+          var links = bc ? bc.querySelectorAll('a') : [];
-+          var url = links.length ? links[links.length - 1].getAttribute('href') : null;
-+          var safe = false;
-+          if (url) {
-+            try {
-+              var parsed = new URL(url, location.origin);
-+              safe = parsed.host === location.host;
-+            } catch (err) { /* ignore */ }
-+          }
-+          if (safe) { location.href = url; } else { history.back(); }
-+        });
++        if (!url) {
++          a.addEventListener('click', function (e) {
++            e.preventDefault();
++            history.back();
++          });
++        }
 +        row.appendChild(a);
++      }
++  // A10: the page breadcrumb's last link is the resource list URL. Used as
++  // the real href (same host only) so Back, Ctrl+click and middle-click all
++  // open the list; without one the link falls back to history.back().
++      function listUrl() {
++        var bc = document.querySelector('.page-breadcrumb .breadcrumb, .breadcrumb');
++        var links = bc ? bc.querySelectorAll('a') : [];
++        var url = links.length ? links[links.length - 1].getAttribute('href') : null;
++        if (!url) {
++          return null;
++        }
++        try {
++          return new URL(url, location.origin).host === location.host ? url : null;
++        } catch (err) {
++          return null;
++        }
 +      }
 +      function resourceLabel() {
 +    // Heading for the leading (id/status) card = the resource type, taken from
@@ -1083,10 +1093,10 @@ index 000000000..9d4832230
 +        var u = window._mcUtil;
 +        var esc = u.esc;
 +        bar.innerHTML =
-+      '<button type="button" class="btn btn-default mc-lb-filter-field">' +
-+        esc(u.t('lb_filter_field', 'Name =')) +
-+        ' <span class="fa fa-caret-down" aria-hidden="true"></span></button>' +
-+      '<input type="text" class="form-control mc-lb-filter-input" ' +
++      '<span class="mc-lb-filter-field" aria-hidden="true">' +
++        esc(u.t('lb_filter_field', 'Name =')) + '</span>' +
++      '<input type="text" class="form-control mc-lb-filter-input" name="mc-lb-filter" ' +
++          'autocomplete="off" ' +
 +          'aria-label="' + esc(u.t('lb_filter_label', 'Filter load balancers')) + '">' +
 +      '<button type="button" class="btn btn-default ' +
 +          'mc-lb-filter-apply">' + esc(u.t('filter', 'Filter')) + '</button>';
@@ -1492,7 +1502,8 @@ index 000000000..9d4832230
 +        if (value === null) {
 +          return '';
 +        }
-+        return '<div class="mc-meter"><i class="' + (neutral ? 'is-neutral' : meterClass(value)) +
++        return '<div class="mc-meter" aria-hidden="true"><i class="' +
++      (neutral ? 'is-neutral' : meterClass(value)) +
 +      '" style="transform:scaleX(' + Math.min(value, 100) / 100 + ')"></i></div>';
 +      }
 +      function meterHtml(usedText, totalText, value, cls, meta, neutral) {
@@ -1574,8 +1585,10 @@ index 000000000..9d4832230
 +        var uid = 'mc-hv-filter-' + Math.random().toString(36).slice(2);
 +        return '<div class="mc-hv-table-actions">' +
 +      '<label class="mc-hv-filter" ' +
-+          'for="' + uid + '"><input id="' + uid + '" type="search" placeholder="' +
-+      esc(t('filter', 'Filter')) + '" aria-label="' + esc(t('filter', 'Filter')) + '" ' +
++          'for="' + uid + '"><input id="' + uid + '" type="search" name="mc-hv-filter" ' +
++          'autocomplete="off" placeholder="' +
++      esc(t('hv_filter_placeholder', 'Filter hosts…')) + '" aria-label="' +
++      esc(t('filter', 'Filter')) + '" ' +
 +          'data-mc-hv-filter></label>' +
 +      '</div>';
 +      }
@@ -1714,7 +1727,10 @@ index 000000000..9d4832230
 +        hideColumn(table, memTotal);
 +        hideColumn(table, diskTotal);
 +        insertPanelHead(table, t('hv_hosts', 'Hosts'),
-+                    u.fmt(t('hv_hosts_count', '%(count)s hosts'), { count: rows.length }), false);
++                    u.fmt(rows.length === 1
++                      ? t('hv_hosts_count_one', '%(count)s host')
++                      : t('hv_hosts_count_other', '%(count)s hosts'), { count: rows.length }),
++                    false);
 +        ensureHypervisorVcpuColumn(table, columns(table));
 +      }
 +
@@ -2400,7 +2416,7 @@ index 000000000..9d4832230
 +  })();
 +})();
 diff --git a/openstack_dashboard/static/dashboard/scss/components/_icons.scss b/openstack_dashboard/static/dashboard/scss/components/_icons.scss
-index 441659ea3..a85896125 100644
+index 441659ea3..ca1694c62 100644
 --- a/openstack_dashboard/static/dashboard/scss/components/_icons.scss
 +++ b/openstack_dashboard/static/dashboard/scss/components/_icons.scss
 @@ -4,6 +4,22 @@
@@ -2419,7 +2435,7 @@ index 441659ea3..a85896125 100644
 +  }
 +
 +  100% {
-+    transform: rotate(359deg);
++    transform: rotate(360deg);
 +  }
 +}
 +
@@ -2455,10 +2471,10 @@ index 646f81391..7dbe81911 100644
  
 diff --git a/openstack_dashboard/templatetags/mycloud_filters.py b/openstack_dashboard/templatetags/mycloud_filters.py
 new file mode 100644
-index 000000000..f326d89e4
+index 000000000..6a837463a
 --- /dev/null
 +++ b/openstack_dashboard/templatetags/mycloud_filters.py
-@@ -0,0 +1,185 @@
+@@ -0,0 +1,189 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -2506,8 +2522,12 @@ index 000000000..f326d89e4
 +        # Admin > Compute > Hypervisors
 +        'hv_compute_hosts': _("Compute Hosts"),
 +        'hv_disk_group': _("Storage (used / committed · reserved · ratio)"),
++        'hv_filter_placeholder': _("Filter hosts…"),
 +        'hv_hosts': _("Hosts"),
-+        'hv_hosts_count': _("%(count)s hosts"),
++        # The count is only known client-side: the script picks _one for 1
++        # and _other otherwise.
++        'hv_hosts_count_one': _("%(count)s host"),
++        'hv_hosts_count_other': _("%(count)s hosts"),
 +        'hv_local_storage': _("Local Storage"),
 +        'hv_memory_group': _("RAM (used / committed · reserved · ratio)"),
 +        'hv_pcpus_group': _("pCPUs (used / committed · reserved · ratio)"),
@@ -2646,10 +2666,10 @@ index 000000000..f326d89e4
 +    }
 diff --git a/openstack_dashboard/test/unit/test_mycloud_filters.py b/openstack_dashboard/test/unit/test_mycloud_filters.py
 new file mode 100644
-index 000000000..b73fb0504
+index 000000000..a104c8cfc
 --- /dev/null
 +++ b/openstack_dashboard/test/unit/test_mycloud_filters.py
-@@ -0,0 +1,115 @@
+@@ -0,0 +1,126 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -2722,6 +2742,17 @@ index 000000000..b73fb0504
 +        self.assertEqual(3, entry['vcpus_used'])
 +        self.assertEqual(48, entry['vcpus_capacity'])
 +        self.assertIsNone(entry['memory_mb_capacity'])
++
++
++class MyCloudI18nTests(unittest.TestCase):
++
++    def test_hypervisor_labels(self):
++        labels = mycloud_filters.mycloud_i18n()
++
++        self.assertEqual('%(count)s host', labels['hv_hosts_count_one'])
++        self.assertEqual('%(count)s hosts', labels['hv_hosts_count_other'])
++        self.assertNotIn('hv_hosts_count', labels)
++        self.assertTrue(labels['hv_filter_placeholder'].endswith('\u2026'))
 +
 +
 +class _FakeTable(object):
