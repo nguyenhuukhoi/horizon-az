@@ -358,7 +358,7 @@ body {
     color: $mc-on-accent;
     font-size: $mc-fs-overline;
     padding: 1px 7px;
-    border-radius: 20px;
+    border-radius: $mc-radius-pill;
     font-weight: $mc-fw-bold;
   }
 }
@@ -730,7 +730,7 @@ dl.dl-horizontal dt {
   font-weight: $mc-fw-semi;
   line-height: 1.4;
   padding: 2px 8px;
-  border-radius: 20px;
+  border-radius: $mc-radius-pill;
   white-space: nowrap;
   transition: background-color var(--mc-motion-state) $mc-motion-ease,
               color var(--mc-motion-state) $mc-motion-ease;
@@ -1356,7 +1356,7 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
 //  Labels / badges (status chips)
 // =====================================================================
 .label {
-  border-radius: 20px;
+  border-radius: $mc-radius-pill;
   padding: .3em .7em;
   font-weight: $mc-fw-semi;
   font-size: 85%;
@@ -1650,7 +1650,7 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
     font-size: $mc-fs-caption;
     font-weight: $mc-fw-bold;
     padding: 3px 10px;
-    border-radius: 20px;
+    border-radius: $mc-radius-pill;
     background: $mc-neutral-bg;
     color: $mc-neutral-fg;
 
@@ -2071,7 +2071,7 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   align-items: center;
   gap: 6px;
   min-height: 24px;
-  border-radius: 20px;
+  border-radius: $mc-radius-pill;
   padding: 3px 10px;
   background: $mc-neutral-bg;
   color: $mc-neutral-fg;
@@ -3162,7 +3162,7 @@ body.mc-spinner-modal-open .modal-backdrop {
     padding: 4px 14px;
     font-size: $mc-fs-body;
     border: 1px solid $mc-border;
-    border-radius: 7px;
+    border-radius: $mc-radius-control;
     width: 100px;
   }
 
@@ -3306,7 +3306,7 @@ body.mc-spinner-modal-open .modal-backdrop {
       font-size: $mc-fs-caption;
       font-weight: $mc-fw-bold;
       padding: 3px 10px;
-      border-radius: 20px;
+      border-radius: $mc-radius-pill;
       background: $mc-neutral-bg;
       color: $mc-neutral-fg;
       white-space: nowrap;
@@ -3628,7 +3628,7 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
 .themable-checkbox input[type=checkbox] + label::before {
   content: "" !important; font-family: inherit !important;
   display: inline-block; width: 16px !important; height: 16px !important;
-  box-sizing: border-box; border: 1.5px solid $mc-border-ctl; border-radius: 4px;
+  box-sizing: border-box; border: 1.5px solid $mc-border-ctl; border-radius: 4px;  // drawn 16px checkbox glyph, kept (T2)
   background: $mc-surface; vertical-align: middle;
   -webkit-mask: none !important; mask: none !important;
 }
@@ -5054,7 +5054,7 @@ a[role="button"]:not(.disabled):focus-visible,
     max-height: calc(100vh - 24px);
     max-height: calc(100dvh - 24px);
   }
-  .modal .modal-content { border-radius: 20px !important; }
+  .modal .modal-content { border-radius: 20px !important; }  // phone sheet radius (with the footer below), single use
   .modal .modal-footer {
     border-bottom-left-radius: 20px;
     border-bottom-right-radius: 20px;
@@ -6041,7 +6041,7 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
     display: block;
     width: 18px;
     height: 2px;
-    border-radius: 2px;
+    border-radius: 2px;  // hamburger bar glyph, kept (T2)
     background: $mc-text-2;
   }
 
