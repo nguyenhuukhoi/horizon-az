@@ -288,20 +288,26 @@ def mycloud_back_url(context):
 
 
 @register.simple_tag(takes_context=True)
-def mycloud_card_title(context):
+def mycloud_card_title(context, fallback=None):
     """Heading of the leading card of a carded detail overview (R20-11).
 
     The resource type, taken from the breadcrumb's last link (the list name,
     already translated); English plurals are singularised (Volumes ->
     Volume, RBAC Policies -> RBAC Policy), other languages keep the list
     name. Same rule the theme script applied after the first paint.
+
+    Most overviews are rendered by a detail tab, whose template context has
+    no request (Horizon's Tab.render), so the breadcrumb cannot be built
+    there; the template then passes what that breadcrumb's last link says:
+    the panel name, or the network for a Subnet / Port.
     """
-    try:
-        crumbs = breadcrumb_nav(context)['breadcrumb']
-    except Exception as e:
-        LOG.debug("MyCloud: no breadcrumb for the card title: %s", e)
-        crumbs = []
-    title = ''
+    crumbs = []
+    if getattr(context, 'request', None) is not None:
+        try:
+            crumbs = breadcrumb_nav(context)['breadcrumb']
+        except Exception as e:
+            LOG.debug("MyCloud: no breadcrumb for the card title: %s", e)
+    title = str(fallback or '').strip() if not crumbs else ''
     for name, url in reversed(crumbs):
         if url:
             title = str(name or '').strip()

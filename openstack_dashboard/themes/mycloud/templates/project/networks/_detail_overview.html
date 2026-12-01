@@ -6,7 +6,7 @@
 
 <div class="info detail mc-instance-overview">
   <section class="mc-instance-card mc-instance-card--wide">
-    <h4>{% mycloud_card_title %}</h4>
+    {% trans "Networks" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
     <dl class="dl-horizontal">
       <dt title="{% trans 'Name' %}">{% trans "Name" %}</dt>
       <dd class="word-wrap">{{ network.name|default:_("None") }}</dd>

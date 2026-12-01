@@ -7,7 +7,7 @@
 
 <div class="detail mc-instance-overview">
   <section class="mc-instance-card mc-instance-card--wide">
-    <h4>{% mycloud_card_title %}</h4>
+    {% trans "Volumes" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
     <dl class="dl-horizontal">
       <dt>{% trans "Name" %}</dt>
       <dd data-display="{{ volume.name|default:volume.id }}" class="word-wrap">{{ volume.name }}</dd>

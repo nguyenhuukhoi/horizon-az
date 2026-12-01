@@ -251,3 +251,21 @@ class MyCloudHypervisorMeterTests(unittest.TestCase):
         self.assertEqual({'used': '4GB', 'total': '16GB',
                           'trend': '25% physical', 'cls': ''}, cards['ram'])
         self.assertIsNone(cards['hosts'])
+
+
+
+class MyCloudCardTitleTests(unittest.TestCase):
+
+    def setUp(self):
+        translation.activate('en')
+        self.addCleanup(translation.deactivate)
+
+    def test_tab_context_uses_fallback(self):
+        # A detail tab's context has no request: the template's fallback
+        # (panel name, or the network of a Subnet / Port) is used.
+        title = mycloud_filters.mycloud_card_title
+        ctx = template.Context({'volume': object()})
+        self.assertEqual('Volume', title(ctx, 'Volumes'))
+        self.assertEqual('RBAC Policy', title(ctx, 'RBAC Policies'))
+        self.assertEqual('private-net', title(ctx, 'private-nets'))
+        self.assertEqual('Details', title(ctx))
