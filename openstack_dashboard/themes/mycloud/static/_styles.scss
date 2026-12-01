@@ -5627,6 +5627,15 @@ body {
   }
 }
 
+// R19-07: an empty Angular table (also the state while it loads) keeps its
+// select-all / expander cells (R19-03b), so a wide one can be a few px wider
+// than its card (Clusters at 1200 px: 893 / 883 px, every header already at
+// its nowrap text width + padding). It scrolls inside the card like the
+// tables above; an empty table has no row menu to clip.
+#content_body .hz-magic-search-context:has(> table td.no-rows-help) {
+  overflow-x: auto;
+}
+
 @media (min-width: 1200px) and (max-width: 1365px) {
   // - Hypervisors (both tabs +114 / +34 px at 1200 / 1280): the tab tables
   //   carry min-width: 980px so they scroll below 1200 px; the 1200-1365 px
