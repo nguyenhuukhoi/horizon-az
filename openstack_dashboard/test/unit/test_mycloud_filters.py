@@ -17,6 +17,7 @@ import re
 import unittest
 
 from django import template
+from django.utils import translation
 
 from openstack_dashboard.templatetags import mycloud_filters
 
@@ -169,10 +170,84 @@ class MyCloudStatusKindTests(unittest.TestCase):
 
     def test_left_alone(self):
         self.assertEqual('', self.kind(_Column('name'), 'Active'))
-        self.assertEqual('', self.kind(_Column('status', table='compute_host'),
-                                       'Up'))
         self.assertEqual('', self.kind(_Column('status'), 'Active',
                                        url='/x/'))
         self.assertEqual('', self.kind(_Column('status'), '<a href="#">x</a>'))
         self.assertEqual('', self.kind(_Column('status'), '  '))
         self.assertEqual('', self.kind(_Column('status'), None))
+
+    def test_compute_host_rule(self):
+        # R20-12: two-value choices; "up" means the service runs.
+        status = _Column('status', status=True, table='compute_host')
+        state = _Column('state', status=True, table='compute_host')
+        self.assertEqual('info', self.kind(status, 'Enabled', status=True))
+        self.assertEqual('muted', self.kind(status, 'Disabled', status=False))
+        self.assertEqual('ok', self.kind(state, 'Up', status=True))
+        self.assertEqual('err', self.kind(state, 'Down', status=False))
+
+
+class MyCloudHypervisorMeterTests(unittest.TestCase):
+    """R20-12: same numbers and colours as the r19 theme script."""
+
+    def setUp(self):
+        translation.activate('en')
+        self.addCleanup(translation.deactivate)
+
+    def test_formats(self):
+        f = mycloud_filters
+        self.assertEqual('1,234', f._fmt_num(1234))
+        self.assertEqual('1.5', f._fmt_num(1.5, 2))
+        self.assertEqual('2', f._fmt_num(2.004, 2))
+        self.assertEqual('2', f._fmt_num(2.005, 2))
+        self.assertEqual('2.13', f._fmt_num(2.125, 2))
+        self.assertEqual(f._NONE, f._fmt_num(None))
+        self.assertEqual('62.8GB', f._fmt_mb(64307))
+        self.assertEqual('125GB', f._fmt_mb(128000))
+        self.assertEqual('1.5TB', f._fmt_mb(1536 * 1024))
+        self.assertEqual('97GB', f._fmt_gb(97))
+        self.assertEqual('2TB', f._fmt_gb(2048))
+
+    def test_pct_and_colour(self):
+        f = mycloud_filters
+        self.assertEqual(13, f._pct(1, 8))
+        self.assertEqual(3, f._pct(5, 200))  # 2.5 rounds up like Math.round
+        self.assertIsNone(f._pct(1, 0))
+        self.assertEqual('is-ok', f._meter_class(74))
+        self.assertEqual('is-warn', f._meter_class(75))
+        self.assertEqual('is-danger', f._meter_class(90))
+        self.assertEqual('0.37', f._scale(37))
+        self.assertEqual('1', f._scale(130))
+        self.assertEqual('0', f._scale(0))
+
+    def test_capacity_meter(self):
+        f = mycloud_filters
+        out = str(f._capacity_meter(4, 8, 32, f._fmt_num))
+        self.assertIn('<span>4 / 32</span>', out)
+        self.assertIn('class="is-ok" style="transform:scaleX(0.13)"', out)
+        self.assertNotIn('mc-hv-provider-meta', out)
+        neutral = str(f._capacity_meter(None, 8, None, f._fmt_num))
+        self.assertIn('<span>0 / 8</span>', neutral)
+        self.assertIn('class="is-neutral"', neutral)
+        self.assertIn('<div class="mc-hv-provider-meta">physical</div>',
+                      neutral)
+
+    def test_provider_for_host(self):
+        f = mycloud_filters
+        provs = [{'name': 'cmp-1.example'}, {'name': 'cmp-2'},
+                 {'name': 'cmp-2.other'}]
+        self.assertIs(provs[0], f._provider_for_host(provs, 'CMP-1.example'))
+        self.assertIs(provs[0], f._provider_for_host(provs, 'cmp-1'))
+        self.assertIs(provs[1], f._provider_for_host(provs, 'cmp-2'))
+        self.assertIsNone(f._provider_for_host(provs, 'cmp-2.lab'))
+        self.assertIsNone(f._provider_for_host(provs, ''))
+
+    def test_cards(self):
+        stats = {'vcpus': 8, 'vcpus_used': 6, 'memory_mb': 16384,
+                 'memory_mb_used': 4096}
+        cards = mycloud_filters.mycloud_hv_cards(
+            stats, [_provider(vcpus_capacity=32)])
+        self.assertEqual({'used': '6', 'total': '32', 'trend': '19%',
+                          'cls': 'is-ok'}, cards['vcpu'])
+        self.assertEqual({'used': '4GB', 'total': '16GB',
+                          'trend': '25% physical', 'cls': ''}, cards['ram'])
+        self.assertIsNone(cards['hosts'])

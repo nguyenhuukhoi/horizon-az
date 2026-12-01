@@ -2,8 +2,10 @@
   MyCloud (R20-05): Horizon's cell template verbatim, except that a plain
   Status / State / Power State value is wrapped in the theme's status pill
   (mycloud_status_kind), so the pill is in the first paint and in AJAX row
-  updates instead of being added by script afterwards.
-{% endcomment %}
+  updates instead of being added by script afterwards. R20-12: cells of the
+  Admin > Hypervisors tables (meters, host dot, type tag, folded columns,
+  the added vCPU cell) come from mycloud_hv_td; it is empty elsewhere.
+{% endcomment %}{% mycloud_hv_td cell as mc_hv_td %}{% if mc_hv_td %}{{ mc_hv_td }}{% else %}
 {% if cell.inline_edit_mod and cell.update_allowed %}
    <td{{ cell.attr_string|safe }}>
         <div class="table_cell_wrapper">
@@ -46,4 +48,5 @@
         </td>
         {% endwith %}
     {% endif %}
+{% endif %}
 {% endif %}

@@ -10,12 +10,17 @@
 # License for the specific language governing permissions and limitations
 # under the License.
 
+import decimal
 import json
 import logging
 import math
 import re
 
 from django import template
+from django.forms.utils import flatatt
+from django.utils import formats
+from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from django.utils import translation
 from django.utils.translation import gettext as _
 
@@ -223,15 +228,17 @@ def mycloud_status_kind(cell):
     """Pill colour for a plain-text Status / State / Power State cell.
 
     Returns '' when the cell is left as Horizon renders it: other columns,
-    the Compute Host table (its own badges), linked, inline-edit or HTML
-    cells, empty values. Cells of a status=True column follow Horizon's
-    status class first: status_down -> err, not in status_choices
-    (transitional, Horizon's "warning") -> info; otherwise the label.
+    linked, inline-edit or HTML cells, empty values. Cells of a status=True
+    column follow Horizon's status class first: status_down -> err, not in
+    status_choices (transitional, Horizon's "warning") -> info; otherwise
+    the label. The Admin > Hypervisors Compute Host table has its own rule
+    (R20-12): there both columns are two-value choices and "up" really means
+    the service runs, so Status is info / muted (disabled) and State is
+    ok / err (down).
     """
     try:
         column = cell.column
-        if (column.name not in _STATUS_COLUMNS or
-                column.table.name == 'compute_host'):
+        if column.name not in _STATUS_COLUMNS:
             return ''
         if cell.url or getattr(cell, 'inline_edit_available', False):
             return ''
@@ -241,6 +248,12 @@ def mycloud_status_kind(cell):
             return ''
         text = text.strip()
         if not text:
+            return ''
+        if column.table.name == 'compute_host':
+            if column.name == 'status':
+                return 'muted' if cell.status is False else 'info'
+            if column.name == 'state':
+                return 'err' if cell.status is False else 'ok'
             return ''
         if column.status:
             status = cell.status
@@ -302,3 +315,446 @@ def mycloud_card_title(context):
     if title.lower().endswith('s'):
         return title[:-1]
     return title
+
+
+# ---------------------------------------------------------------------------
+# R20-12: Admin > Compute > Hypervisors drawn by the templates. The meters,
+# the extra vCPU column, the folded columns, the panel heads and the summary
+# cards used to be built by mycloud-theme.js after the first paint; the
+# numbers, formats and colours below are the same as that script's
+# (fmtNum / fmtMB / fmtGB, pct, meterClass, capacityMeter).
+# ---------------------------------------------------------------------------
+_NONE = '–'
+_HV_TABLES = ('hypervisors', 'providers', 'compute_host')
+_PROVIDER_GROUPS = (
+    ('vcpus', ('vcpus_used', 'vcpus_reserved', 'vcpus', 'vcpus_ar'),
+     'num'),
+    ('pcpus', ('pcpus_used', 'pcpus_reserved', 'pcpus', 'pcpus_ar'),
+     'num'),
+    ('memory_mb', ('memory_used', 'memory_reserved', 'memory', 'memory_ar'),
+     'mb'),
+    ('disk_gb', ('disk_used', 'disk_reserved', 'disk', 'disk_ar'), 'gb'),
+)
+
+
+def _group_label(key):
+    return {
+        'vcpus': _("vCPUs (used / committed · reserved · ratio)"),
+        'pcpus': _("pCPUs (used / committed · reserved · ratio)"),
+        'memory_mb': _("RAM (used / committed · reserved · ratio)"),
+        'disk_gb': _("Storage (used / committed · reserved · ratio)"),
+    }[key]
+
+
+def _is_num(value):
+    return value is not None and not isinstance(value, bool)
+
+
+def _fmt_num(value, digits=0):
+    """Number.toLocaleString(lang, {maximumFractionDigits: digits})."""
+    if not _is_num(value):
+        return _NONE
+    # The exact binary value, as Intl.NumberFormat rounds it (2.005 -> 2).
+    rounded = decimal.Decimal(float(value)).quantize(
+        decimal.Decimal(1).scaleb(-digits), rounding=decimal.ROUND_HALF_UP)
+    places = 0
+    while places < digits and rounded != rounded.quantize(
+            decimal.Decimal(1).scaleb(-places),
+            rounding=decimal.ROUND_HALF_UP):
+        places += 1
+    return formats.number_format(rounded, decimal_pos=places,
+                                 use_l10n=True, force_grouping=True)
+
+
+def _fmt_mb(mb):
+    if not _is_num(mb):
+        return _NONE
+    gb = mb / 1024
+    if gb >= 1024:
+        return _fmt_num(gb / 1024, 1) + 'TB'
+    if gb >= 100:
+        return _fmt_num(gb, 0) + 'GB'
+    return _fmt_num(gb, 1) + 'GB'
+
+
+def _fmt_gb(gb):
+    if not _is_num(gb):
+        return _NONE
+    if gb >= 1024:
+        return _fmt_num(gb / 1024, 1) + 'TB'
+    return _fmt_num(gb, 0) + 'GB'
+
+
+_FMT = {'num': _fmt_num, 'mb': _fmt_mb, 'gb': _fmt_gb}
+
+
+def _pct(used, total):
+    """Math.max(0, Math.round(used / total * 100)), or None."""
+    if not _is_num(used) or not _is_num(total) or total <= 0:
+        return None
+    return max(0, int(math.floor(used / total * 100 + 0.5)))
+
+
+def _meter_class(value):
+    if value >= 90:
+        return 'is-danger'
+    if value >= 75:
+        return 'is-warn'
+    return 'is-ok'
+
+
+def _scale(value):
+    """Math.min(value, 100) / 100 as JavaScript prints it."""
+    text = repr(min(value, 100) / 100)
+    return text[:-2] if text.endswith('.0') else text
+
+
+def _meter_html(used_text, total_text, value, cls, meta=None, neutral=False):
+    bar = ''
+    if value is not None:
+        bar = format_html(
+            '<div class="mc-meter" aria-hidden="true"><i class="{}" '
+            'style="transform:scaleX({})"></i></div>',
+            'is-neutral' if neutral else _meter_class(value), _scale(value))
+    return format_html(
+        '<div class="{}"><div class="mc-hv-meter-line"><span>{} / {}</span>'
+        '<span class="mc-hv-pct">{}</span></div>{}{}</div>',
+        cls, used_text, total_text,
+        _NONE if value is None else '%s%%' % value, bar,
+        format_html('<div class="mc-hv-provider-meta">{}</div>', meta)
+        if meta else '')
+
+
+def _capacity_meter(used, physical, committed, fmt):
+    used = used if _is_num(used) else 0
+    if _is_num(committed):
+        return _meter_html(fmt(used), fmt(committed), _pct(used, committed),
+                           'mc-hv-meter')
+    return _meter_html(fmt(used), fmt(physical), _pct(used, physical),
+                       'mc-hv-meter', _("physical"), True)
+
+
+def _provider_for_host(providers, host):
+    """Exact (case-insensitive) provider name first; the short host name
+    only when exactly one provider has it."""
+    target = str(host or '').strip().lower()
+    if not target:
+        return None
+    short = target.split('.')[0]
+    matches = []
+    for provider in providers:
+        name = str(provider.get('name') or '').strip().lower()
+        if name == target:
+            return provider
+        if name.split('.')[0] == short:
+            matches.append(provider)
+    return matches[0] if len(matches) == 1 else None
+
+
+def _request_providers(request):
+    """Placement providers of this page, as _provider_entry dicts.
+
+    admin/hypervisors/index.html hands over the list it already has
+    (mycloud_hv_prime); a table rendered without it (an AJAX tab load)
+    asks Placement once per request.
+    """
+    cached = getattr(request, '_mc_hv_providers', None)
+    if cached is None:
+        try:
+            from openstack_dashboard.api import placement
+            raw = placement.get_providers(request)
+        except Exception as e:
+            LOG.debug("MyCloud: no Placement providers: %s", e)
+            raw = []
+        cached = [_provider_entry(p) for p in raw or []]
+        try:
+            request._mc_hv_providers = cached
+        except AttributeError:
+            pass
+    return cached
+
+
+@register.simple_tag
+def mycloud_hv_prime(tab_group=None, providers=None):
+    """Hand the page's Placement providers to the table templates."""
+    request = getattr(tab_group, 'request', None)
+    if request is not None:
+        try:
+            request._mc_hv_providers = [_provider_entry(p)
+                                        for p in providers or []]
+        except AttributeError:
+            pass
+    return ''
+
+
+def _hv_plan(table):
+    """What the theme changes in one Hypervisors-page table, or None.
+
+    Computed once per table object: header labels, folded (hidden) columns
+    and, for the Resource Provider table, which resource groups have
+    capacity data in at least one row.
+    """
+    plan = getattr(table, '_mc_hv_plan', False)
+    if plan is not False:
+        return plan
+    plan = None
+    try:
+        name = table.name
+        cols = table.columns
+        if name == 'hypervisors' and all(
+                c in cols for c in ('hostname', 'memory_used', 'memory',
+                                    'local_used', 'local')):
+            plan = {'kind': name,
+                    'labels': {'memory_used': _("RAM"),
+                               'local_used': _("Local Storage")},
+                    'hidden': {'memory', 'local'},
+                    'classes': 'mc-hv-enhanced',
+                    'providers': _request_providers(table.request)}
+        elif name == 'providers' and 'name' in cols:
+            data = [_provider_entry(d) for d in table.data or []]
+            labels, hidden, groups = {}, set(), {}
+            for key, names, fmt in _PROVIDER_GROUPS:
+                if names[0] not in cols:
+                    continue
+                if any(_is_num(d[key + '_capacity']) for d in data):
+                    groups[names[0]] = (key, fmt)
+                    labels[names[0]] = _group_label(key)
+                    hidden.update(n for n in names[1:] if n in cols)
+            plan = {'kind': name, 'labels': labels, 'hidden': hidden,
+                    'groups': groups, 'classes': 'mc-hv-provider-enhanced'}
+        elif name == 'compute_host' and 'host' in cols:
+            plan = {'kind': name, 'labels': {}, 'hidden': set(),
+                    'classes': 'mc-hv-compute-enhanced'}
+    except Exception as e:  # never break a table over its decoration
+        LOG.debug("MyCloud: Hypervisors table left as is: %s", e)
+        plan = None
+    try:
+        table._mc_hv_plan = plan
+    except AttributeError:
+        pass
+    return plan
+
+
+def _table_plan(table):
+    return _hv_plan(table) if getattr(table, 'name', None) in _HV_TABLES \
+        else None
+
+
+def _attrs(element, extra_class=''):
+    attrs = element.get_final_attrs()
+    if extra_class:
+        attrs['class'] = ' '.join(c for c in (attrs.get('class'), extra_class)
+                                  if c)
+    return flatatt(attrs)
+
+
+@register.simple_tag
+def mycloud_hv_table_class(table):
+    """Extra classes of the <table> element ('' for other tables)."""
+    plan = _table_plan(table)
+    return plan['classes'] if plan else ''
+
+
+@register.simple_tag
+def mycloud_hv_table_attrs(table):
+    plan = _table_plan(table)
+    return mark_safe(' data-mc-vcpu="1"') if (
+        plan and plan['kind'] == 'hypervisors') else ''
+
+
+@register.simple_tag
+def mycloud_hv_head(table):
+    """Card head ("Hosts · N hosts", "Resource Providers" + filter, ...)
+    as the first child of the table wrapper."""
+    plan = _table_plan(table)
+    if not plan:
+        return ''
+    count = ''
+    actions = ''
+    if plan['kind'] == 'hypervisors':
+        title = _("Hosts")
+        n = len(table.data or [])
+        count = format_html(
+            '<span class="mc-hv-count">{}</span>',
+            (_("%(count)s host") if n == 1 else _("%(count)s hosts")) %
+            {'count': n})
+    else:
+        title = (_("Resource Providers") if plan['kind'] == 'providers'
+                 else _("Compute Hosts"))
+        uid = 'mc-hv-filter-%s' % table.slugify_name()
+        actions = format_html(
+            '<div class="mc-hv-table-actions"><label class="mc-hv-filter" '
+            'for="{}"><input id="{}" type="search" name="mc-hv-filter" '
+            'autocomplete="off" placeholder="{}" aria-label="{}" '
+            'data-mc-hv-filter></label></div>',
+            uid, uid, _("Filter hosts…"), _("Filter"))
+    return format_html(
+        '<div class="mc-hv-table-head"><div class="mc-hv-table-title">{}'
+        '</div>{}{}</div>', title, count, actions)
+
+
+@register.simple_tag
+def mycloud_hv_th(column):
+    """The <th> (or two, with the added vCPU column) of a Hypervisors-page
+    table column; '' for every other table."""
+    plan = _table_plan(column.table)
+    if not plan:
+        return ''
+    name = column.name
+    extra = ''
+    if plan['kind'] == 'hypervisors' and name == 'memory_used':
+        extra = format_html('<th{} data-mc-col="mc_vcpu">{}</th>',
+                            _attrs(column), _("vCPU"))
+    label = plan['labels'].get(name)
+    hide = 'mc-hv-col-hide' if name in plan['hidden'] else ''
+    if label is None:
+        help_icon = ''
+        if column.help_text:
+            help_icon = format_html(
+                '<span class="help-icon" data-toggle="tooltip" title="{}">'
+                '<span class="fa fa-question-circle"></span></span>',
+                column.help_text)
+        label = format_html('{}{}', column, help_icon)
+    return format_html('{}<th{} data-mc-col="{}">{}</th>', extra,
+                       _attrs(column, hide), name, label)
+
+
+def _hv_cell_content(plan, cell):
+    """(extra td class, content) of one cell; content None = Horizon's."""
+    name = cell.column.name
+    if name in plan['hidden']:
+        return 'mc-hv-col-hide', None
+    kind = plan['kind']
+    if kind == 'hypervisors':
+        datum = cell.datum
+        if name == 'hostname':
+            return '', format_html(
+                '<span class="mc-hv-host"><span class="mc-hv-dot"></span>'
+                '<span>{}</span></span>', cell.value)
+        if name == 'hypervisor_type':
+            return '', format_html('<span class="mc-hv-tag">{}</span>',
+                                   ' '.join(str(cell.value or '').split()))
+        if name == 'running_vms':
+            return 'mc-hv-instances', None
+        if name == 'memory_used':
+            provider = _provider_for_host(
+                plan['providers'], _field(datum, 'hypervisor_hostname'))
+            return '', _capacity_meter(
+                _number(_field(datum, 'memory_mb_used')),
+                _number(_field(datum, 'memory_mb')),
+                provider and provider.get('memory_mb_capacity'), _fmt_mb)
+        if name == 'local_used':
+            used = _number(_field(datum, 'local_gb_used'))
+            total = _number(_field(datum, 'local_gb'))
+            return '', _meter_html(_fmt_gb(used), _fmt_gb(total),
+                                   _pct(used, total), 'mc-hv-meter')
+    elif kind == 'providers' and name in plan['groups']:
+        key, fmt_name = plan['groups'][name]
+        fmt = _FMT[fmt_name]
+        entry = _provider_entry(cell.datum)
+        capacity = entry[key + '_capacity']
+        if _is_num(capacity):
+            used = entry[key + '_used']
+            used = used if _is_num(used) else 0
+            meta = _("reserved %(reserved)s · ratio %(ratio)s") % {
+                'reserved': fmt(entry[key + '_reserved']),
+                'ratio': _fmt_num(entry[key + '_ar'], 2)}
+            return '', _meter_html(fmt(used), fmt(capacity),
+                                   _pct(used, capacity),
+                                   'mc-hv-provider-meter', meta)
+    return '', None
+
+
+def _vcpu_td(plan, cell):
+    provider = _provider_for_host(
+        plan['providers'], _field(cell.datum, 'hypervisor_hostname'))
+    has_vcpu = provider is not None and (
+        _is_num(provider.get('vcpus_capacity')) and
+        provider['vcpus_capacity'] > 0 or
+        _is_num(provider.get('vcpus')) and provider['vcpus'] > 0)
+    if not has_vcpu:
+        return format_html('<td data-mc-vcpu="1">{}</td>', _NONE)
+    return format_html('<td data-mc-vcpu="1">{}</td>', _capacity_meter(
+        provider.get('vcpus_used'), provider.get('vcpus'),
+        provider.get('vcpus_capacity'), _fmt_num))
+
+
+@register.simple_tag
+def mycloud_hv_td(cell):
+    """The <td> (or two) of a Hypervisors-page table cell; '' for every
+    other table, and for cells kept exactly as Horizon renders them."""
+    try:
+        plan = _table_plan(cell.column.table)
+        if not plan or getattr(cell, 'inline_edit_available', False):
+            return ''
+        extra_class, content = _hv_cell_content(plan, cell)
+        vcpu = ''
+        if plan['kind'] == 'hypervisors' and cell.column.name == 'memory_used':
+            vcpu = _vcpu_td(plan, cell)
+        if content is None and not extra_class and not vcpu:
+            return ''
+        if content is None:
+            content = format_html('{}', cell.value)
+        return format_html('{}<td{}>{}</td>', vcpu,
+                           _attrs(cell, extra_class), content)
+    except Exception as e:  # never break a table over a meter
+        LOG.debug("MyCloud: Hypervisors cell left as is: %s", e)
+        return ''
+
+
+def _compute_states(tab_group):
+    """(up, down) of the Compute Host tab's State column, or None."""
+    try:
+        tab = tab_group.get_tab('compute_host')
+        table = tab.get_context_data(tab.request)['compute_host_table']
+        if 'state' not in table.columns:
+            return None
+        up = down = 0
+        for row in table.get_rows():
+            if row.cells['state'].status is False:
+                down += 1
+            else:
+                up += 1
+        return up, down
+    except Exception as e:
+        LOG.debug("MyCloud: no compute host states: %s", e)
+        return None
+
+
+def _card(used, total, fmt, neutral=False):
+    value = _pct(used, total)
+    if value is None:
+        trend = _NONE
+    else:
+        trend = '%s%%' % value + (' ' + _("physical") if neutral else '')
+    return {'used': fmt(used), 'total': fmt(total), 'trend': trend,
+            'cls': '' if value is None or neutral else _meter_class(value)}
+
+
+@register.simple_tag
+def mycloud_hv_cards(stats=None, providers=None, tab_group=None):
+    """Summary cards of the Hypervisors page as the theme script drew them
+    for the Hypervisor / Compute Host tabs: Nova usage against the committed
+    Placement capacity when known, else against the physical total (neutral,
+    "physical"); the host card says "N up · M down" when the Compute Host
+    tab has rows."""
+    phys = {}
+    for name in ('vcpus', 'vcpus_used', 'memory_mb', 'memory_mb_used'):
+        phys[name] = _number(_field(stats, name)) if stats else None
+    entries = [_provider_entry(p) for p in providers or []]
+    vc = _sum(entries, 'vcpus_capacity')
+    mc = _sum(entries, 'memory_mb_capacity')
+    if _is_num(vc):
+        vcpu = _card(phys['vcpus_used'], vc, _fmt_num)
+    else:
+        vcpu = _card(phys['vcpus_used'], phys['vcpus'], _fmt_num, True)
+    if _is_num(mc):
+        ram = _card(phys['memory_mb_used'], mc, _fmt_mb)
+    else:
+        ram = _card(phys['memory_mb_used'], phys['memory_mb'], _fmt_mb, True)
+    hosts = None
+    states = _compute_states(tab_group) if tab_group else None
+    if states and (states[0] or states[1]):
+        hosts = _("%(up)s up · %(down)s down") % {'up': states[0],
+                                                  'down': states[1]}
+    return {'vcpu': vcpu, 'ram': ram, 'hosts': hosts}
