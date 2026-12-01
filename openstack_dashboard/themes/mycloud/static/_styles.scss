@@ -60,7 +60,7 @@ body {
     margin: 8px 2px;
     padding-top: 8px;
     padding-bottom: 8px;
-    transition: background .12s ease, color .12s ease;
+    transition: background var(--mc-motion-fast) ease, color var(--mc-motion-fast) ease;
   }
 
   .navbar-nav > .open > a,
@@ -95,7 +95,7 @@ body {
     font-weight: 500;
     line-height: 1.5;
     white-space: nowrap;
-    transition: border-color .12s, background .12s;
+    transition: border-color var(--mc-motion-fast), background var(--mc-motion-fast);
 
     .fa, .mc-pill-icon { color: $mc-text-faint !important; font-size: 14px; }
 
@@ -225,7 +225,7 @@ body {
     font-size: 14px;
     line-height: 1.4;
     font-weight: 500;
-    transition: background .12s ease, color .12s ease;
+    transition: background var(--mc-motion-fast) ease, color var(--mc-motion-fast) ease;
   }
 
   // hover
@@ -313,8 +313,9 @@ body {
     }
   }
 
-  // Group chevron — Font Awesome glyph suppressed; an inline SVG (.mc-cv)
-  // is injected by the _sidebar.html script and rotated via .collapsed.
+  // Group chevron — Font Awesome glyph suppressed; an inline SVG (.mc-cv,
+  // pointing down) is injected by mycloud-theme.js. The toggle itself never
+  // turns; the SVG does (R13-01): down when open, right when .collapsed.
   .openstack-toggle.fa {
     float: none !important;
     margin-left: auto;
@@ -328,6 +329,15 @@ body {
   .collapsed > .openstack-toggle.fa,
   a.collapsed .openstack-toggle.fa {
     transform: none !important;
+  }
+
+  .openstack-toggle .mc-cv {
+    transform: rotate(0deg);
+    transition: transform var(--mc-motion-state) $mc-motion-ease;
+  }
+
+  a.collapsed .openstack-toggle .mc-cv {
+    transform: rotate(-90deg);
   }
 
   // Group body indent — matches design .grp-body
@@ -721,6 +731,8 @@ dl.dl-horizontal dt {
   padding: 2px 8px;
   border-radius: 20px;
   white-space: nowrap;
+  transition: background-color var(--mc-motion-state) $mc-motion-ease,
+              color var(--mc-motion-state) $mc-motion-ease;
 
   &::before {
     content: "";
@@ -1015,7 +1027,7 @@ button.mc-create-btn {
   content: ""; display: inline-block; width: 92px; height: 30px; border-radius: $mc-radius-control;
   vertical-align: middle;
   background: linear-gradient(90deg, $mc-divider 25%, $mc-border 50%, $mc-divider 75%);
-  background-size: 200% 100%; animation: mc-skel 1.2s ease-in-out infinite;
+  background-size: 200% 100%; animation: var(--mc-skel-name) 1.2s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
   #content_body .hz-magic-search-context td.actions_column:not(:has(.btn))::after,
@@ -1219,7 +1231,8 @@ body.mc-lbaas-page {
   line-height: 1.4;
   padding-left: 14px;
   padding-right: 14px;
-  transition: background .12s ease, box-shadow .12s ease, border-color .12s ease;
+  transition: background var(--mc-motion-fast) ease, box-shadow var(--mc-motion-fast) ease,
+              border-color var(--mc-motion-fast) ease;
   // Centre the icon with the label on EVERY button (not just table actions).
   // Flex drops the whitespace between an icon <span> and the label, so gap
   // gives consistent spacing without double-spacing where markup had a space.
@@ -1729,7 +1742,7 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
     width: 100%;
     border-radius: 20px;
     transform-origin: left center;
-    transition: transform .4s ease;
+    transition: transform var(--mc-motion-state) $mc-motion-ease;
 
     &.is-ok     { background: $mc-accent; }
     &.is-warn   { background: $mc-warn; }
@@ -3358,7 +3371,7 @@ body.mc-ngdetail .page-header > .row{display:contents}
 body.mc-ngdetail .page-header > .row > .text-left{order:1;flex:1 1 auto;min-width:0;float:none;width:auto;padding:0}
 body.mc-ngdetail .page-header > .breadcrumb{order:2;margin:0 0 0 auto;padding:0;background:none;border:0}
 body.mc-ngdetail .page-header > .row > .details-item-actions{order:3;flex:0 0 auto;float:none;width:auto;padding:0;min-width:104px}
-body.mc-ngdetail .page-header > .row > .details-item-actions:not(:has(.btn))::after{content:"";display:inline-block;width:104px;height:38px;border-radius:$mc-radius-control;background:linear-gradient(90deg,$mc-divider 25%,$mc-border 50%,$mc-divider 75%);background-size:200% 100%;animation:mc-skel 1.2s ease-in-out infinite}
+body.mc-ngdetail .page-header > .row > .details-item-actions:not(:has(.btn))::after{content:"";display:inline-block;width:104px;height:38px;border-radius:$mc-radius-control;background:linear-gradient(90deg,$mc-divider 25%,$mc-border 50%,$mc-divider 75%);background-size:200% 100%;animation:var(--mc-skel-name) 1.2s ease-in-out infinite}
 body.mc-ngdetail .page-header > .breadcrumb > li{display:inline}
 body.mc-ngdetail .page-header > .breadcrumb > li::before{content:none}
 body.mc-ngdetail .page-header .breadcrumb a{display:inline-flex;align-items:center;border:1px solid $mc-border-ctl;border-radius:$mc-radius-control;padding:7px 14px;background:$mc-surface;color:$mc-text-2;font-weight:600;font-size:13px;line-height:1;text-decoration:none;white-space:nowrap}
@@ -3478,7 +3491,7 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
   border-radius: 0 !important;
   background-color: $mc-surface !important;
   box-sizing: border-box;
-  transition: background-color .16s ease;
+  transition: background-color var(--mc-motion-state) ease;
 }
 
 // Treat each membership column as one MD3 outlined table: a distinct header,
@@ -3612,10 +3625,33 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
   background: $mc-accent url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'><path d='M5 12h14'/></svg>") center / 12px 12px no-repeat;
 }
 
+// R13-00: one motion policy. Transitions and animations read their duration /
+// keyframe name from these properties; prefers-reduced-motion zeroes the
+// durations and drops the looping animations (spinners keep their geometry,
+// they just stop turning; skeletons stay as a static block).
+:root {
+  --mc-motion-fast: #{$mc-motion-fast};
+  --mc-motion-state: #{$mc-motion-state};
+  --mc-motion-enter: #{$mc-motion-enter};
+  --mc-spin-name: mc-fa-spin;
+  --mc-login-spin-name: mc-login-spin;
+  --mc-skel-name: mc-skel;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mc-motion-fast: 0ms;
+    --mc-motion-state: 0ms;
+    --mc-motion-enter: 0ms;
+    --mc-spin-name: none;
+    --mc-login-spin-name: none;
+    --mc-skel-name: none;
+  }
+}
+
 // Make FontAwesome spinners actually rotate (the masked ::before spins with the
 // element). Force it so loading states spin even without the FA animation CSS.
 @keyframes mc-fa-spin { to { transform: rotate(360deg); } }
-.fa-spin, .fa-pulse { animation: mc-fa-spin 1s linear infinite !important; }
+.fa-spin, .fa-pulse { animation: var(--mc-spin-name) 1s linear infinite !important; }
 
 // Loading spinner: the masked fa-spinner glyph + FA spin animation didn't
 // render/rotate reliably, so draw a clean CSS ring spinner instead (scales with
@@ -3625,7 +3661,7 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
   display: inline-block; box-sizing: border-box; width: 1em; height: 1em;
   border: .12em solid currentColor; border-top-color: transparent;
   border-radius: 50%; background: none !important;
-  animation: mc-fa-spin .7s linear infinite !important;
+  animation: var(--mc-spin-name) .7s linear infinite !important;
 }
 
 /* Loading-modal spinner (.loader): centre it (block + auto margins). */
@@ -3656,8 +3692,8 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
 .page-header .mc-back-to-list,
 body.mc-ngdetail .page-header .breadcrumb a {
   border-radius: $mc-radius-btn !important;
-  transition: background-color .16s ease, border-color .16s ease,
-              color .16s ease, box-shadow .16s ease;
+  transition: background-color var(--mc-motion-state) ease, border-color var(--mc-motion-state) ease,
+              color var(--mc-motion-state) ease, box-shadow var(--mc-motion-state) ease;
 }
 
 .btn-primary,
@@ -5273,7 +5309,7 @@ body.mc-project-instances-page #instances > tbody > tr > td:last-child {
   padding-top: $table-cell-padding;
   padding-bottom: $table-cell-padding;
   border-bottom: 1px solid $mc-divider;      // low-emphasis divider (outline-variant)
-  transition: background-color .12s ease;
+  transition: background-color var(--mc-motion-fast) ease;
 }
 // §3 hover = $mc-bg, above the stripes and below selection / .warning /
 // .status_down (amendment C), which keep their own colour under the pointer.
@@ -5889,7 +5925,7 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
 //  The session-expired login modal keeps the regular modal look.
 // =====================================================================
 @keyframes mc-rise {
-  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
 
@@ -5935,7 +5971,7 @@ body#splash {
     border: 1px solid rgba($mc-border-ctl, .72);
     border-radius: 28px;
     box-shadow: 0 18px 48px rgba($mc-text, .18), 0 8px 20px rgba($mc-text, .10);
-    animation: mc-rise .24s cubic-bezier(.2, 0, 0, 1);
+    animation: mc-rise var(--mc-motion-enter) $mc-motion-ease;
 
     &::before {
       content: "";
@@ -6045,7 +6081,8 @@ body#splash {
     border-radius: 16px;
     box-shadow: none;
     caret-color: $mc-accent;
-    transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+    transition: background-color var(--mc-motion-state) ease, border-color var(--mc-motion-state) ease,
+                box-shadow var(--mc-motion-state) ease;
 
     &::placeholder {
       color: $mc-text-muted;
@@ -6162,7 +6199,7 @@ body#splash {
     border: 2px solid rgba($mc-surface, .45);
     border-top-color: $mc-on-accent;
     border-radius: 50%;
-    animation: mc-login-spin .7s linear infinite;
+    animation: var(--mc-login-spin-name) .7s linear infinite;
   }
 
   #loginBtn.mc-busy .mc-spin {
@@ -7532,4 +7569,47 @@ body.mc-ngdetail .page-header h1 {
     background: $mc-surface-2;
     color: $mc-text;
   }
+}
+
+// =====================================================================
+//  r13 polish — motion (R13-03, R13-04, R13-06). Only colour / opacity
+//  move; durations come from the R13-00 tokens (0 with reduced motion).
+// =====================================================================
+@keyframes mc-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+// R13-03: menu items fade their state layer; an opening menu fades in
+// (opacity only: mycloud-theme.js measures the menu rect before it opens,
+// and Bootstrap keeps display / Escape / focus).
+.dropdown-menu > li > a,
+.dropdown-menu > li > button {
+  transition: background-color var(--mc-motion-fast) $mc-motion-ease,
+              color var(--mc-motion-fast) $mc-motion-ease;
+}
+.open > .dropdown-menu {
+  animation: mc-fade-in var(--mc-motion-fast) $mc-motion-ease;
+}
+
+// R13-04: tabs, wizard steps, breadcrumb and pager change colour smoothly;
+// panes, step heights and pager sizes do not animate.
+.mc-hv-tabs-shell .nav-tabs > li > a,
+.ng-wizard .nav-pills > li > a,
+.ng-wizard .wizard-nav > ul > li > a::before,
+.breadcrumb a,
+.pagination > li > a,
+.pagination > li > span,
+[hz-table-footer] st-pagination a {
+  transition: color var(--mc-motion-fast) $mc-motion-ease,
+              background-color var(--mc-motion-fast) $mc-motion-ease,
+              border-color var(--mc-motion-fast) $mc-motion-ease;
+}
+
+// R13-06: Angular toasts (framework/widgets/toast/toast.html) fade in; the
+// Django alerts are already faded in by horizon.messages.js and are left alone.
+.messages toast .alert {
+  animation: mc-fade-in var(--mc-motion-fast) $mc-motion-ease;
+}
+.messages .alert .close {
+  transition: color var(--mc-motion-fast) $mc-motion-ease,
+              background-color var(--mc-motion-fast) $mc-motion-ease,
+              opacity var(--mc-motion-fast) $mc-motion-ease;
 }

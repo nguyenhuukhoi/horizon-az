@@ -86,6 +86,14 @@ $mc-radius-sm:           6px;
 $mc-radius-pill:         999px;  // chips, badges, status only — never a .btn
 $mc-radius-btn:          $mc-radius-control;  // every .btn: page, modal, wizard, login
 
+// ----- Motion (R13-00) -----
+// Durations reach _styles.scss as --mc-motion-* custom properties, which
+// prefers-reduced-motion sets to 0ms in one place.
+$mc-motion-fast:  120ms;  // hover / colour feedback
+$mc-motion-state: 160ms;  // state change (chevron, meter, badge)
+$mc-motion-enter: 180ms;  // entrance (login card, menu, toast)
+$mc-motion-ease:  cubic-bezier(.2, 0, 0, 1);
+
 // ----- Shadow / elevation -----
 $mc-shadow-sm:     0 1px 2px rgba($mc-text, .08);
 $mc-shadow-card:   0 1px 2px rgba($mc-text, .06), 0 4px 12px rgba($mc-text, .06);
