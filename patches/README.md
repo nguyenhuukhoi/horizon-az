@@ -317,13 +317,20 @@ upstream. Vì vậy còn các hạn chế sau:
   hàng toolbar của bảng Angular giữ sẵn chiều cao ô tìm kiếm (38px) khi có thanh tìm kiếm
   hoặc batch actions; bảng Angular rỗng (cũng là lúc đang tải) giữ hàng đếm "Displaying N
   items" và ô select-all / expander (chỉ ẩn nội dung), hàng "No items to display." bị bỏ ngay
-  khi có hàng dữ liệu. Đo trên lab r18b (CLS khi tải, 1366×768): Instances 0.27, Admin
+  khi có hàng dữ liệu. Bảng Angular rỗng thật sự vì vậy có hàng "Displaying 0 items" và ô
+  đầu trống, đúng như Horizon gốc (chủ đích); nếu bảng rỗng rộng hơn card thì cuộn ngang
+  trong card (Clusters ở 1200px). Dưới 768px ô tìm kiếm của bảng Angular có hàng riêng rộng
+  hết khung, nút batch nằm dưới và xuống dòng nếu không vừa. Đo trên lab r18b (CLS khi tải, 1366×768): Instances 0.27, Admin
   Instances 0.29, Volumes 0.21, Images 0.23, Key Pairs 0.26, Hypervisors 0.14, Overview
   0.09–0.13; theme default 0.02–0.10. Sau r19 (3 lượt đo): Overview 0.000–0.003, Instances 0.022–0.049,
   Admin Instances 0.041, Volumes 0.020–0.050, Hypervisors 0.027–0.061, Images 0.013–0.033,
   Key Pairs 0.006; toolbar Angular hiện sau 7–12 ms (r18b: 354–959 ms). Phần còn lại ở
   Instances / Volumes là bảng Django vẽ dần khi HTML còn đang tải (tiêu đề cột xuống 2 dòng
   khi tbody tới) và font tải xong sau sự kiện load.
+  **Hạn chế đã biết**: CLS còn lại của Project Instances / Volumes (tới 0.05, default 0.024)
+  nằm ngoài theme: Horizon trả bảng Django theo luồng nên trình duyệt vẽ trước khi có tbody,
+  và font đổi khi tải xong (hết từ lần vào thứ hai vì woff2 đã ở cache). Theme không preload
+  font trong `_stylesheets.html` (core).
   Bảng `#instances` trong iframe của Network Topology (cùng lớp bảng Project Instances)
   cũng nhận bậc ẩn cột của Project Instances. Khi nút batch xuất hiện sau thanh tìm
   kiếm, thanh tìm kiếm ngắn lại theo chiều ngang như Horizon gốc.

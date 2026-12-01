@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..cf5e247b8
+index 000000000..bed165856
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,7919 @@
+@@ -0,0 +1,7946 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -1020,6 +1020,24 @@ index 000000000..cf5e247b8
 +#content_body .hz-dynamic-table-preamble:has(> .hz-magic-search-bar),
 +#content_body .hz-dynamic-table-preamble:has(> .hz-dynamic-table-actions) {
 +  min-height: $mc-input-h;
++}
++// R19-08: on phones the batch buttons (44px touch targets) took the whole row
++// and squeezed the search bar to 0 px (Key Pairs, Server Groups at 390 /
++// 560 px; Images 71 px). Below 768 px the search bar gets its own full-width
++// row, the buttons go under it and wrap if they do not fit; the two rows
++// are reserved so the table does not move when the buttons render.
++@media (max-width: 767px) {
++  #content_body .hz-dynamic-table-preamble:has(> .hz-magic-search-bar):has(> .hz-dynamic-table-actions) {
++    flex-wrap: wrap;
++    min-height: $mc-input-h + 10px + $mc-touch-h;  // search row + gap + button row
++  }
++  #content_body .hz-dynamic-table-preamble:has(> .hz-dynamic-table-actions) > .hz-magic-search-bar {
++    flex: 1 1 100%;
++  }
++  #content_body .hz-dynamic-table-preamble > .hz-dynamic-table-actions {
++    flex-wrap: wrap;
++    max-width: 100%;
++  }
 +}
 +// Same fix for transfer tables inside non-wizard modals (Manage Members,
 +// Modify Quotas, …): zeroed .row margin + leftover col padding pushed the
@@ -5631,6 +5649,15 @@ index 000000000..cf5e247b8
 +  body.mc-lbaas-page #content_body hz-resource-table .hz-magic-search-context {
 +    overflow-x: auto;
 +  }
++}
++
++// R19-07: an empty Angular table (also the state while it loads) keeps its
++// select-all / expander cells (R19-03b), so a wide one can be a few px wider
++// than its card (Clusters at 1200 px: 893 / 883 px, every header already at
++// its nowrap text width + padding). It scrolls inside the card like the
++// tables above; an empty table has no row menu to clip.
++#content_body .hz-magic-search-context:has(> table td.no-rows-help) {
++  overflow-x: auto;
 +}
 +
 +@media (min-width: 1200px) and (max-width: 1365px) {
