@@ -275,6 +275,10 @@ upstream. Vì vậy còn các hạn chế sau:
 - **Cột của Project / Admin › Volumes theo bề rộng**: 1200–1365px ẩn Bootable,
   Encrypted và Group; 1366–1439px ẩn Bootable và Encrypted; từ 1440px đủ cột. Các giá
   trị này vẫn xem được ở trang chi tiết volume.
+- **Security Groups và Admin › Networks ở 1200–1279px**: ẩn cột Security Group ID (có
+  trong tiêu đề trang chi tiết security group) và cột External (có ở trang tổng quan
+  network). Rule chỉ áp khi ô tiêu đề ở đúng vị trí mang đúng tên cột (`th[data-mc-col]`),
+  nên khi Horizon bỏ bớt cột vì thiếu extension API thì không ẩn nhầm cột khác.
 - **Bảng cuộn trong card tới 1199px**: dưới 1200px (khi bậc ẩn cột chưa áp dụng và
   sidebar 265px vẫn còn ở 992–1199px), bảng rộng cuộn ngang trong card thay vì làm cả
   trang cuộn. Menu thao tác của bảng ngắn (1–2 hàng) mà dài hơn card thì cuộn cùng card,

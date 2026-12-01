@@ -5529,6 +5529,26 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
   }
 }
 
+// R15-02: list tables that still overflowed their card at 1200-1279 px in
+// the r14 sweep and need one low-value column that is also on the detail
+// page. Each rule only applies when the header cell at that position really
+// is that column (th[data-mc-col]), so a column Horizon drops for a missing
+// API extension can never hide the wrong one.
+// - Project > Security Groups (+27 px at 1200): Security Group ID, shown in
+//   the title of the security group page.
+// - Admin > Networks (+66 px at 1200, page +39): External, shown on the
+//   network overview (DHCP Agents may be dropped, so position 7 or 6).
+@media (min-width: 1200px) and (max-width: 1279px) {
+  #content_body table#security_groups:has(> thead > tr.table_column_header > th:nth-child(3)[data-mc-col="security_group_id"]) > thead > tr.table_column_header > th:nth-child(3),
+  #content_body table#security_groups:has(> thead > tr.table_column_header > th:nth-child(3)[data-mc-col="security_group_id"]) > tbody > tr > td:nth-child(3),
+  #content_body table#networks:has(> thead > tr.table_column_header > th[data-mc-col="tenant"]):has(> thead > tr.table_column_header > th:nth-child(7)[data-mc-col="external"]) > thead > tr.table_column_header > th:nth-child(7),
+  #content_body table#networks:has(> thead > tr.table_column_header > th[data-mc-col="tenant"]):has(> thead > tr.table_column_header > th:nth-child(7)[data-mc-col="external"]) > tbody > tr > td:nth-child(7),
+  #content_body table#networks:has(> thead > tr.table_column_header > th[data-mc-col="tenant"]):has(> thead > tr.table_column_header > th:nth-child(6)[data-mc-col="external"]) > thead > tr.table_column_header > th:nth-child(6),
+  #content_body table#networks:has(> thead > tr.table_column_header > th[data-mc-col="tenant"]):has(> thead > tr.table_column_header > th:nth-child(6)[data-mc-col="external"]) > tbody > tr > td:nth-child(6) {
+    display: none;
+  }
+}
+
 // =====================================================================
 //  MD3 wizard data tables
 //  Presentation only: retain Horizon's DOM, actions, selection state,
