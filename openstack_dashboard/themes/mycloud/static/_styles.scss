@@ -6069,13 +6069,13 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
   to { transform: rotate(360deg); }
 }
 
+// r18 L2: a plain card on the page background, like Horizon's own login
+// panel (horizon/templates/auth/_login_form.html): logo, "Log in", fields,
+// button. Fields and the button share the control height of every other
+// form in the theme.
 body#splash {
   min-height: 100vh;
-  background:
-    radial-gradient(900px circle at 14% 12%, rgba($mc-accent, .16), transparent 42%),
-    radial-gradient(860px circle at 88% 82%, rgba($mc-accent, .08), transparent 46%),
-    linear-gradient(160deg, $mc-surface-2 0%, $mc-bg-deep 100%);
-  background-attachment: fixed;
+  background: $mc-bg;
 }
 
 #splash .login {
@@ -6087,7 +6087,7 @@ body#splash {
   padding: 40px 16px;
 
   > .row {
-    width: 440px;
+    width: 400px;
     max-width: 100%;
     margin: 0;
   }
@@ -6100,39 +6100,27 @@ body#splash {
   }
 
   .panel {
-    position: relative;
     margin: 0;
-    overflow: hidden;
-    background: rgba($mc-surface, .94);
-    border: 1px solid rgba($mc-border-ctl, .72);
-    border-radius: 28px;
-    box-shadow: 0 18px 48px rgba($mc-text, .18), 0 8px 20px rgba($mc-text, .10);
+    background: $mc-surface;
+    border: 1px solid $mc-border;
+    border-radius: $mc-radius-card;
+    box-shadow: $mc-shadow-menu;
     animation: mc-rise var(--mc-motion-enter) $mc-motion-ease;
-
-    &::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 5px;
-      background: $mc-accent;
-    }
   }
 
   .panel-heading {
-    padding: 42px 42px 0;
+    padding: 32px 32px 0;
     text-align: center;
     background: transparent;
     border: 0;
   }
 
   .panel-body {
-    padding: 24px 42px 0;
+    padding: 20px 32px 0;
   }
 
   .panel-footer {
-    padding: 4px 42px 36px;
+    padding: 0 32px 32px;
     background: transparent;
     border: 0;
   }
@@ -6143,20 +6131,9 @@ body#splash {
     justify-content: center;
   }
 
-  .mc-logo-surface {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 64px;
-    padding: 0 10px;
-    border-radius: 24px;
-    background: $mc-surface-2;
-    box-shadow: inset 0 0 0 1px rgba($mc-border, .82);
-  }
-
   .splash-logo.mc-logo {
     display: block;
-    width: 184px;
+    width: 160px;
     max-width: 100%;
     height: auto;
     margin: 0;
@@ -6164,20 +6141,11 @@ body#splash {
 
   .login-title {
     display: block;
-    margin: 24px 0 0;
+    margin: 18px 0 0;
     color: $mc-text;
-    font-size: 22px;
+    font-size: $mc-fs-page;
     font-weight: 700;
     line-height: 28px;
-    letter-spacing: -.018em;
-  }
-
-  .mc-login-subtitle {
-    margin: 6px 0 0;
-    color: $mc-text-muted;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
   }
 
   fieldset {
@@ -6187,34 +6155,41 @@ body#splash {
   }
 
   .alert {
-    border-radius: 16px;
+    border-radius: $mc-radius-control;
     font-size: 14px;
     line-height: 20px;
   }
 
   .form-group {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
 
   .control-label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     color: $mc-text-2;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: $mc-fs-label;
+    font-weight: $mc-fw-semi;
     line-height: 20px;
+  }
+
+  // L3: Horizon's _login.scss hides the required marker on the login form
+  // (both fields are required); the theme-wide marker rule would show it on
+  // a line of its own under the block label.
+  .hz-icon-required {
+    display: none;
   }
 
   .form-control {
     height: auto;
-    min-height: 56px;
-    padding: 14px;
+    min-height: $mc-input-h;
+    padding: 8px 12px;
     color: $mc-text;
     font-size: 14px;
     line-height: 20px;
-    background-color: $mc-surface-2;
+    background-color: $mc-surface;
     border: 1px solid $mc-border-ctl;
-    border-radius: 16px;
+    border-radius: $mc-radius-control;
     box-shadow: none;
     caret-color: $mc-accent;
     transition: background-color var(--mc-motion-state) ease, border-color var(--mc-motion-state) ease,
@@ -6265,7 +6240,9 @@ body#splash {
   }
 
   // Show/hide password button added by static/dashboard/js/mycloud-theme.js; it replaces
-  // Horizon's non-focusable .password-icon only when it is present.
+  // Horizon's non-focusable .password-icon only when it is present. The
+  // field's value wrapper only holds the input (errors follow it), so 50%
+  // is the middle of the input.
   form.mc-has-eye {
     .form-group > div {
       position: relative;
@@ -6276,20 +6253,20 @@ body#splash {
     }
 
     input.mc-pw {
-      padding-right: 50px;
+      padding-right: 44px;
     }
   }
 
   .mc-eye {
     position: absolute;
-    top: 28px;
-    right: 8px;
+    top: 50%;
+    right: 6px;
     z-index: 3;
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    margin-top: -20px;
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
     padding: 0;
     color: $mc-text-muted;
     background: transparent;
@@ -6310,6 +6287,7 @@ body#splash {
     }
   }
 
+  // Same height as the fields above it.
   #loginBtn {
     display: flex;
     float: none;
@@ -6317,8 +6295,8 @@ body#splash {
     justify-content: center;
     gap: 10px;
     width: 100%;
-    min-height: 48px;
-    margin-top: 16px;
+    min-height: $mc-input-h;
+    margin-top: 8px;
     font-size: 14px;
     font-weight: 700;
     border-radius: $mc-radius-btn;
@@ -6349,10 +6327,9 @@ body#splash {
   #splash .login {
     padding: 24px 14px;
 
-    .panel-heading { padding: 34px 24px 0; }
+    .panel-heading { padding: 24px 24px 0; }
     .panel-body { padding: 20px 24px 0; }
-    .panel-footer { padding: 4px 24px 28px; }
-    .login-title { font-size: 20px; }
+    .panel-footer { padding: 0 24px 24px; }
   }
 }
 

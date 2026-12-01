@@ -1,5 +1,5 @@
 {% extends "auth/_login_form.html" %}
-{% load branding i18n %}
+{% load i18n %}
 
 {% comment %}
   MyCloud login: only the header and footer blocks of Horizon's login form
@@ -11,8 +11,7 @@
 {% endcomment %}
 
 {% block login_header %}
-  <h3 class="login-title">{% site_branding %}</h3>
-  <p class="mc-login-subtitle">{% trans "Log in" %}</p>
+  <h3 class="login-title">{% trans "Log in" %}</h3>
 {% endblock %}
 
 {% block login_footer %}
