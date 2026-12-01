@@ -317,5 +317,11 @@ $navbar-default-link-hover-color:  $mc-accent;
 $navbar-default-link-active-bg:    $mc-bg;
 $navbar-default-link-active-color: $mc-accent;
 
+// ----- Tooltips (R13-08) -----
+$tooltip-bg:          $mc-text;
+$tooltip-color:       $mc-on-accent;
+$tooltip-arrow-color: $tooltip-bg;
+$tooltip-opacity:     1;
+
 // ===================== Inherit the rest of Bootstrap defaults =====================
 @import "themes/default/variables";

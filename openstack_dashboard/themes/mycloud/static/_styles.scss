@@ -370,13 +370,13 @@ body {
 .rickshaw_graph,
 .modal-content {
   border: 1px solid $mc-border;
-  border-radius: 10px;
+  border-radius: $mc-radius-card;
   box-shadow: $mc-shadow-card;
 }
 
 .panel-heading {
-  border-top-left-radius: 10px;
-  border-top-right-radius: 10px;
+  border-top-left-radius: $mc-radius-card-inner;
+  border-top-right-radius: $mc-radius-card-inner;
   font-weight: 600;
 }
 
@@ -489,7 +489,7 @@ dl.dl-horizontal dt {
   // hover > stripes. Stripes are upstream's own: Django tr.odd / tr.even
   // (tablesorter zebra widget) on $table-bg-odd / -even, Angular
   // hz-resource-table on $table-bg-accent — the theme only maps the tokens.
-  > tbody > tr:not(.st-selected):not(.warning):not(.status_down):hover > td {
+  > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(.empty):not(:has(> td.no-rows-help)):hover > td {
     background: $mc-bg;
   }
 
@@ -3339,14 +3339,14 @@ hz-details,hz-resource-property-list,hz-resource-property,hz-field,hz-magic-sear
 [ng-controller^="horizon.app.core.keypairs.DetailsController"] .row{margin:0}
 [ng-controller^="horizon.app.core.keypairs.DetailsController"] .row > .col-md-12{float:none;width:100%}
 [ng-controller^="horizon.app.core.keypairs.DetailsController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
-[ng-controller^="horizon.app.core.keypairs.DetailsController"] .detail::before{content:attr(data-mc-title);display:block;font-size:16px;font-weight:700;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
+[ng-controller^="horizon.app.core.keypairs.DetailsController"] .detail::before{content:attr(data-mc-title);display:block;font-size:$mc-fs-section;line-height:var(--mc-type-title-line);font-weight:$mc-fw-bold;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
 [ng-controller^="UserOverviewController"] .row{margin:0}
 [ng-controller^="UserOverviewController"] .row > .col-md-6{float:none;width:100%}
 [ng-controller^="UserOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
 [ng-controller^="UserOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
 [ng-controller^="UserOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 [ng-controller^="ServerGroupOverviewController"]{display:block;background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px}
-[ng-controller^="ServerGroupOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:16px;font-weight:700;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
+[ng-controller^="ServerGroupOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:$mc-fs-section;line-height:var(--mc-type-title-line);font-weight:$mc-fw-bold;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
 [ng-controller^="ServerGroupOverviewController"] .h4{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:14px 0 12px}
 [ng-controller^="ServerGroupOverviewController"] hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 /* network_qos — image-like (2 cards side-by-side + Rules full; JS normaliser). */
@@ -3356,7 +3356,7 @@ hz-details,hz-resource-property-list,hz-resource-property,hz-field,hz-magic-sear
 [ng-controller^="NetworkQoSOverviewController"] > .row::before,[ng-controller^="NetworkQoSOverviewController"] > .row::after{content:none;display:none}
 /* trunks — flat, card the controller div (like server group) */
 [ng-controller^="TrunkOverviewController"]{display:block;background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px}
-[ng-controller^="TrunkOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:16px;font-weight:700;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
+[ng-controller^="TrunkOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:$mc-fs-section;line-height:var(--mc-type-title-line);font-weight:$mc-fw-bold;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
 [ng-controller^="TrunkOverviewController"] .h4{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:14px 0 12px}
 [ng-controller^="TrunkOverviewController"] hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 /* domains — single full-width card (like users) */
@@ -3712,6 +3712,16 @@ body.mc-ngdetail .page-header .breadcrumb a {
 .mc-create-btn:hover,
 .mc-create-btn:focus {
   box-shadow: $mc-elevation-2;
+}
+
+// R13-07: pressed = a flat inset shade instead of the raised hover shadow;
+// the button does not move or resize, disabled buttons get nothing.
+.btn-primary:not(.disabled):not(:disabled):active,
+.btn-danger:not(.disabled):not(:disabled):active,
+.btn-launch:not(.disabled):not(:disabled):active,
+.mc-create-btn:not(.disabled):not(:disabled):active {
+  box-shadow: inset 0 1px 2px rgba($mc-text, .18);
+  transform: none;
 }
 
 .btn-default:not(.mc-create-btn):not(.btn-launch),
@@ -5315,15 +5325,15 @@ body.mc-project-instances-page #instances > tbody > tr > td:last-child {
 // .status_down (amendment C), which keep their own colour under the pointer.
 // A row whose action menu is open is not hovered either: the pointer sits in
 // the menu, and the row keeps its stripe / state colour like the others.
-#content_body .table_wrapper table > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(:has(td.multi_select_column input:checked)):not(:has(td.actions_column .btn-group.open)):hover > td,
-#content_body table.table-rsp > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(:has(td.multi_select_column input:checked)):not(:has(td.actions_column .btn-group.open)):hover > td {
+#content_body .table_wrapper table > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(:has(td.multi_select_column input:checked)):not(:has(td.actions_column .btn-group.open)):not(.empty):not(:has(> td.no-rows-help)):hover > td,
+#content_body table.table-rsp > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(:has(td.multi_select_column input:checked)):not(:has(td.actions_column .btn-group.open)):not(.empty):not(:has(> td.no-rows-help)):hover > td {
   background-color: $mc-bg !important;
 }
 // MD3 selected container: a checked (or Angular .st-selected) row tints primary.
 #content_body .table_wrapper table > tbody > tr:has(td.multi_select_column input:checked) > td,
 #content_body table.table-rsp > tbody > tr:has(td.multi_select_column input:checked) > td,
 #content_body table.table-rsp > tbody > tr.st-selected > td {
-  background-color: rgba($mc-accent, .10) !important;
+  background-color: $mc-accent-soft !important;
 }
 // Primary-accent selection checkbox.
 #content_body .table_wrapper table .multi_select_column input[type="checkbox"],
@@ -6097,7 +6107,7 @@ body#splash {
     &:focus {
       background-color: $mc-surface;
       border-color: $mc-accent;
-      box-shadow: 0 0 0 4px rgba($mc-accent, .14);
+      box-shadow: $mc-focus-ring-ctl;
     }
 
     // Pointer focus: border + halo only; keyboard focus adds the opaque
@@ -6160,6 +6170,8 @@ body#splash {
     border: 0;
     border-radius: $mc-radius-pill;
     cursor: pointer;
+    transition: color var(--mc-motion-fast) $mc-motion-ease,
+                background-color var(--mc-motion-fast) $mc-motion-ease;
 
     &:hover {
       color: $mc-accent;
@@ -7612,4 +7624,55 @@ body.mc-ngdetail .page-header h1 {
   transition: color var(--mc-motion-fast) $mc-motion-ease,
               background-color var(--mc-motion-fast) $mc-motion-ease,
               opacity var(--mc-motion-fast) $mc-motion-ease;
+}
+
+// =====================================================================
+//  r13 polish — surfaces (R13-08, R13-09, R13-10, R13-12)
+// =====================================================================
+// R13-08: tooltip box on the theme radius / caption size (colours come from
+// the $tooltip-* mapping in _variables.scss).
+.tooltip-inner {
+  border-radius: $mc-radius-sm;
+  font-size: $mc-fs-caption;
+}
+
+// R13-09: Sign Out is a <button> inside a <form> (POST + CSRF,
+// header/_user_menu.html), not an <a>: give it the same row look as the
+// other user-menu items.
+.user-menu .dropdown-menu > li > form > .btn {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 8px;
+  font-weight: 400;
+  border-radius: $mc-radius-sm;
+
+  > .mc-menu-ic {
+    margin-right: 0;
+  }
+
+  &:hover {
+    background-color: $mc-bg;
+    color: $mc-text;
+    text-decoration: none;
+  }
+}
+
+// R13-10: sortable column labels take the accent on hover and while sorted
+// (Django tablesorter / Angular smart-table classes).
+#content_body .table > thead > tr > th.sortable:hover,
+#content_body .table > thead > tr > th.tablesorter-headerAsc,
+#content_body .table > thead > tr > th.tablesorter-headerDesc,
+#content_body .table > thead > tr > th.st-sort-ascent,
+#content_body .table > thead > tr > th.st-sort-descent {
+  color: $mc-accent-hover;
+}
+
+// R13-12: labels and help text in modals (outside #content_body) on the same
+// scale as the page; validation colours and margins are unchanged.
+.modal .control-label {
+  font-size: $mc-fs-label;
+  font-weight: $mc-fw-semi;
+}
+.modal .help-block {
+  font-size: $mc-fs-caption;
 }
