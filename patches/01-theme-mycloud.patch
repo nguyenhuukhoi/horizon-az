@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..e262441e5
+index 000000000..3528f5bad
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,7475 @@
+@@ -0,0 +1,7678 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -66,7 +66,7 @@ index 000000000..e262441e5
 +    margin: 8px 2px;
 +    padding-top: 8px;
 +    padding-bottom: 8px;
-+    transition: background .12s ease, color .12s ease;
++    transition: background var(--mc-motion-fast) ease, color var(--mc-motion-fast) ease;
 +  }
 +
 +  .navbar-nav > .open > a,
@@ -101,7 +101,7 @@ index 000000000..e262441e5
 +    font-weight: 500;
 +    line-height: 1.5;
 +    white-space: nowrap;
-+    transition: border-color .12s, background .12s;
++    transition: border-color var(--mc-motion-fast), background var(--mc-motion-fast);
 +
 +    .fa, .mc-pill-icon { color: $mc-text-faint !important; font-size: 14px; }
 +
@@ -231,7 +231,7 @@ index 000000000..e262441e5
 +    font-size: 14px;
 +    line-height: 1.4;
 +    font-weight: 500;
-+    transition: background .12s ease, color .12s ease;
++    transition: background var(--mc-motion-fast) ease, color var(--mc-motion-fast) ease;
 +  }
 +
 +  // hover
@@ -319,8 +319,9 @@ index 000000000..e262441e5
 +    }
 +  }
 +
-+  // Group chevron — Font Awesome glyph suppressed; an inline SVG (.mc-cv)
-+  // is injected by the _sidebar.html script and rotated via .collapsed.
++  // Group chevron — Font Awesome glyph suppressed; an inline SVG (.mc-cv,
++  // pointing down) is injected by mycloud-theme.js. The toggle itself never
++  // turns; the SVG does (R13-01): down when open, right when .collapsed.
 +  .openstack-toggle.fa {
 +    float: none !important;
 +    margin-left: auto;
@@ -334,6 +335,15 @@ index 000000000..e262441e5
 +  .collapsed > .openstack-toggle.fa,
 +  a.collapsed .openstack-toggle.fa {
 +    transform: none !important;
++  }
++
++  .openstack-toggle .mc-cv {
++    transform: rotate(0deg);
++    transition: transform var(--mc-motion-state) $mc-motion-ease;
++  }
++
++  a.collapsed .openstack-toggle .mc-cv {
++    transform: rotate(-90deg);
 +  }
 +
 +  // Group body indent — matches design .grp-body
@@ -366,13 +376,13 @@ index 000000000..e262441e5
 +.rickshaw_graph,
 +.modal-content {
 +  border: 1px solid $mc-border;
-+  border-radius: 10px;
++  border-radius: $mc-radius-card;
 +  box-shadow: $mc-shadow-card;
 +}
 +
 +.panel-heading {
-+  border-top-left-radius: 10px;
-+  border-top-right-radius: 10px;
++  border-top-left-radius: $mc-radius-card-inner;
++  border-top-right-radius: $mc-radius-card-inner;
 +  font-weight: 600;
 +}
 +
@@ -485,7 +495,7 @@ index 000000000..e262441e5
 +  // hover > stripes. Stripes are upstream's own: Django tr.odd / tr.even
 +  // (tablesorter zebra widget) on $table-bg-odd / -even, Angular
 +  // hz-resource-table on $table-bg-accent — the theme only maps the tokens.
-+  > tbody > tr:not(.st-selected):not(.warning):not(.status_down):hover > td {
++  > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(.empty):not(:has(> td.no-rows-help)):hover > td {
 +    background: $mc-bg;
 +  }
 +
@@ -727,6 +737,8 @@ index 000000000..e262441e5
 +  padding: 2px 8px;
 +  border-radius: 20px;
 +  white-space: nowrap;
++  transition: background-color var(--mc-motion-state) $mc-motion-ease,
++              color var(--mc-motion-state) $mc-motion-ease;
 +
 +  &::before {
 +    content: "";
@@ -1021,7 +1033,7 @@ index 000000000..e262441e5
 +  content: ""; display: inline-block; width: 92px; height: 30px; border-radius: $mc-radius-control;
 +  vertical-align: middle;
 +  background: linear-gradient(90deg, $mc-divider 25%, $mc-border 50%, $mc-divider 75%);
-+  background-size: 200% 100%; animation: mc-skel 1.2s ease-in-out infinite;
++  background-size: 200% 100%; animation: var(--mc-skel-name) 1.2s ease-in-out infinite;
 +}
 +@media (prefers-reduced-motion: reduce) {
 +  #content_body .hz-magic-search-context td.actions_column:not(:has(.btn))::after,
@@ -1225,7 +1237,8 @@ index 000000000..e262441e5
 +  line-height: 1.4;
 +  padding-left: 14px;
 +  padding-right: 14px;
-+  transition: background .12s ease, box-shadow .12s ease, border-color .12s ease;
++  transition: background var(--mc-motion-fast) ease, box-shadow var(--mc-motion-fast) ease,
++              border-color var(--mc-motion-fast) ease;
 +  // Centre the icon with the label on EVERY button (not just table actions).
 +  // Flex drops the whitespace between an icon <span> and the label, so gap
 +  // gives consistent spacing without double-spacing where markup had a space.
@@ -1735,7 +1748,7 @@ index 000000000..e262441e5
 +    width: 100%;
 +    border-radius: 20px;
 +    transform-origin: left center;
-+    transition: transform .4s ease;
++    transition: transform var(--mc-motion-state) $mc-motion-ease;
 +
 +    &.is-ok     { background: $mc-accent; }
 +    &.is-warn   { background: $mc-warn; }
@@ -3332,14 +3345,14 @@ index 000000000..e262441e5
 +[ng-controller^="horizon.app.core.keypairs.DetailsController"] .row{margin:0}
 +[ng-controller^="horizon.app.core.keypairs.DetailsController"] .row > .col-md-12{float:none;width:100%}
 +[ng-controller^="horizon.app.core.keypairs.DetailsController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
-+[ng-controller^="horizon.app.core.keypairs.DetailsController"] .detail::before{content:attr(data-mc-title);display:block;font-size:16px;font-weight:700;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
++[ng-controller^="horizon.app.core.keypairs.DetailsController"] .detail::before{content:attr(data-mc-title);display:block;font-size:$mc-fs-section;line-height:var(--mc-type-title-line);font-weight:$mc-fw-bold;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
 +[ng-controller^="UserOverviewController"] .row{margin:0}
 +[ng-controller^="UserOverviewController"] .row > .col-md-6{float:none;width:100%}
 +[ng-controller^="UserOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
 +[ng-controller^="UserOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
 +[ng-controller^="UserOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +[ng-controller^="ServerGroupOverviewController"]{display:block;background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px}
-+[ng-controller^="ServerGroupOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:16px;font-weight:700;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
++[ng-controller^="ServerGroupOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:$mc-fs-section;line-height:var(--mc-type-title-line);font-weight:$mc-fw-bold;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
 +[ng-controller^="ServerGroupOverviewController"] .h4{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:14px 0 12px}
 +[ng-controller^="ServerGroupOverviewController"] hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +/* network_qos — image-like (2 cards side-by-side + Rules full; JS normaliser). */
@@ -3349,7 +3362,7 @@ index 000000000..e262441e5
 +[ng-controller^="NetworkQoSOverviewController"] > .row::before,[ng-controller^="NetworkQoSOverviewController"] > .row::after{content:none;display:none}
 +/* trunks — flat, card the controller div (like server group) */
 +[ng-controller^="TrunkOverviewController"]{display:block;background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px}
-+[ng-controller^="TrunkOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:16px;font-weight:700;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
++[ng-controller^="TrunkOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:$mc-fs-section;line-height:var(--mc-type-title-line);font-weight:$mc-fw-bold;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
 +[ng-controller^="TrunkOverviewController"] .h4{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:14px 0 12px}
 +[ng-controller^="TrunkOverviewController"] hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 +/* domains — single full-width card (like users) */
@@ -3364,7 +3377,7 @@ index 000000000..e262441e5
 +body.mc-ngdetail .page-header > .row > .text-left{order:1;flex:1 1 auto;min-width:0;float:none;width:auto;padding:0}
 +body.mc-ngdetail .page-header > .breadcrumb{order:2;margin:0 0 0 auto;padding:0;background:none;border:0}
 +body.mc-ngdetail .page-header > .row > .details-item-actions{order:3;flex:0 0 auto;float:none;width:auto;padding:0;min-width:104px}
-+body.mc-ngdetail .page-header > .row > .details-item-actions:not(:has(.btn))::after{content:"";display:inline-block;width:104px;height:38px;border-radius:$mc-radius-control;background:linear-gradient(90deg,$mc-divider 25%,$mc-border 50%,$mc-divider 75%);background-size:200% 100%;animation:mc-skel 1.2s ease-in-out infinite}
++body.mc-ngdetail .page-header > .row > .details-item-actions:not(:has(.btn))::after{content:"";display:inline-block;width:104px;height:38px;border-radius:$mc-radius-control;background:linear-gradient(90deg,$mc-divider 25%,$mc-border 50%,$mc-divider 75%);background-size:200% 100%;animation:var(--mc-skel-name) 1.2s ease-in-out infinite}
 +body.mc-ngdetail .page-header > .breadcrumb > li{display:inline}
 +body.mc-ngdetail .page-header > .breadcrumb > li::before{content:none}
 +body.mc-ngdetail .page-header .breadcrumb a{display:inline-flex;align-items:center;border:1px solid $mc-border-ctl;border-radius:$mc-radius-control;padding:7px 14px;background:$mc-surface;color:$mc-text-2;font-weight:600;font-size:13px;line-height:1;text-decoration:none;white-space:nowrap}
@@ -3484,7 +3497,7 @@ index 000000000..e262441e5
 +  border-radius: 0 !important;
 +  background-color: $mc-surface !important;
 +  box-sizing: border-box;
-+  transition: background-color .16s ease;
++  transition: background-color var(--mc-motion-state) ease;
 +}
 +
 +// Treat each membership column as one MD3 outlined table: a distinct header,
@@ -3618,10 +3631,33 @@ index 000000000..e262441e5
 +  background: $mc-accent url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'><path d='M5 12h14'/></svg>") center / 12px 12px no-repeat;
 +}
 +
++// R13-00: one motion policy. Transitions and animations read their duration /
++// keyframe name from these properties; prefers-reduced-motion zeroes the
++// durations and drops the looping animations (spinners keep their geometry,
++// they just stop turning; skeletons stay as a static block).
++:root {
++  --mc-motion-fast: #{$mc-motion-fast};
++  --mc-motion-state: #{$mc-motion-state};
++  --mc-motion-enter: #{$mc-motion-enter};
++  --mc-spin-name: mc-fa-spin;
++  --mc-login-spin-name: mc-login-spin;
++  --mc-skel-name: mc-skel;
++}
++@media (prefers-reduced-motion: reduce) {
++  :root {
++    --mc-motion-fast: 0ms;
++    --mc-motion-state: 0ms;
++    --mc-motion-enter: 0ms;
++    --mc-spin-name: none;
++    --mc-login-spin-name: none;
++    --mc-skel-name: none;
++  }
++}
++
 +// Make FontAwesome spinners actually rotate (the masked ::before spins with the
 +// element). Force it so loading states spin even without the FA animation CSS.
 +@keyframes mc-fa-spin { to { transform: rotate(360deg); } }
-+.fa-spin, .fa-pulse { animation: mc-fa-spin 1s linear infinite !important; }
++.fa-spin, .fa-pulse { animation: var(--mc-spin-name) 1s linear infinite !important; }
 +
 +// Loading spinner: the masked fa-spinner glyph + FA spin animation didn't
 +// render/rotate reliably, so draw a clean CSS ring spinner instead (scales with
@@ -3631,7 +3667,7 @@ index 000000000..e262441e5
 +  display: inline-block; box-sizing: border-box; width: 1em; height: 1em;
 +  border: .12em solid currentColor; border-top-color: transparent;
 +  border-radius: 50%; background: none !important;
-+  animation: mc-fa-spin .7s linear infinite !important;
++  animation: var(--mc-spin-name) .7s linear infinite !important;
 +}
 +
 +/* Loading-modal spinner (.loader): centre it (block + auto margins). */
@@ -3662,8 +3698,8 @@ index 000000000..e262441e5
 +.page-header .mc-back-to-list,
 +body.mc-ngdetail .page-header .breadcrumb a {
 +  border-radius: $mc-radius-btn !important;
-+  transition: background-color .16s ease, border-color .16s ease,
-+              color .16s ease, box-shadow .16s ease;
++  transition: background-color var(--mc-motion-state) ease, border-color var(--mc-motion-state) ease,
++              color var(--mc-motion-state) ease, box-shadow var(--mc-motion-state) ease;
 +}
 +
 +.btn-primary,
@@ -3682,6 +3718,16 @@ index 000000000..e262441e5
 +.mc-create-btn:hover,
 +.mc-create-btn:focus {
 +  box-shadow: $mc-elevation-2;
++}
++
++// R13-07: pressed = a flat inset shade instead of the raised hover shadow;
++// the button does not move or resize, disabled buttons get nothing.
++.btn-primary:not(.disabled):not(:disabled):active,
++.btn-danger:not(.disabled):not(:disabled):active,
++.btn-launch:not(.disabled):not(:disabled):active,
++.mc-create-btn:not(.disabled):not(:disabled):active {
++  box-shadow: inset 0 1px 2px rgba($mc-text, .18);
++  transform: none;
 +}
 +
 +.btn-default:not(.mc-create-btn):not(.btn-launch),
@@ -5279,21 +5325,21 @@ index 000000000..e262441e5
 +  padding-top: $table-cell-padding;
 +  padding-bottom: $table-cell-padding;
 +  border-bottom: 1px solid $mc-divider;      // low-emphasis divider (outline-variant)
-+  transition: background-color .12s ease;
++  transition: background-color var(--mc-motion-fast) ease;
 +}
 +// §3 hover = $mc-bg, above the stripes and below selection / .warning /
 +// .status_down (amendment C), which keep their own colour under the pointer.
 +// A row whose action menu is open is not hovered either: the pointer sits in
 +// the menu, and the row keeps its stripe / state colour like the others.
-+#content_body .table_wrapper table > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(:has(td.multi_select_column input:checked)):not(:has(td.actions_column .btn-group.open)):hover > td,
-+#content_body table.table-rsp > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(:has(td.multi_select_column input:checked)):not(:has(td.actions_column .btn-group.open)):hover > td {
++#content_body .table_wrapper table > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(:has(td.multi_select_column input:checked)):not(:has(td.actions_column .btn-group.open)):not(.empty):not(:has(> td.no-rows-help)):hover > td,
++#content_body table.table-rsp > tbody > tr:not(.st-selected):not(.warning):not(.status_down):not(:has(td.multi_select_column input:checked)):not(:has(td.actions_column .btn-group.open)):not(.empty):not(:has(> td.no-rows-help)):hover > td {
 +  background-color: $mc-bg !important;
 +}
 +// MD3 selected container: a checked (or Angular .st-selected) row tints primary.
 +#content_body .table_wrapper table > tbody > tr:has(td.multi_select_column input:checked) > td,
 +#content_body table.table-rsp > tbody > tr:has(td.multi_select_column input:checked) > td,
 +#content_body table.table-rsp > tbody > tr.st-selected > td {
-+  background-color: rgba($mc-accent, .10) !important;
++  background-color: $mc-accent-soft !important;
 +}
 +// Primary-accent selection checkbox.
 +#content_body .table_wrapper table .multi_select_column input[type="checkbox"],
@@ -5394,6 +5440,66 @@ index 000000000..e262441e5
 +  body.mc-project-instances-page #instances th:nth-child(6), body.mc-project-instances-page #instances td:nth-child(6),
 +  body.mc-project-instances-page #instances th:nth-child(8), body.mc-project-instances-page #instances td:nth-child(8),
 +  body.mc-project-instances-page #instances th:nth-child(12), body.mc-project-instances-page #instances td:nth-child(12) {
++    display: none;
++  }
++}
++
++// R13-15: Admin > Instances (body class set by mycloud-theme.js). Columns:
++// 1 select, 2 Project, 3 Host, 4 Name, 5 Image Name, 6 IP, 7 Flavor,
++// 8 Status, 9 lock, 10 Task, 11 Power State, 12 Age, 13 Actions. Host (and
++// Image Name from 1600 px) is flexible like the name column: the same
++// preferred width, a floor and a one-line ellipsis; mycloud-theme.js puts the
++// full text in its title. Measured on the r12 lab (13 columns overflowed the
++// card by 57 px at 1366 px, Host and Image broke inside words):
++//   < 1600:     Image Name hidden (it is on the instance detail page)
++//   1200-1439:  Task hidden as well
++//   1200-1365:  Age hidden as well (same step as Project Instances)
++//   >= 1200:    Age wraps at its spaces
++// 1200-1279 px may still overflow (see patches/README.md section 7).
++body.mc-admin-instances-page #instances > thead > tr.table_column_header > th:nth-child(3) {
++  width: $mc-name-max;
++}
++body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
++  min-width: $mc-host-min;
++  max-width: 0;
++  overflow: hidden;
++  text-overflow: ellipsis;
++  white-space: nowrap;
++}
++
++@media (max-width: 1599px) {
++  body.mc-admin-instances-page #instances th:nth-child(5), body.mc-admin-instances-page #instances td:nth-child(5) {
++    display: none;
++  }
++}
++
++@media (min-width: 1600px) {
++  body.mc-admin-instances-page #instances > thead > tr.table_column_header > th:nth-child(5) {
++    width: $mc-name-max;
++  }
++  body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(5) {
++    min-width: $mc-image-min;
++    max-width: 0;
++    overflow: hidden;
++    text-overflow: ellipsis;
++    white-space: nowrap;
++  }
++}
++
++@media (min-width: 1200px) {
++  body.mc-admin-instances-page #instances td:nth-child(12) {
++    white-space: normal;
++  }
++}
++
++@media (min-width: 1200px) and (max-width: 1439px) {
++  body.mc-admin-instances-page #instances th:nth-child(10), body.mc-admin-instances-page #instances td:nth-child(10) {
++    display: none;
++  }
++}
++
++@media (min-width: 1200px) and (max-width: 1365px) {
++  body.mc-admin-instances-page #instances th:nth-child(12), body.mc-admin-instances-page #instances td:nth-child(12) {
 +    display: none;
 +  }
 +}
@@ -5835,7 +5941,7 @@ index 000000000..e262441e5
 +//  The session-expired login modal keeps the regular modal look.
 +// =====================================================================
 +@keyframes mc-rise {
-+  from { opacity: 0; transform: translateY(14px) scale(.985); }
++  from { opacity: 0; transform: translateY(4px); }
 +  to { opacity: 1; transform: none; }
 +}
 +
@@ -5881,7 +5987,7 @@ index 000000000..e262441e5
 +    border: 1px solid rgba($mc-border-ctl, .72);
 +    border-radius: 28px;
 +    box-shadow: 0 18px 48px rgba($mc-text, .18), 0 8px 20px rgba($mc-text, .10);
-+    animation: mc-rise .24s cubic-bezier(.2, 0, 0, 1);
++    animation: mc-rise var(--mc-motion-enter) $mc-motion-ease;
 +
 +    &::before {
 +      content: "";
@@ -5991,7 +6097,8 @@ index 000000000..e262441e5
 +    border-radius: 16px;
 +    box-shadow: none;
 +    caret-color: $mc-accent;
-+    transition: background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
++    transition: background-color var(--mc-motion-state) ease, border-color var(--mc-motion-state) ease,
++                box-shadow var(--mc-motion-state) ease;
 +
 +    &::placeholder {
 +      color: $mc-text-muted;
@@ -6006,7 +6113,7 @@ index 000000000..e262441e5
 +    &:focus {
 +      background-color: $mc-surface;
 +      border-color: $mc-accent;
-+      box-shadow: 0 0 0 4px rgba($mc-accent, .14);
++      box-shadow: $mc-focus-ring-ctl;
 +    }
 +
 +    // Pointer focus: border + halo only; keyboard focus adds the opaque
@@ -6069,6 +6176,8 @@ index 000000000..e262441e5
 +    border: 0;
 +    border-radius: $mc-radius-pill;
 +    cursor: pointer;
++    transition: color var(--mc-motion-fast) $mc-motion-ease,
++                background-color var(--mc-motion-fast) $mc-motion-ease;
 +
 +    &:hover {
 +      color: $mc-accent;
@@ -6108,7 +6217,7 @@ index 000000000..e262441e5
 +    border: 2px solid rgba($mc-surface, .45);
 +    border-top-color: $mc-on-accent;
 +    border-radius: 50%;
-+    animation: mc-login-spin .7s linear infinite;
++    animation: var(--mc-login-spin-name) .7s linear infinite;
 +  }
 +
 +  #loginBtn.mc-busy .mc-spin {
@@ -7479,12 +7588,106 @@ index 000000000..e262441e5
 +    color: $mc-text;
 +  }
 +}
++
++// =====================================================================
++//  r13 polish — motion (R13-03, R13-04, R13-06). Only colour / opacity
++//  move; durations come from the R13-00 tokens (0 with reduced motion).
++// =====================================================================
++@keyframes mc-fade-in { from { opacity: 0; } to { opacity: 1; } }
++
++// R13-03: menu items fade their state layer; an opening menu fades in
++// (opacity only: mycloud-theme.js measures the menu rect before it opens,
++// and Bootstrap keeps display / Escape / focus).
++.dropdown-menu > li > a,
++.dropdown-menu > li > button {
++  transition: background-color var(--mc-motion-fast) $mc-motion-ease,
++              color var(--mc-motion-fast) $mc-motion-ease;
++}
++.open > .dropdown-menu {
++  animation: mc-fade-in var(--mc-motion-fast) $mc-motion-ease;
++}
++
++// R13-04: tabs, wizard steps, breadcrumb and pager change colour smoothly;
++// panes, step heights and pager sizes do not animate.
++.mc-hv-tabs-shell .nav-tabs > li > a,
++.ng-wizard .nav-pills > li > a,
++.ng-wizard .wizard-nav > ul > li > a::before,
++.breadcrumb a,
++.pagination > li > a,
++.pagination > li > span,
++[hz-table-footer] st-pagination a {
++  transition: color var(--mc-motion-fast) $mc-motion-ease,
++              background-color var(--mc-motion-fast) $mc-motion-ease,
++              border-color var(--mc-motion-fast) $mc-motion-ease;
++}
++
++// R13-06: Angular toasts (framework/widgets/toast/toast.html) fade in; the
++// Django alerts are already faded in by horizon.messages.js and are left alone.
++.messages toast .alert {
++  animation: mc-fade-in var(--mc-motion-fast) $mc-motion-ease;
++}
++.messages .alert .close {
++  transition: color var(--mc-motion-fast) $mc-motion-ease,
++              background-color var(--mc-motion-fast) $mc-motion-ease,
++              opacity var(--mc-motion-fast) $mc-motion-ease;
++}
++
++// =====================================================================
++//  r13 polish — surfaces (R13-08, R13-09, R13-10, R13-12)
++// =====================================================================
++// R13-08: tooltip box on the theme radius / caption size (colours come from
++// the $tooltip-* mapping in _variables.scss).
++.tooltip-inner {
++  border-radius: $mc-radius-sm;
++  font-size: $mc-fs-caption;
++}
++
++// R13-09: Sign Out is a <button> inside a <form> (POST + CSRF,
++// header/_user_menu.html), not an <a>: give it the same row look as the
++// other user-menu items.
++.user-menu .dropdown-menu > li > form > .btn {
++  width: 100%;
++  justify-content: flex-start;
++  gap: 8px;
++  font-weight: 400;
++  border-radius: $mc-radius-sm;
++
++  > .mc-menu-ic {
++    margin-right: 0;
++  }
++
++  &:hover {
++    background-color: $mc-bg;
++    color: $mc-text;
++    text-decoration: none;
++  }
++}
++
++// R13-10: sortable column labels take the accent on hover and while sorted
++// (Django tablesorter / Angular smart-table classes).
++#content_body .table > thead > tr > th.sortable:hover,
++#content_body .table > thead > tr > th.tablesorter-headerAsc,
++#content_body .table > thead > tr > th.tablesorter-headerDesc,
++#content_body .table > thead > tr > th.st-sort-ascent,
++#content_body .table > thead > tr > th.st-sort-descent {
++  color: $mc-accent-hover;
++}
++
++// R13-12: labels and help text in modals (outside #content_body) on the same
++// scale as the page; validation colours and margins are unchanged.
++.modal .control-label {
++  font-size: $mc-fs-label;
++  font-weight: $mc-fw-semi;
++}
++.modal .help-block {
++  font-size: $mc-fs-caption;
++}
 diff --git a/openstack_dashboard/themes/mycloud/static/_variables.scss b/openstack_dashboard/themes/mycloud/static/_variables.scss
 new file mode 100644
-index 000000000..3f53c8282
+index 000000000..6f02360bf
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_variables.scss
-@@ -0,0 +1,311 @@
+@@ -0,0 +1,327 @@
 +//
 +// MyCloud theme — design tokens + Bootstrap variable overrides
 +// Style: "Clean Corporate + Dark Sidebar", blue accent.
@@ -7573,6 +7776,14 @@ index 000000000..3f53c8282
 +$mc-radius-pill:         999px;  // chips, badges, status only — never a .btn
 +$mc-radius-btn:          $mc-radius-control;  // every .btn: page, modal, wizard, login
 +
++// ----- Motion (R13-00) -----
++// Durations reach _styles.scss as --mc-motion-* custom properties, which
++// prefers-reduced-motion sets to 0ms in one place.
++$mc-motion-fast:  120ms;  // hover / colour feedback
++$mc-motion-state: 160ms;  // state change (chevron, meter, badge)
++$mc-motion-enter: 180ms;  // entrance (login card, menu, toast)
++$mc-motion-ease:  cubic-bezier(.2, 0, 0, 1);
++
 +// ----- Shadow / elevation -----
 +$mc-shadow-sm:     0 1px 2px rgba($mc-text, .08);
 +$mc-shadow-card:   0 1px 2px rgba($mc-text, .06), 0 4px 12px rgba($mc-text, .06);
@@ -7615,6 +7826,8 @@ index 000000000..3f53c8282
 +$mc-touch-h:   44px;   // minimum touch target on phones
 +$mc-name-max:  280px;  // preferred width of a table's name column
 +$mc-name-min:  120px;  // narrowest a table's name column may get
++$mc-host-min:  90px;   // narrowest Admin Instances Host column (R13-15)
++$mc-image-min: 100px;  // narrowest Admin Instances Image Name column, >= 1600px
 +
 +// ----- Layout -----
 +$mc-section-gap:   16px;
@@ -7793,6 +8006,12 @@ index 000000000..3f53c8282
 +$navbar-default-link-hover-color:  $mc-accent;
 +$navbar-default-link-active-bg:    $mc-bg;
 +$navbar-default-link-active-color: $mc-accent;
++
++// ----- Tooltips (R13-08) -----
++$tooltip-bg:          $mc-text;
++$tooltip-color:       $mc-on-accent;
++$tooltip-arrow-color: $tooltip-bg;
++$tooltip-opacity:     1;
 +
 +// ===================== Inherit the rest of Bootstrap defaults =====================
 +@import "themes/default/variables";
