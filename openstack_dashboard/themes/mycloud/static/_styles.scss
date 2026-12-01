@@ -1015,6 +1015,24 @@ button.mc-create-btn {
 #content_body .hz-dynamic-table-preamble:has(> .hz-dynamic-table-actions) {
   min-height: $mc-input-h;
 }
+// R19-08: on phones the batch buttons (44px touch targets) took the whole row
+// and squeezed the search bar to 0 px (Key Pairs, Server Groups at 390 /
+// 560 px; Images 71 px). Below 768 px the search bar gets its own full-width
+// row, the buttons go under it and wrap if they do not fit; the two rows
+// are reserved so the table does not move when the buttons render.
+@media (max-width: 767px) {
+  #content_body .hz-dynamic-table-preamble:has(> .hz-magic-search-bar):has(> .hz-dynamic-table-actions) {
+    flex-wrap: wrap;
+    min-height: $mc-input-h + 10px + $mc-touch-h;  // search row + gap + button row
+  }
+  #content_body .hz-dynamic-table-preamble:has(> .hz-dynamic-table-actions) > .hz-magic-search-bar {
+    flex: 1 1 100%;
+  }
+  #content_body .hz-dynamic-table-preamble > .hz-dynamic-table-actions {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
 // Same fix for transfer tables inside non-wizard modals (Manage Members,
 // Modify Quotas, …): zeroed .row margin + leftover col padding pushed the
 // search toolbar 15px right of the list.
