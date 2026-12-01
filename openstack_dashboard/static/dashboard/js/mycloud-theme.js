@@ -333,7 +333,10 @@
           label.removeAttribute('data-toggle');
           label.removeAttribute('data-target');
           label.removeAttribute('href');
-          label.setAttribute('aria-expanded', 'true');
+      // A11: no longer a toggle (always open, no href): drop aria-expanded and
+      // keep it out of the Tab order.
+          label.removeAttribute('aria-expanded');
+          label.setAttribute('tabindex', '-1');
           var body = dashboards[d].querySelector(':scope > .panel-collapse');
           if (body) {
             body.classList.add('in');
@@ -698,26 +701,33 @@
         }
         var a = document.createElement('a');
         a.className = 'mc-back-to-list';
-        a.href = '#';
+        var url = listUrl();
+        a.href = url || '#';
         a.textContent = window._mcUtil ? window._mcUtil.t('back_to_list', 'Back to ' +
             'list') : 'Back to list';
-        a.addEventListener('click', function (e) {
-          e.preventDefault();
-      // The page breadcrumb's last link is the resource list URL; go straight
-      // there so Back always lands on the right list (fallback: history.back()).
-          var bc = document.querySelector('.page-breadcrumb .breadcrumb, .breadcrumb');
-          var links = bc ? bc.querySelectorAll('a') : [];
-          var url = links.length ? links[links.length - 1].getAttribute('href') : null;
-          var safe = false;
-          if (url) {
-            try {
-              var parsed = new URL(url, location.origin);
-              safe = parsed.host === location.host;
-            } catch (err) { /* ignore */ }
-          }
-          if (safe) { location.href = url; } else { history.back(); }
-        });
+        if (!url) {
+          a.addEventListener('click', function (e) {
+            e.preventDefault();
+            history.back();
+          });
+        }
         row.appendChild(a);
+      }
+  // A10: the page breadcrumb's last link is the resource list URL. Used as
+  // the real href (same host only) so Back, Ctrl+click and middle-click all
+  // open the list; without one the link falls back to history.back().
+      function listUrl() {
+        var bc = document.querySelector('.page-breadcrumb .breadcrumb, .breadcrumb');
+        var links = bc ? bc.querySelectorAll('a') : [];
+        var url = links.length ? links[links.length - 1].getAttribute('href') : null;
+        if (!url) {
+          return null;
+        }
+        try {
+          return new URL(url, location.origin).host === location.host ? url : null;
+        } catch (err) {
+          return null;
+        }
       }
       function resourceLabel() {
     // Heading for the leading (id/status) card = the resource type, taken from
@@ -895,10 +905,10 @@
         var u = window._mcUtil;
         var esc = u.esc;
         bar.innerHTML =
-      '<button type="button" class="btn btn-default mc-lb-filter-field">' +
-        esc(u.t('lb_filter_field', 'Name =')) +
-        ' <span class="fa fa-caret-down" aria-hidden="true"></span></button>' +
-      '<input type="text" class="form-control mc-lb-filter-input" ' +
+      '<span class="mc-lb-filter-field" aria-hidden="true">' +
+        esc(u.t('lb_filter_field', 'Name =')) + '</span>' +
+      '<input type="text" class="form-control mc-lb-filter-input" name="mc-lb-filter" ' +
+          'autocomplete="off" ' +
           'aria-label="' + esc(u.t('lb_filter_label', 'Filter load balancers')) + '">' +
       '<button type="button" class="btn btn-default ' +
           'mc-lb-filter-apply">' + esc(u.t('filter', 'Filter')) + '</button>';
@@ -1304,7 +1314,8 @@
         if (value === null) {
           return '';
         }
-        return '<div class="mc-meter"><i class="' + (neutral ? 'is-neutral' : meterClass(value)) +
+        return '<div class="mc-meter" aria-hidden="true"><i class="' +
+      (neutral ? 'is-neutral' : meterClass(value)) +
       '" style="transform:scaleX(' + Math.min(value, 100) / 100 + ')"></i></div>';
       }
       function meterHtml(usedText, totalText, value, cls, meta, neutral) {
@@ -1386,8 +1397,10 @@
         var uid = 'mc-hv-filter-' + Math.random().toString(36).slice(2);
         return '<div class="mc-hv-table-actions">' +
       '<label class="mc-hv-filter" ' +
-          'for="' + uid + '"><input id="' + uid + '" type="search" placeholder="' +
-      esc(t('filter', 'Filter')) + '" aria-label="' + esc(t('filter', 'Filter')) + '" ' +
+          'for="' + uid + '"><input id="' + uid + '" type="search" name="mc-hv-filter" ' +
+          'autocomplete="off" placeholder="' +
+      esc(t('hv_filter_placeholder', 'Filter hosts…')) + '" aria-label="' +
+      esc(t('filter', 'Filter')) + '" ' +
           'data-mc-hv-filter></label>' +
       '</div>';
       }
@@ -1526,7 +1539,10 @@
         hideColumn(table, memTotal);
         hideColumn(table, diskTotal);
         insertPanelHead(table, t('hv_hosts', 'Hosts'),
-                    u.fmt(t('hv_hosts_count', '%(count)s hosts'), { count: rows.length }), false);
+                    u.fmt(rows.length === 1
+                      ? t('hv_hosts_count_one', '%(count)s host')
+                      : t('hv_hosts_count_other', '%(count)s hosts'), { count: rows.length }),
+                    false);
         ensureHypervisorVcpuColumn(table, columns(table));
       }
 

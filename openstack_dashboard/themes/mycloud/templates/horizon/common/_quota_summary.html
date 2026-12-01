@@ -35,7 +35,7 @@
                   </span>
                   {% if chart.quota|quotainf != '-1' %}
                     {% quotapercent chart.used chart.quota as pct %}
-                    <div class="mc-meter">
+                    <div class="mc-meter" aria-hidden="true">
                       <i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i>
                     </div>
                   {% else %}

@@ -72,6 +72,17 @@ class MyCloudHypervisorDataTests(unittest.TestCase):
         self.assertIsNone(entry['memory_mb_capacity'])
 
 
+class MyCloudI18nTests(unittest.TestCase):
+
+    def test_hypervisor_labels(self):
+        labels = mycloud_filters.mycloud_i18n()
+
+        self.assertEqual('%(count)s host', labels['hv_hosts_count_one'])
+        self.assertEqual('%(count)s hosts', labels['hv_hosts_count_other'])
+        self.assertNotIn('hv_hosts_count', labels)
+        self.assertTrue(labels['hv_filter_placeholder'].endswith('\u2026'))
+
+
 class _FakeTable(object):
     name = 'providers'
 

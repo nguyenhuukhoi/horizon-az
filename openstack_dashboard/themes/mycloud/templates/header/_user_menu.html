@@ -2,7 +2,7 @@
 {% load themes %}
 
 <li class="dropdown user-menu">
-  <a data-toggle="dropdown" href="#" class="dropdown-toggle" role="button" aria-expanded="false">
+  <a data-toggle="dropdown" href="#" class="dropdown-toggle" role="button" aria-expanded="false" aria-label="{{ request.user.username }}">
     <span class="mc-user-avatar">{{ request.user.username|first|upper }}</span>
     <span class="user-name"><span class="mc-user-name-text" title="{{ request.user.username }}">{{ request.user.username }}</span> <svg class="mc-pill-cv" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
   </a>

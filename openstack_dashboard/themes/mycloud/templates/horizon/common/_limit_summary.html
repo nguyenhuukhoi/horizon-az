@@ -42,7 +42,7 @@
           <div class="mc-stat-num">{{ chart.used_display }}</div>
           {% if chart.quota|quotainf != '-1' %}
             {% quotapercent chart.used chart.quota as pct %}
-            <div class="mc-meter mc-stat-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
+            <div class="mc-meter mc-stat-meter" aria-hidden="true"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
           {% endif %}
           <div class="mc-stat-label">
             {% if chart.type == "ram" %}{% trans "RAM" %}{% elif chart.type == "gigabytes" %}{% trans "Storage" %}{% else %}{{ chart.name }}{% endif %}{% if chart.quota|quotainf != '-1' %} / {{ chart.quota_display }}{% endif %}

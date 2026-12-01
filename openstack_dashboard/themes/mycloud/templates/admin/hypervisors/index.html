@@ -31,7 +31,7 @@
       <div class="mc-stat mc-stat--key">
         <div class="mc-stat-top">
           <span class="mc-stat-ic mc-ic-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/> <rect width="20" height="8" x="2" y="14" rx="2" ry="2"/> <line x1="6" x2="6.01" y1="6" y2="6"/> <line x1="6" x2="6.01" y1="18" y2="18"/></svg></span>
-          <span class="mc-trend is-ok" id="mc-hv-host-trend">{{ stats.count|default:0|intcomma }} {% trans "hosts" %}</span>
+          <span class="mc-trend is-ok" id="mc-hv-host-trend">{{ stats.count|default:0|intcomma }} {% trans "Hosts" %}</span>
         </div>
         <div class="mc-stat-num">{{ stats.count|default:0|intcomma }}</div>
         <div class="mc-stat-label">{% trans "Hypervisors" %}</div>
@@ -74,10 +74,10 @@
       <div class="mc-stat mc-stat--key">
         <div class="mc-stat-top">
           <span class="mc-stat-ic mc-ic-6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/> <path d="M3 5V19A9 3 0 0 0 21 19V5"/> <path d="M3 12A9 3 0 0 0 21 12"/></svg></span>
-          <span class="mc-trend is-ok">{% trans "live" %}</span>
+          <span class="mc-trend is-ok">{% trans "Live" %}</span>
         </div>
         <div class="mc-stat-num">{{ stats.running_vms|default:0|intcomma }}</div>
-        <div class="mc-stat-label">{% trans "Running instances" %}</div>
+        <div class="mc-stat-label">{% trans "Running Instances" %}</div>
       </div>
     </div>
   </div>

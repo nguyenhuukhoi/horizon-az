@@ -45,8 +45,12 @@ def mycloud_i18n():
         # Admin > Compute > Hypervisors
         'hv_compute_hosts': _("Compute Hosts"),
         'hv_disk_group': _("Storage (used / committed · reserved · ratio)"),
+        'hv_filter_placeholder': _("Filter hosts…"),
         'hv_hosts': _("Hosts"),
-        'hv_hosts_count': _("%(count)s hosts"),
+        # The count is only known client-side: the script picks _one for 1
+        # and _other otherwise.
+        'hv_hosts_count_one': _("%(count)s host"),
+        'hv_hosts_count_other': _("%(count)s hosts"),
         'hv_local_storage': _("Local Storage"),
         'hv_memory_group': _("RAM (used / committed · reserved · ratio)"),
         'hv_pcpus_group': _("pCPUs (used / committed · reserved · ratio)"),

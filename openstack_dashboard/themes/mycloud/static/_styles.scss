@@ -333,6 +333,7 @@ body {
 
   .openstack-toggle .mc-cv {
     transform: rotate(0deg);
+    transform-origin: center;  // A15: also if the node is ever not the original svg
     transition: transform var(--mc-motion-state) $mc-motion-ease;
   }
 
@@ -1007,7 +1008,7 @@ button.mc-create-btn {
 @keyframes mc-toolbar-reveal { to { opacity: 1; } }
 #content_body .hz-dynamic-table-preamble { animation: mc-toolbar-reveal .01s linear 1.8s forwards; }
 #content_body .hz-dynamic-table-preamble:not(:has(.hz-dynamic-table-actions .btn)) { opacity: 0; }
-#content_body .hz-dynamic-table-preamble:has(.hz-dynamic-table-actions .btn) { opacity: 1; animation: none; transition: opacity .2s ease; }
+#content_body .hz-dynamic-table-preamble:has(.hz-dynamic-table-actions .btn) { opacity: 1; animation: none; transition: opacity var(--mc-motion-state) $mc-motion-ease; }
 #content_body .hz-magic-search-context > table,
 #content_body .hz-magic-search-context table.table {
   width: 100%;
@@ -1152,6 +1153,9 @@ body.mc-lbaas-page {
     height: 1px !important;
     margin: 0 !important;
     opacity: 0;
+    // A9: out of the Tab order too; the theme filter bar still drives it
+    // with dispatched input/keyup events, which visibility does not block.
+    visibility: hidden;
     overflow: hidden;
     pointer-events: none;
   }
@@ -1176,9 +1180,18 @@ body.mc-lbaas-page {
     white-space: nowrap;
   }
 
+  // A12: "Name =" is a static label (the filter only matches names), not a
+  // button: field-label look, no hover, no caret.
   #content_body hz-resource-table .mc-lb-filter-field {
     min-width: 106px;
     justify-content: center;
+    padding: 0 14px;
+    border: 1px solid $mc-border;
+    background: $mc-surface-2;
+    color: $mc-text-2;
+    font-size: $mc-fs-label;
+    cursor: default;
+    user-select: none;
   }
 
   #content_body hz-resource-table .mc-lb-filter-input {
@@ -2806,6 +2819,7 @@ body.mc-spinner-modal-open .modal-backdrop {
   height: auto;
   min-height: 0;
   overflow: auto;
+  overscroll-behavior: contain;  // A8: scrolling past the end leaves the page alone
 }
 
 .modal .transfer-available,
@@ -2840,6 +2854,7 @@ body.mc-spinner-modal-open .modal-backdrop {
   height: 100vh;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;  // A8
   z-index: 1035; // above Bootstrap navbar (z-index 1030)
 
   &::-webkit-scrollbar { width: 6px; }
@@ -3537,6 +3552,7 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
 .ng-wizard .membership .filterable > .fake_table:has(ul.available_members) {
   max-height: 500px;
   overflow-y: auto;
+  overscroll-behavior: contain;  // A8
 }
 
 .modal .membership .members > ul.btn-group.last_stripe,
@@ -4310,11 +4326,12 @@ a.btn-launch,
 }
 
 // Create User keeps its native Django fields and add-project workflow. Limit
-// the description's initial footprint, then separate the add action from the
+// the description's initial footprint (A7: without the important flag, so
+// the user can still drag it taller), then separate the add action from the
 // select so the two outlined controls never overlap.
 #create_user_form #id_description {
-  height: 70px !important;
-  min-height: 70px !important;
+  height: 70px;
+  min-height: 70px;
 }
 
 #create_user_form .form-group:has(#id_project) .input-group {
@@ -4575,6 +4592,11 @@ a.btn-launch,
   font: inherit;
   font-weight: 600;
   vertical-align: middle;
+
+  &:hover {  // A16: same hover as an outlined .btn
+    background: $mc-surface-2;
+    border-color: $mc-border-hover;
+  }
 }
 
 .modal .has-success .control-label,
@@ -4965,6 +4987,18 @@ a[role="button"]:not(.disabled):active,
 .ng-wizard .nav-pills > li > a:focus:not(:focus-visible),
 .ng-wizard .nav-pills > li > a:active {
   outline: 0 !important;
+}
+
+// A2: no double-tap-zoom delay and no grey tap flash on touch screens for
+// the controls people tap most (Horizon sets neither).
+.btn,
+.dropdown-toggle,
+#sidebar a,
+.nav-tabs > li > a,
+.nav-pills > li > a,
+.pagination > li > a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .btn:not([disabled]):not(.disabled):focus-visible,
@@ -5991,6 +6025,16 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
     border-radius: 10px;
     background: $mc-surface;
     flex: 0 0 auto;
+
+    &:hover {  // A17
+      border-color: $mc-border-hover;
+      background: $mc-surface-2;
+    }
+
+    &:focus-visible {
+      outline: $mc-focus-outline;
+      outline-offset: $mc-focus-offset;
+    }
   }
 
   .navbar.navbar-default.navbar-fixed-top #sidebar-toggle .icon-bar {
@@ -6509,6 +6553,10 @@ input[type="radio"] {
 #content_body .table_search .themable-select > .btn.dropdown-toggle {
   min-height: $mc-search-h;
 }
+// A20: the rule above outranks .btn-default:hover; hover like a .form-control.
+#content_body .themable-select > .btn.dropdown-toggle:hover {
+  border-color: $mc-border-hover;
+}
 
 // Windows high-contrast: let the system paint controls and keep focus visible.
 @media (forced-colors: active) {
@@ -6970,6 +7018,16 @@ input[type="radio"] {
 // Django workflow tabs (.workflow .modal-body > .nav.nav-pills): numbered
 // steps; a step with errors (.error) turns red, .required keeps its "*".
 // The tab bar sticks to the top of the scrolling modal body.
+// A21: a field scrolled into view by focus (Shift+Tab, first invalid field)
+// lands below that bar with its label: 15px body padding + 52px bar
+// (measured on the lab, Create Flavor / Create Project) + 25px label + 8px.
+// The browser scrolls the focused control itself, not its .form-group.
+.workflow .modal-body .form-group input,
+.workflow .modal-body .form-group select,
+.workflow .modal-body .form-group textarea,
+.workflow .modal-body .form-group .btn {
+  scroll-margin-top: 100px;
+}
 .workflow .modal-body > .nav.nav-pills {
   position: sticky;
   top: 0;

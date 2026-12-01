@@ -51,7 +51,7 @@
                               <span class="mc-az-val">{{ chart.used_display }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota_display }}</span>{% endif %}</span>
                               {% if chart.quota|quotainf != '-1' %}
                                 {% quotapercent chart.used chart.quota as pct %}
-                                <div class="mc-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
+                                <div class="mc-meter" aria-hidden="true"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
                               {% else %}
                                 <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
                               {% endif %}
@@ -66,7 +66,7 @@
                               <span class="mc-az-val">{{ chart.used_display }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota_display }}</span>{% endif %}</span>
                               {% if chart.quota|quotainf != '-1' %}
                                 {% quotapercent chart.used chart.quota as pct %}
-                                <div class="mc-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
+                                <div class="mc-meter" aria-hidden="true"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
                               {% else %}
                                 <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
                               {% endif %}
@@ -81,7 +81,7 @@
                               <span class="mc-az-val">{{ chart.used_display }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota_display }}</span>{% endif %}</span>
                               {% if chart.quota|quotainf != '-1' %}
                                 {% quotapercent chart.used chart.quota as pct %}
-                                <div class="mc-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
+                                <div class="mc-meter" aria-hidden="true"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
                               {% else %}
                                 <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
                               {% endif %}
@@ -96,7 +96,7 @@
                               <span class="mc-az-val">{{ chart.used|floatformat:0 }}{% if chart.quota|quotainf != '-1' %} <span class="mc-quota-den">/ {{ chart.quota|floatformat:0 }}</span>{% endif %}</span>
                               {% if chart.quota|quotainf != '-1' %}
                                 {% quotapercent chart.used chart.quota as pct %}
-                                <div class="mc-meter"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
+                                <div class="mc-meter" aria-hidden="true"><i class="{% if pct >= 90 %}is-danger{% elif pct >= 75 %}is-warn{% else %}is-ok{% endif %}" style="transform:scaleX({{ pct }}e-2)"></i></div>
                               {% else %}
                                 <div class="mc-meter-nolimit">{% trans "No limit" %}</div>
                               {% endif %}
