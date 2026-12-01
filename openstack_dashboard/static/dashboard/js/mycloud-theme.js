@@ -370,8 +370,25 @@
 // MyCloud: row-action dropdowns near the viewport bottom open upward, and any
 // menu taller than the space on its side is capped to that space and scrolls
 // internally, so every Horizon action stays reachable (Instances has 20+).
+// Inside an ancestor that clips or scrolls (list tables scroll sideways in
+// their card up to 1199 px; overflow-x other than visible clips vertically
+// too) the space above stops at that ancestor's top edge: a drop-up menu
+// that rose past it could never be scrolled back into view. A menu only
+// opens upward there when it fits below that edge (capped to at least
+// 160px); otherwise it opens downward and scrolls with the card (R17-01).
     (function () {
       var selector = '#content_body td.actions_column .dropdown-toggle[data-toggle="dropdown"]';
+
+      function clippingAncestor(el) {
+        var stop = document.getElementById('content_body');
+        for (var n = el.parentElement; n && n !== stop; n = n.parentElement) {
+          var cs = window.getComputedStyle(n);
+          if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
+            return n;
+          }
+        }
+        return null;
+      }
 
       function menuHeight(menu) {
         var display = menu.style.display;
@@ -407,11 +424,16 @@
     // the navbar's bottom edge — otherwise a drop-up menu slides behind it and
     // hides its first options.
         var nav = document.querySelector('.navbar-fixed-top');
-        var navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
+        var top = nav ? nav.getBoundingClientRect().bottom : 0;
+        var clip = clippingAncestor(group);
+        if (clip) {
+          top = Math.max(top, clip.getBoundingClientRect().top);
+        }
         var below = window.innerHeight - rect.bottom - 12;
-        var above = rect.top - navBottom - 12;
+        var above = rect.top - top - 12;
 
-        var dropUp = height > below && above > below;
+        var dropUp = height > below && above > below &&
+          (!clip || above >= Math.min(height, 160));
         if (dropUp) {
           group.classList.add('mc-action-dropup');
         }

@@ -5561,21 +5561,24 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
 }
 
 // - Hypervisors, Compute Host tab: with the min-width gone it fits from
-//   1280 px (r16 lab: 945 / 946 px with all six columns); below that Updated
-//   At (a timestamp) gives way, 1200-1279 px.
+//   1280 px (r16 lab: 945 / 946 px with all six columns). Below that the
+//   Updated At column (time since the service last reported, used to
+//   diagnose a compute service; there is no other place to read it) stays
+//   and wraps at its spaces instead of being hidden (R17-03).
 @media (min-width: 1200px) and (max-width: 1279px) {
   #content_body table#compute_host:has(> thead > tr.table_column_header > th:nth-child(5)[data-mc-col="updated_at"]) > thead > tr.table_column_header > th:nth-child(5),
   #content_body table#compute_host:has(> thead > tr.table_column_header > th:nth-child(5)[data-mc-col="updated_at"]) > tbody > tr > td:nth-child(5) {
-    display: none;
+    white-space: normal;
   }
 }
 
-// - Admin > Flavors (+9 px at 1200): Swap gives way at 1200-1279 px (also in
-//   the Edit Flavor form; flavors have no detail page).
+// - Admin > Flavors (+9 px at 1200): all columns stay (Swap is shown nowhere
+//   else, the Edit Flavor workflow only edits access); the table scrolls
+//   inside its card at 1200-1279 px like the <=1199 px tables (R17-02). Row
+//   menus then stay inside the card (mycloud-theme.js, R17-01).
 @media (min-width: 1200px) and (max-width: 1279px) {
-  #content_body table#flavors:has(> thead > tr.table_column_header > th:nth-child(7)[data-mc-col="swap"]) > thead > tr.table_column_header > th:nth-child(7),
-  #content_body table#flavors:has(> thead > tr.table_column_header > th:nth-child(7)[data-mc-col="swap"]) > tbody > tr > td:nth-child(7) {
-    display: none;
+  #content_body .table_wrapper:has(table#flavors) {
+    overflow-x: auto;
   }
 }
 
@@ -6690,7 +6693,11 @@ input[type="radio"] {
 // scroll inside their card instead of widening the page: the Placement
 // Resource Provider tab (no row actions) and Application Credentials (one
 // Delete button per row, no dropdown to clip). Every other wrapper keeps
-// overflow: visible so row-action menus escape the card (C31).
+// overflow: visible so row-action menus escape the card (C31). Where a
+// wrapper does scroll (these two, every list table up to 1199 px, Load
+// Balancers up to 1439 px, Admin Flavors at 1200-1279 px) a row menu only
+// opens upward when it fits below the card's top edge, otherwise downward,
+// scrolling with the card (mycloud-theme.js, R17-01).
 #content_body .table_wrapper:has(table#providers),
 #content_body .table_wrapper:has(table#application_credentials) {
   overflow-x: auto;

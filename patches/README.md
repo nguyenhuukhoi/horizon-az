@@ -281,10 +281,17 @@ upstream. Vì vậy còn các hạn chế sau:
   nên khi Horizon bỏ bớt cột vì thiếu extension API thì không ẩn nhầm cột khác.
 - **Các bảng khác ở 1200–1439px (r16)**: Load Balancers (Angular) cuộn ngang trong card
   tới 1439px (menu thao tác dài cuộn cùng card); Hypervisors: 3 cột meter hẹp lại còn
-  170px ở 1200–1365px (vẫn đủ số), nếu chưa vừa thì cuộn trong card; tab Compute Host ẩn
-  Updated At ở 1200–1365px; Admin › Flavors ẩn Swap ở 1200–1279px (vẫn có trong form Edit
-  Flavor, flavor không có trang chi tiết); Metadata Definitions: cột Description có bề
-  rộng ưu tiên 280px, tối thiểu 160px và xuống dòng từ 1200px.
+  170px ở 1200–1365px (vẫn đủ số), nếu chưa vừa thì cuộn trong card; tab Compute Host
+  giữ đủ cột, cột Updated At xuống dòng ở 1200–1279px; Admin › Flavors giữ đủ cột (Swap
+  không xem được ở chỗ nào khác) và cuộn ngang trong card ở 1200–1279px; Metadata
+  Definitions: cột Description có bề rộng ưu tiên 280px, tối thiểu 160px và xuống dòng
+  từ 1200px.
+- **Menu thao tác trong bảng đang cuộn trong card** (bảng Django tới 1199px, Flavors
+  1200–1279px): phần tử cha cắt/cuộn nội dung (`overflow` khác `visible`) cũng cắt theo
+  chiều dọc, nên khoảng trống phía trên chỉ tính tới mép trên card. Menu của hàng chỉ mở
+  lên khi vừa dưới mép đó (chiều cao cắt còn tối thiểu 160px); nếu không thì mở xuống và
+  cuộn cùng card. Menu của bảng Angular (Load Balancers, cuộn trong card tới 1439px) mở
+  xuống như Bootstrap mặc định.
 - **Bảng cuộn trong card tới 1199px**: dưới 1200px (khi bậc ẩn cột chưa áp dụng và
   sidebar 265px vẫn còn ở 992–1199px), bảng rộng cuộn ngang trong card thay vì làm cả
   trang cuộn. Menu thao tác của bảng ngắn (1–2 hàng) mà dài hơn card thì cuộn cùng card,
