@@ -137,6 +137,8 @@ $mc-touch-h:   44px;   // minimum touch target on phones
 $mc-name-max:  280px;  // preferred width of a table's name column
 $mc-name-min:  120px;  // narrowest a table's name column may get
 $mc-host-min:  90px;   // narrowest Admin Instances Host column (R13-15)
+$mc-desc-min:  160px;  // narrowest Metadata Definitions Description column (R16-05)
+$mc-hv-meter-min-narrow: 154px;  // Hypervisors meter at 1200-1365 px: 170px column with the 8px cell padding (R16-02)
 $mc-image-min: 100px;  // narrowest Admin Instances Image Name column, >= 1600px
 
 // ----- Layout -----

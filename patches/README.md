@@ -279,6 +279,12 @@ upstream. Vì vậy còn các hạn chế sau:
   trong tiêu đề trang chi tiết security group) và cột External (có ở trang tổng quan
   network). Rule chỉ áp khi ô tiêu đề ở đúng vị trí mang đúng tên cột (`th[data-mc-col]`),
   nên khi Horizon bỏ bớt cột vì thiếu extension API thì không ẩn nhầm cột khác.
+- **Các bảng khác ở 1200–1439px (r16)**: Load Balancers (Angular) cuộn ngang trong card
+  tới 1439px (menu thao tác dài cuộn cùng card); Hypervisors: 3 cột meter hẹp lại còn
+  170px ở 1200–1365px (vẫn đủ số), nếu chưa vừa thì cuộn trong card; tab Compute Host ẩn
+  Updated At ở 1200–1365px; Admin › Flavors ẩn Swap ở 1200–1279px (vẫn có trong form Edit
+  Flavor, flavor không có trang chi tiết); Metadata Definitions: cột Description có bề
+  rộng ưu tiên 280px, tối thiểu 160px và xuống dòng từ 1200px.
 - **Bảng cuộn trong card tới 1199px**: dưới 1200px (khi bậc ẩn cột chưa áp dụng và
   sidebar 265px vẫn còn ở 992–1199px), bảng rộng cuộn ngang trong card thay vì làm cả
   trang cuộn. Menu thao tác của bảng ngắn (1–2 hàng) mà dài hơn card thì cuộn cùng card,
