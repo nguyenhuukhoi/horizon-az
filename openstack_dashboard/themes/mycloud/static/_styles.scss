@@ -567,30 +567,21 @@ dl.dl-horizontal dt {
   border-bottom-right-radius: $mc-radius-card-inner;
 }
 
-// Angular tables ARE the card. When EMPTY the "Displaying 0 items" count row is
-// hidden, so the column header becomes the card's top edge and its grey cells
-// would square off the rounded corners — round the outer visible header cells.
-// (When populated the count row sits on top, so the header is mid-card and must
-// stay flat — a header inside the card needs no rounding.) The checkbox +
-// expander columns are hidden when empty, so the first visible header is the
-// cell after them.
-#content_body table:has(td.no-rows-help) > thead > tr > th:first-child,
-#content_body table:has(td.no-rows-help) > thead > tr > th.expander + th,
-#content_body table:has(td.no-rows-help) > thead > tr > th.multi_select_column + th {
-  border-top-left-radius: $mc-radius-card-inner;
+// R19-03: an Angular table shows its "No items to display." row while it is
+// still loading, so every "empty table" treatment also applies during the
+// load and is undone when the rows arrive. r18 hid the count row and the
+// select-all / expander header cells while empty, and the rows were added
+// above the 157px empty-state row before Angular removed it: the table
+// jumped 37-157px (Images / Key Pairs CLS 0.22-0.26, default theme
+// 0.02-0.09). Now the empty state keeps the same box as the loaded table:
+// the count row stays (as in Horizon), the select-all checkbox and the
+// expander only hide their content (the cells and their width stay), and the
+// empty-state row is dropped as soon as a data row exists.
+#content_body table:has(td.no-rows-help) thead th.multi_select_column > *,
+#content_body table:has(td.no-rows-help) thead th.expander > * {
+  visibility: hidden;
 }
-#content_body table:has(td.no-rows-help) > thead > tr > th:last-child {
-  border-top-right-radius: $mc-radius-card-inner;
-}
-
-// Empty tables keep their column headers; we only tidy the "No items to
-// display." row so Django (`tr.empty`) and Angular (`td.no-rows-help`) match:
-// drop the now-pointless "select all" checkbox + row-detail expander (nothing to
-// select or expand when empty) and centre the message. Dropping the empty
-// expander column also pulls the first header tight to the card edge, matching
-// the Django tables. The last row already rounds its bottom corners (see above).
-#content_body table:has(td.no-rows-help) thead th.multi_select_column,
-#content_body table:has(td.no-rows-help) thead th.expander {
+#content_body hz-dynamic-table table > tbody:has(> tr[ng-repeat-start]) > tr[hz-no-items] {
   display: none;
 }
 // MD3 empty state: a centred outline icon above the message, generous vertical
@@ -618,10 +609,11 @@ dl.dl-horizontal dt {
 }
 
 // Empty Angular tables render the "Displaying 0 items" count both as a thead row
-// (a td[hz-table-footer]) and as the tfoot — pointless when there is nothing to
-// count, so drop both. The message row then becomes the card's last row, so
-// round its bottom corners to keep the card's rounded bottom.
-#content_body table:has(td.no-rows-help) > thead > tr:has(td[hz-table-footer]),
+// (a td[hz-table-footer]) and as the tfoot. The tfoot copy is dropped (it is
+// below the table, so this moves nothing); the thead row stays so the table
+// keeps its height while loading (R19-03). The message row then becomes the
+// card's last row, so round its bottom corners to keep the card's rounded
+// bottom.
 #content_body table:has(td.no-rows-help) > tfoot[hz-table-footer] {
   display: none;
 }
