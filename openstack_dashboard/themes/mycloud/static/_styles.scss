@@ -257,27 +257,37 @@ body {
     }
   }
 
-  .openstack-dashboard.mc-dashboard-static > a {
+  // R19-02: Project and Admin (and Identity for admins, i.e. when the Admin
+  // dashboard is rendered) are always open. Keyed on the ids and
+  // aria-controls Horizon's _sidebar.html renders server-side, so the sidebar
+  // is painted open; mycloud-theme.js still drops the toggle attributes and
+  // takes the headers out of the Tab order (A11), but no longer decides what
+  // is shown (it opened them after the first paint: CLS 0.04-0.11).
+  .openstack-dashboard > a[aria-controls="sidebar-accordion-project"],
+  .openstack-dashboard > a[aria-controls="sidebar-accordion-admin"],
+  &:has(#sidebar-accordion-admin) .openstack-dashboard > a[aria-controls="sidebar-accordion-identity"] {
     cursor: default;
     pointer-events: none;
 
     .openstack-toggle { display: none !important; }
   }
 
-  .openstack-dashboard.mc-dashboard-static > .panel-collapse {
+  #sidebar-accordion-project,
+  #sidebar-accordion-admin,
+  &:has(#sidebar-accordion-admin) #sidebar-accordion-identity {
     display: block !important;
     height: auto !important;
   }
 
-  .mc-dashboard-project .openstack-panel-group,
-  .mc-dashboard-admin .openstack-panel-group,
-  .mc-dashboard-identity .mc-panel-group-federation {
+  #sidebar-accordion-project .openstack-panel-group,
+  #sidebar-accordion-admin .openstack-panel-group,
+  #sidebar-accordion-identity .openstack-panel-group:has(> a[aria-controls$="-federation"]) {
     margin-left: 12px !important;
   }
 
-  .mc-dashboard-project .openstack-panel-group > a,
-  .mc-dashboard-admin .openstack-panel-group > a,
-  .mc-dashboard-identity .mc-panel-group-federation > a {
+  #sidebar-accordion-project .openstack-panel-group > a,
+  #sidebar-accordion-admin .openstack-panel-group > a,
+  #sidebar-accordion-identity .openstack-panel-group:has(> a[aria-controls$="-federation"]) > a {
     padding-left: 16px !important;
   }
 
@@ -2866,6 +2876,7 @@ body.mc-spinner-modal-open .modal-backdrop {
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;  // A8
+  scrollbar-gutter: stable;  // R19-02: same width before and after the scrollbar appears
   z-index: 1035; // above Bootstrap navbar (z-index 1030)
 
   &::-webkit-scrollbar { width: 6px; }
