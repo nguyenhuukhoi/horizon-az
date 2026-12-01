@@ -1014,6 +1014,15 @@ button.mc-create-btn {
   padding-left: 0;
   padding-right: 0;
 }
+// R19-03: reserve the toolbar row (search bar = 38px, measured) so the
+// table does not move down when the search bar's template renders into the
+// preamble (Images / Key Pairs: tbody +41px, CLS 0.11-0.15). Only when the
+// search bar or batch actions element is there (Horizon ng-if), so tables
+// without a toolbar get no empty row.
+#content_body .hz-dynamic-table-preamble:has(> .hz-magic-search-bar),
+#content_body .hz-dynamic-table-preamble:has(> .hz-dynamic-table-actions) {
+  min-height: $mc-input-h;
+}
 // Same fix for transfer tables inside non-wizard modals (Manage Members,
 // Modify Quotas, …): zeroed .row margin + leftover col padding pushed the
 // search toolbar 15px right of the list.
@@ -1023,13 +1032,10 @@ button.mc-create-btn {
 // neutralise Horizon's per-action padding so every gap is exactly 10px
 #content_body .hz-dynamic-table-actions action-list { padding-left: 0 !important; }
 #content_body .hz-dynamic-table-actions .btn { min-height: $mc-btn-h; padding: 0 14px; border-radius: $mc-radius-control; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
-// Cold-load: batch actions render ~1-2s after the magic-search bar, so the bar
-// briefly spans the whole row and "swallows" the buttons. Fade the toolbar in
-// only once the buttons exist (1.8s fallback for tables without batch actions).
-@keyframes mc-toolbar-reveal { to { opacity: 1; } }
-#content_body .hz-dynamic-table-preamble { animation: mc-toolbar-reveal .01s linear 1.8s forwards; }
-#content_body .hz-dynamic-table-preamble:not(:has(.hz-dynamic-table-actions .btn)) { opacity: 0; }
-#content_body .hz-dynamic-table-preamble:has(.hz-dynamic-table-actions .btn) { opacity: 1; animation: none; transition: opacity var(--mc-motion-state) $mc-motion-ease; }
+// R19-03: the toolbar shows as soon as Angular renders it, like Horizon
+// (the r18 fade-in waited for the batch buttons: 0.35-0.96 s, 1.8 s
+// fallback). When the batch buttons arrive after the search bar, the bar
+// gets shorter horizontally, as in Horizon.
 #content_body .hz-magic-search-context > table,
 #content_body .hz-magic-search-context table.table {
   width: 100%;
