@@ -304,11 +304,34 @@ upstream. Vì vậy còn các hạn chế sau:
   chuyển động trang trí đã đi qua token `--mc-motion-*` / `--mc-skel-name` (hover,
   chevron, meter, menu, toast, skeleton, login). Spinner đang tải là chỉ báo trạng thái
   nên **vẫn xoay** như Horizon gốc (nhiều máy Windows/RDP tắt "Show animations" nên
-  trình duyệt báo reduce; spinner đứng im trông như treo). Chưa phủ (giữ chủ ý, để
-  sau): cửa sổ chờ toolbar 1.8s + opacity .2s của bảng Angular, drawer sidebar
-  `left .25s` (≤991px), và CSS/JS kế thừa từ Horizon (backdrop sidebar .3s trong
-  `_sidebar.scss`, progress bar trong `_progress_bars.scss`, `fadeIn`/`fadeOut` của
-  `horizon.messages.js`).
+  trình duyệt báo reduce; spinner đứng im trông như treo). Drawer sidebar ≤991px trượt
+  bằng `transform` theo token `--mc-motion-enter` (về 0 khi reduce, r19). Toolbar bảng
+  Angular hiện ngay, không còn cửa sổ chờ (r19). Chưa phủ (kế thừa Horizon, giữ):
+  backdrop sidebar .3s trong `_sidebar.scss`, progress bar trong `_progress_bars.scss`,
+  `fadeIn`/`fadeOut` của `horizon.messages.js`.
+- **Tải trang không nhảy bố cục (r19)**: bậc ẩn cột của Instances / Volumes khóa theo chính
+  bảng (`th[data-mc-col="tenant"]` do template render phía server: có cột Project là bảng
+  admin), không theo class `body` mà script gắn sau lần vẽ đầu; sidebar Project / Admin
+  (và Identity khi có Admin) mở sẵn bằng CSS theo id `#sidebar-accordion-*` và
+  `aria-controls` của Horizon, `#sidebar` giữ chỗ thanh cuộn (`scrollbar-gutter: stable`);
+  hàng toolbar của bảng Angular giữ sẵn chiều cao ô tìm kiếm (38px) khi có thanh tìm kiếm
+  hoặc batch actions; bảng Angular rỗng (cũng là lúc đang tải) giữ hàng đếm "Displaying N
+  items" và ô select-all / expander (chỉ ẩn nội dung), hàng "No items to display." bị bỏ ngay
+  khi có hàng dữ liệu. Đo trên lab r18b (CLS khi tải, 1366×768): Instances 0.27, Admin
+  Instances 0.29, Volumes 0.21, Images 0.23, Key Pairs 0.26, Hypervisors 0.14, Overview
+  0.09–0.13; theme default 0.02–0.10. Sau r19 (3 lượt đo): Overview 0.000–0.003, Instances 0.022–0.049,
+  Admin Instances 0.041, Volumes 0.020–0.050, Hypervisors 0.027–0.061, Images 0.013–0.033,
+  Key Pairs 0.006; toolbar Angular hiện sau 7–12 ms (r18b: 354–959 ms). Phần còn lại ở
+  Instances / Volumes là bảng Django vẽ dần khi HTML còn đang tải (tiêu đề cột xuống 2 dòng
+  khi tbody tới) và font tải xong sau sự kiện load.
+  Bảng `#instances` trong iframe của Network Topology (cùng lớp bảng Project Instances)
+  cũng nhận bậc ẩn cột của Project Instances. Khi nút batch xuất hiện sau thanh tìm
+  kiếm, thanh tìm kiếm ngắn lại theo chiều ngang như Horizon gốc.
+- **Giữ như Horizon (chuyển động)**: modal Django không có transition (Horizon không dùng
+  `.fade` cho modal Django); wizard Angular giữ `.modal.fade` của Bootstrap (0.15s, dialog
+  0.3s); long task 100–300 ms khi tải trang và khoảng 500 ms khi mở Launch Instance là
+  của Horizon / Angular (theme default đo y hệt); hàng "no rows" của bảng Angular biến mất
+  khi có dữ liệu (default cũng có).
 - **Cổng CSS của theme default / material (từ r18)**: `static/dashboard/scss/components/_icons.scss`
   (dòng do theme thêm, `@keyframes fa-spin`) kết thúc ở `rotate(360deg)` thay vì 359deg,
   nên CSS nén của default / material đổi đúng 1 dòng so với r17. Mốc mới để so "default /
@@ -321,4 +344,4 @@ upstream. Vì vậy còn các hạn chế sau:
   `Intl` (Horizon in cùng kiểu); `pointer-events: none` trên `.btn.disabled` (Bootstrap 3
   y hệt); skeleton của bảng Angular animate `background-position` (đã tắt khi
   reduced-motion); cột Flavor / AZ không ellipsis (`nowrap`, quét 224 phép đo không
-  tràn). Toolbar 1.8s và drawer `left` xem mục reduced-motion ở trên.
+  tràn). Toolbar và drawer: xem mục reduced-motion ở trên (đã sửa ở r19).
