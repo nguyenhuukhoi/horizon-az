@@ -272,6 +272,9 @@ upstream. Vì vậy còn các hạn chế sau:
   vừa. Project › Instances vừa card ở cả 1200px và 1240px. Bậc ẩn cột của Admin ›
   Instances: dưới 1600px ẩn Image Name; 1200–1439px ẩn thêm Task; 1200–1365px ẩn
   thêm Age. Host co giãn, tên dài bị "…" và có title đầy đủ.
+- **Cột của Project / Admin › Volumes theo bề rộng**: 1200–1365px ẩn Bootable,
+  Encrypted và Group; 1366–1439px ẩn Bootable và Encrypted; từ 1440px đủ cột. Các giá
+  trị này vẫn xem được ở trang chi tiết volume.
 - **Bảng cuộn trong card tới 1199px**: dưới 1200px (khi bậc ẩn cột chưa áp dụng và
   sidebar 265px vẫn còn ở 992–1199px), bảng rộng cuộn ngang trong card thay vì làm cả
   trang cuộn. Menu thao tác của bảng ngắn (1–2 hàng) mà dài hơn card thì cuộn cùng card,

@@ -499,6 +499,12 @@
         document.body.classList.toggle(
       'mc-admin-instances-page',
       /\/admin\/instances(?:\/|$)/.test(path));
+        document.body.classList.toggle(
+      'mc-project-volumes-page',
+      /\/project\/volumes(?:\/|$)/.test(path));
+        document.body.classList.toggle(
+      'mc-admin-volumes-page',
+      /\/admin\/volumes(?:\/|$)/.test(path));
     // Angular routed-detail pages we card-ify (ngdetails/<TYPE>). Set from the
     // URL on first paint so the header styling applies before Angular renders
     // the breadcrumb — no raw "Back" flash on refresh. Decode in case :: is

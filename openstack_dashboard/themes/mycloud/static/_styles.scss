@@ -5502,6 +5502,33 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
   }
 }
 
+// R15-01: Project / Admin > Volumes (body classes set by mycloud-theme.js).
+// From 1200 px the tables are back to overflow: visible (row menus escape the
+// card), and 12 columns overflowed the card (r14 lab, 1200 px: project 175 px,
+// admin 167 px; 1280 px: 95 / 87 px). Low-value columns give way below
+// 1440 px; they are still on the volume detail page.
+// Project: 1 select, 2 Name, 3 Description, 4 Size, 5 Status, 6 Group,
+//   7 Type, 8 Attached To, 9 AZ, 10 Bootable, 11 Encrypted, 12 Actions.
+// Admin: 1 select, 2 Project, 3 Host, 4 Name, 5 Size, 6 Status, 7 Group,
+//   8 Type, 9 Attached To, 10 Bootable, 11 Encrypted, 12 Actions.
+//   1200-1439: Bootable and Encrypted hidden
+//   1200-1365: Group hidden as well
+@media (min-width: 1200px) and (max-width: 1439px) {
+  body.mc-project-volumes-page #volumes th:nth-child(10), body.mc-project-volumes-page #volumes td:nth-child(10),
+  body.mc-project-volumes-page #volumes th:nth-child(11), body.mc-project-volumes-page #volumes td:nth-child(11),
+  body.mc-admin-volumes-page #volumes th:nth-child(10), body.mc-admin-volumes-page #volumes td:nth-child(10),
+  body.mc-admin-volumes-page #volumes th:nth-child(11), body.mc-admin-volumes-page #volumes td:nth-child(11) {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1365px) {
+  body.mc-project-volumes-page #volumes th:nth-child(6), body.mc-project-volumes-page #volumes td:nth-child(6),
+  body.mc-admin-volumes-page #volumes th:nth-child(7), body.mc-admin-volumes-page #volumes td:nth-child(7) {
+    display: none;
+  }
+}
+
 // =====================================================================
 //  MD3 wizard data tables
 //  Presentation only: retain Horizon's DOM, actions, selection state,
