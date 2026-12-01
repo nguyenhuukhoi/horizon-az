@@ -76,13 +76,14 @@ $mc-teal:      #0d9488;  $mc-teal-bg:   #ccfbf1;
 $mc-violet:    #7c3aed;  $mc-violet-bg: #ede9fe;
 
 // ----- Radius -----
-$mc-radius-card:         12px;
+$mc-radius-card:         12px;   // cards, panels, modals, login card
 $mc-radius-card-inner:   11px;  // card radius minus its 1px border
-$mc-radius-menu:         10px;
-$mc-radius-control:      8px;
-$mc-radius-sidebar-item: 8px;
-$mc-radius-sm:           6px;
+$mc-radius-menu:         10px;   // dropdown menus, hamburger, menu-like surfaces
+$mc-radius-control:      8px;    // fields, buttons, alerts
+$mc-radius-sidebar-item: 8px;    // sidebar links
+$mc-radius-sm:           6px;    // menu rows, tooltips, small controls
 $mc-radius-pill:         999px;  // chips, badges, status only — never a .btn
+$mc-radius-meter:        20px;   // meter track and fill ends
 $mc-radius-btn:          $mc-radius-control;  // every .btn: page, modal, wizard, login
 
 // ----- Motion (R13-00) -----
@@ -111,18 +112,33 @@ $mc-focus-ring:     0 0 0 2px $mc-surface, 0 0 0 4px $mc-accent;
 $mc-focus-ring-ctl: 0 0 0 3px rgba($mc-accent, .18);
 $mc-focus-ring-err: 0 0 0 3px rgba($mc-err, .18);
 
-// ----- Typography (size / weight) -----
-$mc-fs-page:     22px;   // 700  page title
+// ----- Typography (size / weight / line height / tracking) -----
+// One scale for page, panel, button, form and text (r18 T). Sizes outside
+// it stay literal in _styles.scss with a comment (28px stat number, 18px
+// icon glyphs, 20px wizard transfer heading and add/remove glyph).
+// Size:
+$mc-fs-page:     22px;   // 700  page title, login title
 $mc-fs-modal:    17px;   // 700  modal title
+$mc-fs-title:    16px;   // 700  card / detail-section title (h4), sidebar brand
 $mc-fs-section:  15px;   // 700  panel / card / section title
+$mc-fs-lead:     14px;   //      empty-state message, sidebar links, fields
 $mc-fs-label:    13px;   // 600  labels, buttons
 $mc-fs-body:     13px;   // 400  body, table cells
 $mc-fs-caption:  12px;   //      captions, counts, help text
 $mc-fs-overline: 11px;   // 700  uppercase overlines, column labels
-$mc-fs-lead:     14px;   //      empty-state message, sidebar links
 $mc-fs-metric:   20px;   // 700  usage-summary period totals
-$mc-fw-bold:     700;
-$mc-fw-semi:     600;
+$mc-fs-icon:     16px;   //      text glyphs used as icons (checkbox, chevron)
+// Weight:
+$mc-fw-bold:     700;    // titles, overlines, numbers
+$mc-fw-semi:     600;    // labels, buttons, links in tables
+$mc-fw-medium:   500;    // pills, secondary labels
+$mc-fw-regular:  400;    // body text, field values
+// Line height (px for single-line controls; unitless 1.x elsewhere):
+$mc-lh-title:    28px;   // page / login title
+$mc-lh-body:     20px;   // body text in fields, menus, alerts
+$mc-lh-tight:    16px;   // captions, badges
+// Tracking:
+$mc-ls-overline: .04em;  // uppercase overlines
 
 // ----- Control sizes -----
 $mc-btn-h:     36px;

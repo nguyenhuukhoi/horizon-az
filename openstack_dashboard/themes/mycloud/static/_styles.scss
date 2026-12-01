@@ -51,11 +51,11 @@ body {
   .navbar-brand {
     display: flex;
     align-items: center;
-    font-weight: 700;
+    font-weight: $mc-fw-bold;
   }
 
   .navbar-nav > li > a {
-    font-weight: 500;
+    font-weight: $mc-fw-medium;
     border-radius: $mc-radius-control;
     margin: 8px 2px;
     padding-top: 8px;
@@ -91,13 +91,13 @@ body {
     border-radius: $mc-radius-control;
     background: $mc-bg;
     color: $mc-text;
-    font-size: 14px;
-    font-weight: 500;
+    font-size: $mc-fs-lead;
+    font-weight: $mc-fw-medium;
     line-height: 1.5;
     white-space: nowrap;
     transition: border-color var(--mc-motion-fast), background var(--mc-motion-fast);
 
-    .fa, .mc-pill-icon { color: $mc-text-faint !important; font-size: 14px; }
+    .fa, .mc-pill-icon { color: $mc-text-faint !important; font-size: $mc-fs-lead; }
 
     &:hover {
       border-color: darken($mc-border, 10%);
@@ -112,7 +112,7 @@ body {
       @extend %mc-pill;
     }
     // dropdown menu below
-    .dropdown-menu { margin-top: 4px; border-radius: 10px; }
+    .dropdown-menu { margin-top: 4px; border-radius: $mc-radius-menu; }
   }
 
   // Static region pill
@@ -222,9 +222,9 @@ body {
     border-radius: $mc-radius-pill !important;
     margin: 2px 0 !important;
     padding: 8px 12px !important;
-    font-size: 14px;
+    font-size: $mc-fs-lead;
     line-height: 1.4;
-    font-weight: 500;
+    font-weight: $mc-fw-medium;
     transition: background var(--mc-motion-fast) ease, color var(--mc-motion-fast) ease;
   }
 
@@ -244,8 +244,8 @@ body {
     justify-content: space-between;
     color: $mc-sidebar-caption;            // ~5.9:1 on $mc-sidebar — passes WCAG AA
     text-transform: uppercase;
-    font-size: 11px;
-    font-weight: 700;
+    font-size: $mc-fs-overline;
+    font-weight: $mc-fw-bold;
     letter-spacing: .7px;
     margin: 0 !important;
     padding: 16px 12px 6px !important;
@@ -287,8 +287,8 @@ body {
     align-items: center;
     justify-content: space-between;
     color: $mc-sidebar-caption !important;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: $mc-fs-lead;
+    font-weight: $mc-fw-semi;
     margin-top: 4px !important;
   }
 
@@ -356,10 +356,10 @@ body {
     float: right;
     background: rgba($mc-surface, .14);
     color: $mc-on-accent;
-    font-size: 11px;
+    font-size: $mc-fs-overline;
     padding: 1px 7px;
     border-radius: 20px;
-    font-weight: 700;
+    font-weight: $mc-fw-bold;
   }
 }
 
@@ -378,7 +378,7 @@ body {
 .panel-heading {
   border-top-left-radius: $mc-radius-card-inner;
   border-top-right-radius: $mc-radius-card-inner;
-  font-weight: 600;
+  font-weight: $mc-fw-semi;
 }
 
 // Custom card headers that fill the card's top edge (e.g. the Hypervisors
@@ -394,7 +394,7 @@ body {
 // "info rows" / dl summaries on detail pages
 dl.dl-horizontal dt {
   color: $mc-text-muted;
-  font-weight: 600;
+  font-weight: $mc-fw-semi;
 }
 
 .mc-instance-overview {
@@ -419,8 +419,8 @@ dl.dl-horizontal dt {
       padding-bottom: 12px;
       border-bottom: 1px solid $mc-border;
       color: $mc-text;
-      font-size: 16px;
-      font-weight: 700;
+      font-size: $mc-fs-title;
+      font-weight: $mc-fw-bold;
       line-height: 1.25;
     }
 
@@ -431,7 +431,7 @@ dl.dl-horizontal dt {
     .dl-horizontal dt {
       width: 120px;
       color: $mc-text-muted;
-      font-weight: 600;
+      font-weight: $mc-fw-semi;
       text-align: right;
     }
 
@@ -473,7 +473,7 @@ dl.dl-horizontal dt {
     color: $mc-text-muted;
     font-size: $mc-fs-overline;
     text-transform: uppercase;
-    letter-spacing: .04em;
+    letter-spacing: $mc-ls-overline;
     border-bottom: 1px solid $mc-border;
     font-weight: $mc-fw-bold;
     padding: 11px 18px;
@@ -495,12 +495,12 @@ dl.dl-horizontal dt {
   }
 
   // instance name (and other linked first column) a touch bolder
-  > tbody > tr > td a { font-weight: 600; }
+  > tbody > tr > td a { font-weight: $mc-fw-semi; }
 
   // uniform checkbox size (the "select all" th font is smaller, so its 1em
   // FontAwesome glyph rendered smaller than the row checkboxes)
-  .multi_select_column { font-size: 16px; }
-  .themable-checkbox label::before { font-size: 16px; line-height: 1; }
+  .multi_select_column { font-size: $mc-fs-icon; }
+  .themable-checkbox label::before { font-size: $mc-fs-icon; line-height: 1; }
   .multi_select_column input[type="checkbox"] { width: 15px; height: 15px; margin: 0; vertical-align: middle; }
 }
 
@@ -581,7 +581,7 @@ dl.dl-horizontal dt {
   padding: 44px 16px;
   color: $mc-text-muted;
   font-style: normal;
-  font-size: 14px;
+  font-size: $mc-fs-lead;
 }
 #content_body .table_wrapper table:has(tbody tr.empty) > tbody > tr.empty > td::before,
 #content_body table:has(td.no-rows-help) > tbody > tr > td.no-rows-help::before {
@@ -660,8 +660,8 @@ dl.dl-horizontal dt {
   border-radius: $mc-radius-sm;
   padding: 7px 10px;
   margin: 0;
-  font-weight: 400;
-  line-height: 20px;                 // §7 item = 7px x 10px padding
+  font-weight: $mc-fw-regular;
+  line-height: $mc-lh-body;                 // §7 item = 7px x 10px padding
   text-align: left;
 }
 // keep any leading action icon centred on the tall line
@@ -715,7 +715,7 @@ dl.dl-horizontal dt {
 #content_body [hz-table-footer] td > span:first-child {
   color: $mc-text-muted;
   font-size: $mc-fs-caption;
-  font-weight: 400;
+  font-weight: $mc-fw-regular;
   text-transform: none;
   letter-spacing: normal;
 }
@@ -726,8 +726,8 @@ dl.dl-horizontal dt {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: $mc-fs-caption;
+  font-weight: $mc-fw-semi;
   line-height: 1.4;
   padding: 2px 8px;
   border-radius: 20px;
@@ -1176,7 +1176,7 @@ body.mc-lbaas-page {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    font-weight: 600;
+    font-weight: $mc-fw-semi;
     white-space: nowrap;
   }
 
@@ -1358,13 +1358,13 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
 .label {
   border-radius: 20px;
   padding: .3em .7em;
-  font-weight: 600;
+  font-weight: $mc-fw-semi;
   font-size: 85%;
 }
 
 .badge {
   border-radius: $mc-radius-pill;
-  font-weight: 600;
+  font-weight: $mc-fw-semi;
 }
 
 // =====================================================================
@@ -1382,18 +1382,18 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   border-radius: 0;
   margin: 0 0 8px;
   padding: 0;
-  font-size: 14px;
+  font-size: $mc-fs-lead;
   line-height: 1.4;
   color: $mc-text-2;
 
   > li + li::before { content: "/"; color: $mc-border-ctl; padding: 0 7px; }
-  a { color: $mc-text-2; font-weight: 600; }
+  a { color: $mc-text-2; font-weight: $mc-fw-semi; }
   a:hover { color: $mc-accent; }
   > .active { color: $mc-text-2; }
 }
 
 .alert {
-  border-radius: 10px;
+  border-radius: $mc-radius-menu;
   border: 1px solid transparent;
 }
 
@@ -1512,14 +1512,14 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   h1 {
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 22px;
-    font-weight: 700;
+    font-size: $mc-fs-page;
+    font-weight: $mc-fw-bold;
     line-height: 1.2;
     margin: 0;
     color: $mc-text;
   }
 
-  h2 { font-weight: 700; }
+  h2 { font-weight: $mc-fw-bold; }
 
   // action buttons that live in the header (e.g. some panels)
   .actions_column,
@@ -1559,16 +1559,16 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   margin-bottom: $mc-section-gap;
 
   .mc-section-title {
-    font-size: 22px;
-    font-weight: 700;
+    font-size: $mc-fs-page;
+    font-weight: $mc-fw-bold;
     color: $mc-text;
     margin: 6px 0 16px;
   }
 
   // "Compute" / "Volume" / "Network" group labels
   .mc-group-title {
-    font-size: 12px;
-    font-weight: 700;
+    font-size: $mc-fs-caption;
+    font-weight: $mc-fw-bold;
     text-transform: uppercase;
     letter-spacing: .5px;
     color: $mc-text-2;
@@ -1647,8 +1647,8 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
     justify-content: center;
     min-height: 24px;
     white-space: nowrap;
-    font-size: 12px;
-    font-weight: 700;
+    font-size: $mc-fs-caption;
+    font-weight: $mc-fw-bold;
     padding: 3px 10px;
     border-radius: 20px;
     background: $mc-neutral-bg;
@@ -1657,12 +1657,12 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
     &.is-ok     { background: $mc-ok-bg; color: $mc-ok-fg; }
     &.is-warn   { background: $mc-warn-bg; color: $mc-warn-fg; }
     &.is-danger { background: $mc-err-bg; color: $mc-err-fg; }
-    &.mc-trend--nolimit { background: $mc-neutral-bg; color: $mc-neutral-fg; font-weight: 600; }
+    &.mc-trend--nolimit { background: $mc-neutral-bg; color: $mc-neutral-fg; font-weight: $mc-fw-semi; }
   }
 
   .mc-stat-num {
-    font-size: 28px;
-    font-weight: 700;
+    font-size: 28px;  // 28px stat number, single size
+    font-weight: $mc-fw-bold;
     line-height: 1;
     letter-spacing: 0;
     color: $mc-text;
@@ -1670,8 +1670,8 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   }
 
   .mc-stat-label {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: $mc-fs-lead;
+    font-weight: $mc-fw-semi;
     color: $mc-text-muted;
     margin-top: 8px;
     line-height: 1.35;
@@ -1681,7 +1681,7 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   }
 
   .mc-stat-sub {
-    font-size: 12px;
+    font-size: $mc-fs-caption;
     color: $mc-text-muted;
     margin-top: 2px;
   }
@@ -1705,14 +1705,14 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   }
 
   .mc-panel-title {
-    font-size: 16px;
-    font-weight: 700;
+    font-size: $mc-fs-title;
+    font-weight: $mc-fw-bold;
     margin: 0;
     color: $mc-text;
   }
 
   .mc-panel-sub {
-    font-size: 12px;
+    font-size: $mc-fs-caption;
     color: $mc-text-muted;
     margin-top: 2px;
   }
@@ -1726,14 +1726,14 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   .ml {
     display: flex;
     justify-content: space-between;
-    font-size: 14px;
+    font-size: $mc-fs-lead;
     margin-bottom: 5px;
     gap: 8px;
   }
 
   .mc-meter-name {
     color: $mc-text-2;
-    font-weight: 500;
+    font-weight: $mc-fw-medium;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1746,14 +1746,14 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
 .mc-meter {
   height: 7px;
   background: $mc-divider;
-  border-radius: 20px;
+  border-radius: $mc-radius-meter;
   overflow: hidden;
 
   > i {
     display: block;
     height: 100%;
     width: 100%;
-    border-radius: 20px;
+    border-radius: $mc-radius-meter;
     transform-origin: left center;
     transition: transform var(--mc-motion-state) $mc-motion-ease;
 
@@ -1767,7 +1767,7 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
 // Unlimited quota: no meter (a percentage of "no limit" means nothing).
 .mc-meter-nolimit {
   color: $mc-text-muted;
-  font-size: 12px;
+  font-size: $mc-fs-caption;
   line-height: 7px;
 }
 
@@ -1798,8 +1798,8 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
 
 .mc-quota-head {
   color: $mc-text-muted;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: $mc-fs-overline;
+  font-weight: $mc-fw-bold;
   letter-spacing: .05em;
   text-transform: uppercase;
   padding: 13px 0 9px;
@@ -1835,14 +1835,14 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   text-overflow: ellipsis;
   white-space: nowrap;
   color: $mc-text;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: $mc-fs-lead;
+  font-weight: $mc-fw-semi;
 }
 
 .mc-quota-val {
   color: $mc-text-muted;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: $mc-fs-caption;
+  font-weight: $mc-fw-semi;
   text-align: right;
   white-space: nowrap;
 }
@@ -1864,7 +1864,7 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-weight: 600;
+  font-weight: $mc-fw-semi;
 }
 
 .mc-hv-stats {
@@ -1894,8 +1894,8 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
     border-radius: 0;
     background: transparent !important;
     color: $mc-text-2;    // on $mc-bg: muted is 4.34:1, text-2 passes (amendment H)
-    font-size: 14px;
-    font-weight: 600;
+    font-size: $mc-fs-lead;
+    font-weight: $mc-fw-semi;
     padding: 10px 14px;
     margin: 0;
     outline: 0 !important;
@@ -1952,8 +1952,8 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   }
 
   .table.datatable > thead > tr > th {
-    font-size: 12px;
-    font-weight: 700;
+    font-size: $mc-fs-caption;
+    font-weight: $mc-fw-bold;
     letter-spacing: .4px;
   }
 
@@ -2019,7 +2019,7 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   border-radius: $mc-radius-control;
   background: $mc-surface-2;
   color: $mc-text;
-  font-size: 14px;
+  font-size: $mc-fs-lead;
   padding: 0 14px 0 36px;
   outline: 0;
   box-shadow: none;
@@ -2061,8 +2061,8 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
 
 .mc-hv-table-title {
   color: $mc-text;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: $mc-fs-title;
+  font-weight: $mc-fw-bold;
   line-height: 1.3;
 }
 
@@ -2075,8 +2075,8 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   padding: 3px 10px;
   background: $mc-neutral-bg;
   color: $mc-neutral-fg;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: $mc-fs-caption;
+  font-weight: $mc-fw-bold;
   white-space: nowrap;
 }
 
@@ -2084,7 +2084,7 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-weight: 700;
+  font-weight: $mc-fw-bold;
 }
 
 .mc-hv-dot {
@@ -2100,8 +2100,8 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   border-radius: $mc-radius-sm;
   background: $mc-neutral-bg;
   color: $mc-neutral-fg;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: $mc-fs-overline;
+  font-weight: $mc-fw-bold;
   padding: 2px 9px;
 }
 
@@ -2115,8 +2115,8 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   justify-content: space-between;
   gap: 12px;
   color: $mc-text-muted;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: $mc-fs-label;
+  font-weight: $mc-fw-semi;
   margin-bottom: 5px;
   white-space: nowrap;
 }
@@ -2127,7 +2127,7 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
 
 .mc-hv-instances {
   color: $mc-text;
-  font-weight: 700;
+  font-weight: $mc-fw-bold;
 }
 
 .mc-hv-col-hide {
@@ -2138,14 +2138,14 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   min-width: 230px;
 
   .mc-hv-meter-line {
-    font-size: 12px;
+    font-size: $mc-fs-caption;
   }
 }
 
 .mc-hv-provider-meta {
   color: $mc-text-muted;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: $mc-fs-overline;
+  font-weight: $mc-fw-semi;
   margin-top: 4px;
   white-space: nowrap;
 }
@@ -2412,7 +2412,7 @@ body.mc-spinner-modal-open .modal-backdrop {
   border-radius: $mc-radius-btn;  // one button radius (R7-10)
   font-size: $mc-fs-label;
   font-weight: $mc-fw-semi;
-  line-height: 20px;
+  line-height: $mc-lh-body;
   letter-spacing: 0;
 
   &[disabled],
@@ -2489,9 +2489,9 @@ body.mc-spinner-modal-open .modal-backdrop {
   .nav-pills > li > a {
     border-radius: $mc-radius-pill;
     color: $mc-text-muted;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 20px;
+    font-size: $mc-fs-lead;
+    font-weight: $mc-fw-medium;
+    line-height: $mc-lh-body;
     letter-spacing: 0.1px;
   }
   .nav-pills > li.active > a,
@@ -2507,7 +2507,7 @@ body.mc-spinner-modal-open .modal-backdrop {
   // transfer table (available / allocated)
   .transfer-available .panel-heading,
   .transfer-allocated .panel-heading {
-    font-weight: 700;
+    font-weight: $mc-fw-bold;
     background: $mc-surface-2;
   }
 
@@ -2519,9 +2519,9 @@ body.mc-spinner-modal-open .modal-backdrop {
     .transfer-heading {
       display: block;
       margin: 0 0 8px;
-      font-size: 20px;
+      font-size: 20px;  // 20px wizard transfer heading
       line-height: 1.3;
-      font-weight: 600;
+      font-weight: $mc-fw-semi;
 
       .fa {
         margin-right: 6px;
@@ -2534,9 +2534,9 @@ body.mc-spinner-modal-open .modal-backdrop {
       .help-text {
         margin-top: 6px;
         margin-right: 6px;
-        font-size: 13px;
+        font-size: $mc-fs-body;
         line-height: 1.4;
-        font-weight: 500;
+        font-weight: $mc-fw-medium;
         color: $mc-text-muted;
       }
     }
@@ -2593,7 +2593,7 @@ body.mc-spinner-modal-open .modal-backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: $mc-fs-lead;
   background: $mc-surface;
   border: 1px solid $mc-border;
   color: $mc-text-muted;
@@ -2674,7 +2674,7 @@ body.mc-spinner-modal-open .modal-backdrop {
   width: 34px !important;
   height: 34px !important;
   line-height: 34px !important;
-  font-size: 14px !important;
+  font-size: $mc-fs-lead !important;
   vertical-align: middle;
 }
 
@@ -2695,8 +2695,8 @@ body.mc-spinner-modal-open .modal-backdrop {
   height: auto;
   margin-left: 3px;
   font-family: inherit !important;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: $mc-fs-caption;
+  font-weight: $mc-fw-bold;
   line-height: 1;
   vertical-align: .35em;
   color: $mc-err !important;
@@ -2867,8 +2867,8 @@ body.mc-spinner-modal-open .modal-backdrop {
   align-items: center;
   gap: 10px;
   padding: 18px 20px;
-  font-weight: 700;
-  font-size: 16px;
+  font-weight: $mc-fw-bold;
+  font-size: $mc-fs-title;
   color: $mc-on-accent;
   position: sticky;
   top: 0;
@@ -2888,12 +2888,12 @@ body.mc-spinner-modal-open .modal-backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px;
+  font-size: $mc-fs-icon;
   flex-shrink: 0;
 
   .fa {
     color: $mc-on-accent;
-    font-size: 14px;
+    font-size: $mc-fs-lead;
   }
 
   svg {
@@ -3014,8 +3014,8 @@ body.mc-spinner-modal-open .modal-backdrop {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
-  font-size: 13px;
+  font-weight: $mc-fw-bold;
+  font-size: $mc-fs-label;
   flex-shrink: 0;
   vertical-align: middle;
 }
@@ -3039,7 +3039,7 @@ body.mc-spinner-modal-open .modal-backdrop {
   border-radius: $mc-radius-control !important;
   padding: 6px 14px !important;
   margin: 11px 4px !important;
-  font-weight: 500;
+  font-weight: $mc-fw-medium;
   line-height: 1.4;
 }
 
@@ -3060,24 +3060,24 @@ body.mc-spinner-modal-open .modal-backdrop {
 }
 
 .mc-page-title {
-  font-size: 22px;
-  font-weight: 700;
+  font-size: $mc-fs-page;
+  font-weight: $mc-fw-bold;
   margin: 0;
   color: $mc-text;
 }
 
 .mc-page-crumb {
   color: $mc-text-2;
-  font-size: 14px;
+  font-size: $mc-fs-lead;
   line-height: 1.4;
   margin-bottom: 8px;
 
-  strong { color: inherit; font-weight: 400; }
+  strong { color: inherit; font-weight: $mc-fw-regular; }
 }
 
 .mc-page-sub {
   color: $mc-text-2;
-  font-size: 14px;
+  font-size: $mc-fs-lead;
   margin: 0;
 }
 
@@ -3094,8 +3094,8 @@ body.mc-spinner-modal-open .modal-backdrop {
   padding: 9px 14px;
   border: 0;
   border-radius: $mc-radius-control;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: $mc-fs-lead;
+  font-weight: $mc-fw-semi;
   line-height: 1.4;
   box-shadow: $mc-shadow-sm;
 }
@@ -3144,8 +3144,8 @@ body.mc-spinner-modal-open .modal-backdrop {
 }
 
 .mc-recent-title {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: $mc-fs-title;
+  font-weight: $mc-fw-bold;
   margin: 0;
   color: $mc-text;
 }
@@ -3160,13 +3160,13 @@ body.mc-spinner-modal-open .modal-backdrop {
   input[type="text"] {
     height: 32px;
     padding: 4px 14px;
-    font-size: 13px;
+    font-size: $mc-fs-body;
     border: 1px solid $mc-border;
     border-radius: 7px;
     width: 100px;
   }
 
-  .btn { height: 32px; padding: 4px 14px; font-size: 13px; }
+  .btn { height: 32px; padding: 4px 14px; font-size: $mc-fs-label; }
 }
 
 .mc-activity-dl {
@@ -3182,8 +3182,8 @@ body.mc-spinner-modal-open .modal-backdrop {
   &:last-child { border-right: none; }
 
   dt {
-    font-size: 11px;
-    font-weight: 700;
+    font-size: $mc-fs-overline;
+    font-weight: $mc-fw-bold;
     text-transform: uppercase;
     letter-spacing: .5px;
     color: $mc-text-muted;
@@ -3191,8 +3191,8 @@ body.mc-spinner-modal-open .modal-backdrop {
   }
 
   dd {
-    font-size: 20px;
-    font-weight: 700;
+    font-size: $mc-fs-metric;
+    font-weight: $mc-fw-bold;
     color: $mc-text;
     margin: 0;
   }
@@ -3217,8 +3217,8 @@ body.mc-spinner-modal-open .modal-backdrop {
   }
 
   .mc-usage-table-title {
-    font-size: 16px;
-    font-weight: 700;
+    font-size: $mc-fs-title;
+    font-weight: $mc-fw-bold;
     color: $mc-text;
   }
 
@@ -3286,7 +3286,7 @@ body.mc-spinner-modal-open .modal-backdrop {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      font-size: 18px;  // 18px KPI icon glyph
       flex-shrink: 0;
 
       svg { width: 22px; height: 22px; }
@@ -3297,14 +3297,14 @@ body.mc-spinner-modal-open .modal-backdrop {
       &.mc-ic-4 { background: $mc-warn-bg; color: $mc-warn; }
     }
 
-    .mc-stat-num small { font-size: 14px; font-weight: 600; color: $mc-text-muted; }
+    .mc-stat-num small { font-size: $mc-fs-lead; font-weight: $mc-fw-semi; color: $mc-text-muted; }
 
     .mc-trend {
       display: inline-flex;
       align-items: center;
       min-height: 24px;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: $mc-fs-caption;
+      font-weight: $mc-fw-bold;
       padding: 3px 10px;
       border-radius: 20px;
       background: $mc-neutral-bg;
@@ -3318,16 +3318,16 @@ body.mc-spinner-modal-open .modal-backdrop {
     }
 
     .mc-stat-num {
-      font-size: 28px;
-      font-weight: 700;
+      font-size: 28px;  // 28px stat number, single size
+      font-weight: $mc-fw-bold;
       line-height: 1;
       color: $mc-text;
       margin-top: 20px;
     }
 
     .mc-stat-label {
-      font-size: 14px;
-      font-weight: 600;
+      font-size: $mc-fs-lead;
+      font-weight: $mc-fw-semi;
       line-height: 1.35;
       color: $mc-text-muted;
       margin-top: 8px;
@@ -3345,7 +3345,7 @@ body.mc-spinner-modal-open .modal-backdrop {
    lay its h3/hr/dl out in a row). The .row parent is the flex container. ===== */
 hz-details,hz-resource-property-list,hz-resource-property,hz-field,hz-magic-search,ng-include{display:block}
 [ng-controller^="ImageOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0;overflow:hidden}
-[ng-controller^="ImageOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
+[ng-controller^="ImageOverviewController"] .detail h3{font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;margin:0;padding:16px 0 14px}
 [ng-controller^="ImageOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 [ng-controller^="ImageOverviewController"] > .row::before,
 [ng-controller^="ImageOverviewController"] > .row::after{content:none;display:none}
@@ -3358,27 +3358,27 @@ hz-details,hz-resource-property-list,hz-resource-property,hz-field,hz-magic-sear
 [ng-controller^="UserOverviewController"] .row{margin:0}
 [ng-controller^="UserOverviewController"] .row > .col-md-6{float:none;width:100%}
 [ng-controller^="UserOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
-[ng-controller^="UserOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
+[ng-controller^="UserOverviewController"] .detail h3{font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;margin:0;padding:16px 0 14px}
 [ng-controller^="UserOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 [ng-controller^="ServerGroupOverviewController"]{display:block;background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px}
 [ng-controller^="ServerGroupOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:$mc-fs-section;line-height:var(--mc-type-title-line);font-weight:$mc-fw-bold;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
-[ng-controller^="ServerGroupOverviewController"] .h4{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:14px 0 12px}
+[ng-controller^="ServerGroupOverviewController"] .h4{font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;margin:0;padding:14px 0 12px}
 [ng-controller^="ServerGroupOverviewController"] hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 /* network_qos — image-like (2 cards side-by-side + Rules full; JS normaliser). */
 [ng-controller^="NetworkQoSOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
-[ng-controller^="NetworkQoSOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
+[ng-controller^="NetworkQoSOverviewController"] .detail h3{font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;margin:0;padding:16px 0 14px}
 [ng-controller^="NetworkQoSOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 [ng-controller^="NetworkQoSOverviewController"] > .row::before,[ng-controller^="NetworkQoSOverviewController"] > .row::after{content:none;display:none}
 /* trunks — flat, card the controller div (like server group) */
 [ng-controller^="TrunkOverviewController"]{display:block;background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px}
 [ng-controller^="TrunkOverviewController"]::before{content:attr(data-mc-title);display:block;font-size:$mc-fs-section;line-height:var(--mc-type-title-line);font-weight:$mc-fw-bold;color:$mc-text;margin:0 -20px 12px;padding:16px 20px 14px;border-bottom:1px solid $mc-border}
-[ng-controller^="TrunkOverviewController"] .h4{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:14px 0 12px}
+[ng-controller^="TrunkOverviewController"] .h4{font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;margin:0;padding:14px 0 12px}
 [ng-controller^="TrunkOverviewController"] hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 /* domains — single full-width card (like users) */
 [ng-controller^="DomainOverviewController"] .row{margin:0}
 [ng-controller^="DomainOverviewController"] .row > .col-md-6{float:none;width:100%}
 [ng-controller^="DomainOverviewController"] .detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:0 20px 16px;margin:0}
-[ng-controller^="DomainOverviewController"] .detail h3{font-size:16px;font-weight:700;color:$mc-text;margin:0;padding:16px 0 14px}
+[ng-controller^="DomainOverviewController"] .detail h3{font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;margin:0;padding:16px 0 14px}
 [ng-controller^="DomainOverviewController"] .detail hr{margin:0 -20px 12px;border:0;border-top:1px solid $mc-border}
 /* Django volume-family detail: cards built by JS (reuses .mc-instance-card). */
 body.mc-ngdetail .page-header{display:flex !important;flex-wrap:wrap;align-items:center;gap:10px}
@@ -3389,8 +3389,8 @@ body.mc-ngdetail .page-header > .row > .details-item-actions{order:3;flex:0 0 au
 body.mc-ngdetail .page-header > .row > .details-item-actions:not(:has(.btn))::after{content:"";display:inline-block;width:104px;height:38px;border-radius:$mc-radius-control;background:linear-gradient(90deg,$mc-divider 25%,$mc-border 50%,$mc-divider 75%);background-size:200% 100%;animation:var(--mc-skel-name) 1.2s ease-in-out infinite}
 body.mc-ngdetail .page-header > .breadcrumb > li{display:inline}
 body.mc-ngdetail .page-header > .breadcrumb > li::before{content:none}
-body.mc-ngdetail .page-header .breadcrumb a{display:inline-flex;align-items:center;border:1px solid $mc-border-ctl;border-radius:$mc-radius-control;padding:7px 14px;background:$mc-surface;color:$mc-text-2;font-weight:600;font-size:13px;line-height:1;text-decoration:none;white-space:nowrap}
-body.mc-ngdetail .page-header .breadcrumb a::before{content:"\2039";font-size:16px;margin-right:6px}
+body.mc-ngdetail .page-header .breadcrumb a{display:inline-flex;align-items:center;border:1px solid $mc-border-ctl;border-radius:$mc-radius-control;padding:7px 14px;background:$mc-surface;color:$mc-text-2;font-weight:$mc-fw-semi;font-size:$mc-fs-label;line-height:1;text-decoration:none;white-space:nowrap}
+body.mc-ngdetail .page-header .breadcrumb a::before{content:"\2039";font-size:$mc-fs-icon;margin-right:6px}
 body.mc-ngdetail .page-header .breadcrumb a:hover{background:$mc-bg;color:$mc-text}
 
 /* Django detail header -> flex so the injected "Back to list" button sits
@@ -3400,8 +3400,8 @@ body.mc-ngdetail .page-header .breadcrumb a:hover{background:$mc-bg;color:$mc-te
 .page-header.detail-header > .row{display:contents !important}
 .page-header.detail-header .detail-title{order:1 !important;flex:1 1 auto !important;float:none !important;width:auto !important;padding:0 !important}
 .page-header.detail-header .detail-actions{order:3 !important;float:none !important;width:auto !important;padding:0 !important;display:inline-flex !important;align-items:center}
-.page-header.detail-header .mc-back-to-list{order:2 !important;display:inline-flex;align-items:center;border:1px solid $mc-border-ctl;border-radius:$mc-radius-control;padding:7px 14px;background:$mc-surface;color:$mc-text-2;font-weight:600;font-size:13px;line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer}
-.page-header.detail-header .mc-back-to-list::before{content:"\2039";font-size:16px;margin-right:6px}
+.page-header.detail-header .mc-back-to-list{order:2 !important;display:inline-flex;align-items:center;border:1px solid $mc-border-ctl;border-radius:$mc-radius-control;padding:7px 14px;background:$mc-surface;color:$mc-text-2;font-weight:$mc-fw-semi;font-size:$mc-fs-label;line-height:1;text-decoration:none;white-space:nowrap;cursor:pointer}
+.page-header.detail-header .mc-back-to-list::before{content:"\2039";font-size:$mc-fs-icon;margin-right:6px}
 .page-header.detail-header .mc-back-to-list:hover{background:$mc-bg;color:$mc-text}
 @media (max-width:767px){.page-header.detail-header .detail-title{flex:1 1 100% !important}}
 
@@ -3409,7 +3409,7 @@ body.mc-ngdetail .page-header .breadcrumb a:hover{background:$mc-bg;color:$mc-te
    L7Rule): card the Overview tab's .col-md-6.detail section. Scoped to
    mc-lbaas-page; only detail pages have .col-md-6.detail (list is a table). */
 body.mc-lbaas-page .col-md-6.detail{background:$mc-surface;border:1px solid $mc-border;border-radius:$mc-radius-card;box-shadow:$mc-shadow-card;padding:16px 20px;margin:0 0 16px;float:none;width:100%;box-sizing:border-box}
-body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid $mc-border;font-size:16px;font-weight:700;color:$mc-text;line-height:1.25}
+body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid $mc-border;font-size:$mc-fs-title;font-weight:$mc-fw-bold;color:$mc-text;line-height:1.25}
 
 // Transfer-table allocate/deallocate: the fa-arrow class sits on the <button>
 // itself (empty content), so the masked ::before collapses to 0. Centre it and
@@ -3478,9 +3478,9 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
 }
 
 .membership a[href="#add_remove"] {
-  font-size: 20px !important;
-  font-weight: 400 !important;
-  line-height: 20px !important;
+  font-size: 20px !important;  // 20px add/remove glyph
+  font-weight: $mc-fw-regular !important;
+  line-height: $mc-lh-body !important;
   text-decoration: none !important;
 
   > .mc-act-ic,
@@ -3585,8 +3585,8 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
   align-items: center;
   min-height: 40px;
   padding: 0 !important;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: $mc-fs-lead;
+  line-height: $mc-lh-body;
 }
 
 .modal .membership a[href="#add_remove"],
@@ -3989,8 +3989,8 @@ a.btn-launch,
   border-width: 1px !important;
   border-radius: $mc-radius-btn !important;
   font-size: $mc-fs-label !important;
-  font-weight: 600 !important;
-  line-height: 20px !important;
+  font-weight: $mc-fw-semi !important;
+  line-height: $mc-lh-body !important;
   white-space: nowrap;
 }
 
@@ -3998,8 +3998,8 @@ a.btn-launch,
 // section captions (PROJECT / ADMIN / IDENTITY) retain their 11px treatment.
 #sidebar a.openstack-panel,
 #sidebar .openstack-panel-group > a {
-  font-size: 14px !important;
-  line-height: 20px !important;
+  font-size: $mc-fs-lead !important;
+  line-height: $mc-lh-body !important;
 }
 
 // Overview and table toolbars now share the same .fa icon source. Lock both
@@ -4315,7 +4315,7 @@ a.btn-launch,
   margin: 0;
   padding: 0 14px;
   border-radius: $mc-radius-pill !important;
-  font-weight: 600;
+  font-weight: $mc-fw-semi;
 }
 
 .modal textarea.form-control,
@@ -4364,8 +4364,8 @@ a.btn-launch,
   border-radius: $mc-radius-sm;
   margin: 0 5px;
   padding: 7px 10px;
-  font-weight: 400;
-  line-height: 20px;
+  font-weight: $mc-fw-regular;
+  line-height: $mc-lh-body;
 }
 #content_body .themable-select .dropdown-menu > li > a:hover,
 #content_body .themable-select .dropdown-menu > li > a:focus,
@@ -4385,8 +4385,8 @@ a.btn-launch,
   border-radius: $mc-radius-sm;
   margin: 0 5px;
   padding: 7px 10px;
-  line-height: 20px;
-  font-weight: 400;
+  line-height: $mc-lh-body;
+  font-weight: $mc-fw-regular;
 }
 #content_body .f-dropdown > li > a:hover,
 #content_body .f-dropdown > li > a:focus,
@@ -4408,7 +4408,7 @@ a.btn-launch,
   border-radius: $mc-radius-sm;
   margin: 1px 4px;
   padding: 7px 10px;
-  font-weight: 400;
+  font-weight: $mc-fw-regular;
 }
 #context_selection .dropdown-menu li > a:hover,
 #context_selection .dropdown-menu li > a:focus,
@@ -4590,7 +4590,7 @@ a.btn-launch,
   background: $mc-surface;
   color: $mc-text;
   font: inherit;
-  font-weight: 600;
+  font-weight: $mc-fw-semi;
   vertical-align: middle;
 
   &:hover {  // A16: same hover as an outlined .btn
@@ -4648,7 +4648,7 @@ a.btn-launch,
   display: flex;
   align-items: center;
   min-height: $mc-input-h;
-  line-height: 20px;
+  line-height: $mc-lh-body;
 }
 
 .ng-wizard .metadata-tree .panel-heading .has-feedback {
@@ -4674,7 +4674,7 @@ a.btn-launch,
   height: $mc-input-h !important;
   margin: 0 !important;
   color: $mc-text-muted;
-  font-size: 18px !important;
+  font-size: 18px !important;  // 18px search icon glyph
   line-height: $mc-input-h !important;
   pointer-events: none;
 }
@@ -4710,7 +4710,7 @@ a.btn-launch,
   width: $mc-input-h !important;
   height: $mc-input-h !important;
   margin: 0 !important;
-  font-size: 18px !important;
+  font-size: 18px !important;  // 18px search icon glyph
   line-height: 1 !important;
   transform: none;
   pointer-events: none;
@@ -4752,8 +4752,8 @@ a.btn-launch,
   display: inline-flex;
   align-items: center;
   padding-left: 14px !important;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: $mc-fs-lead;
+  line-height: $mc-lh-body;
 }
 
 .ng-wizard .metadata-tree .metadata-list-group > .list-group-item >
@@ -4805,8 +4805,8 @@ a.btn-launch,
 .ng-wizard .metadata-tree .metadata-tree-item > .input-group > .form-control {
   position: static;
   float: none;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: $mc-fs-lead;
+  line-height: $mc-lh-body;
 }
 
 .ng-wizard .metadata-tree .metadata-tree-item > .input-group > .input-group-addon {
@@ -5100,7 +5100,7 @@ body {
 #content_body .mc-page-title,
 #content_body h1 {
   font-size: var(--mc-type-page-size);
-  font-weight: 700;
+  font-weight: $mc-fw-bold;
   line-height: var(--mc-type-page-line);
   letter-spacing: 0;
 }
@@ -5166,7 +5166,7 @@ body {
   padding: 10px;
   font-size: var(--mc-type-caption-size);
   line-height: var(--mc-type-label-line);
-  letter-spacing: .04em;
+  letter-spacing: $mc-ls-overline;
   white-space: nowrap;
 }
 
@@ -5203,7 +5203,7 @@ body {
 #content_body #tail_length label {
   vertical-align: middle;
   margin-right: 6px;
-  font-weight: 600;
+  font-weight: $mc-fw-semi;
   color: $mc-text;
 }
 
@@ -5217,7 +5217,7 @@ body {
   border-radius: $mc-radius-control;
   background: $mc-surface;
   box-shadow: none;
-  font-size: 14px;
+  font-size: $mc-fs-lead;
   line-height: 30px;
   color: $mc-text;
 }
@@ -5264,7 +5264,7 @@ body {
   height: 600px !important;
   background: $mc-code-bg;
   border: 1px solid $mc-border;
-  border-radius: 10px;
+  border-radius: $mc-radius-menu;
   box-sizing: border-box;
 }
 
@@ -5274,7 +5274,7 @@ body {
   padding: 18px;
   background: $mc-surface-2;
   border: 1px solid $mc-border;
-  border-radius: 10px;
+  border-radius: $mc-radius-menu;
   box-shadow: none;
 }
 
@@ -5435,7 +5435,7 @@ body.mc-project-instances-page #instances > tbody > tr > td:last-child {
   }
 
   body.mc-project-instances-page #instances > tbody > tr > td {
-    font-size: 13px;
+    font-size: $mc-fs-body;
   }
 
   // Instance names are not broken inside a word (a name split over two
@@ -5671,9 +5671,9 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
     gap: 8px;
     min-height: 40px;
     margin: 0 0 8px;
-    font-size: 16px;
+    font-size: $mc-fs-title;
     line-height: 24px;
-    font-weight: 600;
+    font-weight: $mc-fw-semi;
 
     .fa {
       flex: 0 0 auto;
@@ -5682,9 +5682,9 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
 
     .help-text {
       margin: 0 0 0 auto;
-      font-size: 12px;
-      line-height: 16px;
-      font-weight: 500;
+      font-size: $mc-fs-caption;
+      line-height: $mc-lh-tight;
+      font-weight: $mc-fw-medium;
     }
   }
 
@@ -5744,9 +5744,9 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
     height: 48px;
     padding: 8px 16px;
     border-bottom: 1px solid $mc-border;
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 600;
+    font-size: $mc-fs-caption;
+    line-height: $mc-lh-tight;
+    font-weight: $mc-fw-semi;
     vertical-align: middle;
   }
 
@@ -5754,8 +5754,8 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
     height: 52px;
     padding: 8px 16px;
     border-bottom: 1px solid $mc-border;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: $mc-fs-lead;
+    line-height: $mc-lh-body;
     vertical-align: middle;
   }
 
@@ -5835,9 +5835,9 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
     border-left: 0;
     border-right: 0;
     border-bottom: 1px solid $mc-border;
-    font-size: 12px;
-    line-height: 16px;
-    font-weight: 600;
+    font-size: $mc-fs-caption;
+    line-height: $mc-lh-tight;
+    font-weight: $mc-fw-semi;
     vertical-align: middle;
   }
 
@@ -5848,8 +5848,8 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
     border-left: 0;
     border-right: 0;
     border-bottom: 1px solid $mc-border;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: $mc-fs-lead;
+    line-height: $mc-lh-body;
     vertical-align: middle;
   }
 
@@ -5861,7 +5861,7 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
 
 .workflow.wizard .flavor_table .flavor_name {
   width: 44%;
-  font-weight: 600;
+  font-weight: $mc-fw-semi;
 }
 
 // Membership is Horizon's Django "fake table". It already has MD3 outlined
@@ -5883,9 +5883,9 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
   align-items: center;
   min-height: 40px;
   padding: 0;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 600;
+  font-size: $mc-fs-lead;
+  line-height: $mc-lh-body;
+  font-weight: $mc-fw-semi;
 }
 
 .workflow.wizard .membership .role_options > .btn {
@@ -6022,7 +6022,7 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
     margin: 0 8px 0 0;
     padding: 0;
     border: 1px solid $mc-border;
-    border-radius: 10px;
+    border-radius: $mc-radius-menu;
     background: $mc-surface;
     flex: 0 0 auto;
 
@@ -6188,8 +6188,8 @@ body#splash {
     margin: 18px 0 0;
     color: $mc-text;
     font-size: $mc-fs-page;
-    font-weight: 700;
-    line-height: 28px;
+    font-weight: $mc-fw-bold;
+    line-height: $mc-lh-title;
   }
 
   fieldset {
@@ -6200,8 +6200,8 @@ body#splash {
 
   .alert {
     border-radius: $mc-radius-control;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: $mc-fs-lead;
+    line-height: $mc-lh-body;
   }
 
   .form-group {
@@ -6214,7 +6214,7 @@ body#splash {
     color: $mc-text-2;
     font-size: $mc-fs-label;
     font-weight: $mc-fw-semi;
-    line-height: 20px;
+    line-height: $mc-lh-body;
   }
 
   // L3: Horizon's _login.scss hides the required marker on the login form
@@ -6229,8 +6229,8 @@ body#splash {
     min-height: $mc-input-h;
     padding: 8px 12px;
     color: $mc-text;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: $mc-fs-lead;
+    line-height: $mc-lh-body;
     background-color: $mc-surface;
     border: 1px solid $mc-border-ctl;
     border-radius: $mc-radius-control;
@@ -6341,8 +6341,8 @@ body#splash {
     width: 100%;
     min-height: $mc-input-h;
     margin-top: 8px;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: $mc-fs-lead;
+    font-weight: $mc-fw-bold;
     border-radius: $mc-radius-btn;
 
     &.mc-busy {
@@ -6548,7 +6548,7 @@ input[type="radio"] {
   background-color: $mc-surface;
   border-color: $mc-border-ctl;
   color: $mc-text;
-  font-weight: 400;
+  font-weight: $mc-fw-regular;
 }
 #content_body .table_search .themable-select > .btn.dropdown-toggle {
   min-height: $mc-search-h;
@@ -6755,7 +6755,7 @@ input[type="radio"] {
     color: $mc-text-muted;
     font-size: $mc-fs-overline;
     font-weight: $mc-fw-bold;
-    letter-spacing: .04em;
+    letter-spacing: $mc-ls-overline;
     text-transform: uppercase;
     white-space: nowrap;
     text-align: left;
@@ -6868,7 +6868,7 @@ input[type="radio"] {
     color: $mc-text-muted;
     font-size: $mc-fs-overline;
     font-weight: $mc-fw-bold;
-    letter-spacing: .04em;
+    letter-spacing: $mc-ls-overline;
     text-transform: uppercase;
     white-space: normal;
   }
@@ -6959,8 +6959,8 @@ input[type="radio"] {
     color: $mc-text-muted;
     font-size: $mc-fs-overline;
     font-weight: $mc-fw-bold;
-    letter-spacing: .04em;
-    line-height: 16px;
+    letter-spacing: $mc-ls-overline;
+    line-height: $mc-lh-tight;
     text-transform: uppercase;
   }
 
@@ -7210,7 +7210,7 @@ body.mc-ngdetail .page-header h1 {
     color: $mc-text-muted;
     font-size: $mc-fs-overline;
     font-weight: $mc-fw-bold;
-    letter-spacing: .04em;
+    letter-spacing: $mc-ls-overline;
     text-transform: uppercase;
   }
 }
@@ -7416,7 +7416,7 @@ body.mc-ngdetail .page-header h1 {
     color: $mc-text-muted;
     font-size: $mc-fs-overline;
     font-weight: $mc-fw-bold;
-    letter-spacing: .04em;
+    letter-spacing: $mc-ls-overline;
     text-transform: uppercase;
   }
 }
@@ -7819,7 +7819,7 @@ body.mc-ngdetail .page-header h1 {
   justify-content: flex-start;
   gap: 10px;
   color: $mc-text-2;
-  font-weight: 400;
+  font-weight: $mc-fw-regular;
   line-height: $line-height-base;
 
   > .mc-menu-ic {
