@@ -255,9 +255,10 @@ upstream. Vì vậy còn các hạn chế sau:
   `td.anchor > a`, nên **không có ellipsis và không có title** của theme; ô vẫn theo
   upstream (chữ xuống dòng, chừa 35px bên phải cho bút chì). Trong cây này không
   dashboard nào bật `update_action`, nhưng plugin có thể bật.
-- **Tên host ở Admin › Hypervisors**: JS của theme bọc link tên host cùng chấm trạng
-  thái trong `.mc-hv-host`, nên link không còn là con trực tiếp của `td.anchor` →
-  cũng không có ellipsis/title của theme (tên host xuống dòng).
+- **Tên host ở Admin › Hypervisors**: template của theme (từ r20, trước đó là JS) bọc
+  link tên host cùng chấm trạng thái trong `.mc-hv-host`, nên link không còn là con
+  trực tiếp của `td.anchor` → cũng không có ellipsis/title của theme (tên host xuống
+  dòng).
 - **Cột tên = cột có link đầu tiên của hàng**: Horizon gắn class `anchor` cho mọi
   `Column(link=...)`; theme chỉ coi cột `anchor` đầu tiên là cột tên (rộng ưu tiên
   280px, tối thiểu 120px, ellipsis), các cột `anchor` sau (ví dụ Group, Encrypted
@@ -336,6 +337,30 @@ upstream. Vì vậy còn các hạn chế sau:
   Bảng `#instances` trong iframe của Network Topology không bị ảnh hưởng: trang iframe
   (`network_topology/iframe.html`) không nạp CSS của theme. Khi nút batch xuất hiện sau thanh tìm
   kiếm, thanh tìm kiếm ngắn lại theo chiều ngang như Horizon gốc.
+- **Không nháy sau lần vẽ đầu (r20)**: mọi thứ của theme có trên trang Django lúc vẽ
+  lần đầu đến từ server hoặc CSS, không còn do script thêm sau đó:
+  icon và mũi tên của sidebar (CSS mask chọn theo `href` của `a.openstack-panel`, map
+  `$mc-icons` trong `_variables.scss`); màu + icon của nút Create / Launch / Import /
+  Allocate trên toolbar bảng Django (CSS theo `.fa-plus` / id action); pill trạng thái
+  (template `horizon/common/_data_table_cell.html` + filter `mycloud_status_kind`, cả
+  khi Horizon làm mới hàng bằng AJAX); link "Back to list" (template
+  `horizon/common/_detail_header.html`, link cuối của breadcrumb); card của trang chi
+  tiết Django (template `_detail_overview.html` của từng panel, tiêu đề card đầu = tên
+  panel số ít, Subnet / Port = tên network như r19); Admin › Hypervisors (meter, cột
+  vCPU, cột gộp, đầu card, badge Compute Host, 2 thẻ vCPU / RAM và "N up · M down" do
+  tag `mycloud_hv_*` vẽ, cùng công thức và màu với script cũ); ô mật khẩu ở trang login
+  chừa sẵn chỗ nút mắt (padding 44px), nút mắt vẫn do script thêm và hiện dần theo
+  `--mc-motion-enter`; thanh magic-search gốc của Octavia ẩn ngay theo
+  `hz-resource-table[resource-type-name^="OS::Octavia::"]`.
+  `html { scrollbar-gutter: stable }`: nội dung không hẹp đi 15px khi thanh cuộn trang
+  xuất hiện lúc trang còn đang tải; đổi lại trang ngắn (không cuộn) cũng chừa 15px bên
+  phải (card chi tiết ở 1440px: 1123 → 1108px). Modal Bootstrap không đệm thêm
+  `padding-right` cho body / thanh trên nữa (script sửa `checkScrollbar` của Modal khi
+  trình duyệt hỗ trợ `scrollbar-gutter`), nên trang sau modal Django không hẹp lại.
+  Còn do script, có chủ đích: `title` (tooltip tên đầy đủ) của ô tên bị "…" — thuộc tính,
+  không đổi hình; class `mc-dashboard-static` mà accordion sidebar dùng — không đổi hình;
+  nút mắt login. Bảng / toolbar Angular (Images, Key Pairs, Load Balancers, ...) do
+  Angular dựng sau lần vẽ đầu (Horizon gốc cũng vậy), icon của theme gắn cùng lúc đó.
 - **Giữ như Horizon (chuyển động)**: modal Django không có transition (Horizon không dùng
   `.fade` cho modal Django); wizard Angular giữ `.modal.fade` của Bootstrap (0.15s, dialog
   0.3s); long task 100–300 ms khi tải trang và khoảng 500 ms khi mở Launch Instance là
