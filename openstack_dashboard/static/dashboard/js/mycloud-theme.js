@@ -2051,6 +2051,31 @@
       }
     })();
 
+// MyCloud (R20-10): the theme keeps the page scrollbar's gutter
+// (html { scrollbar-gutter: stable }), so hiding the scrollbar for a
+// Bootstrap modal leaves no gap to fill. Bootstrap 3 would still pad the body
+// and the fixed top bar by the scrollbar width, making the page behind a
+// Django modal 15px narrower; tell it there is nothing to compensate.
+    (function () {
+      function patch() {
+        var $ = window.jQuery;
+        var Modal = $ && $.fn && $.fn.modal && $.fn.modal.Constructor;
+        if (!Modal || Modal.prototype.mcGutter || !window.CSS || !CSS.supports ||
+            !CSS.supports('scrollbar-gutter', 'stable')) {
+          return;
+        }
+        Modal.prototype.mcGutter = true;
+        Modal.prototype.checkScrollbar = function () {
+          this.bodyIsOverflowing = false;
+          this.scrollbarWidth = 0;
+        };
+      }
+      patch();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', patch, { once: true });
+      }
+    })();
+
 // MyCloud: close the off-canvas sidebar (mobile/tablet) when the backdrop or a
 // nav link is tapped. Horizon's own hamburger toggles the `.on-screen` class;
 // this just adds the expected "tap outside / navigate to close" behaviour.

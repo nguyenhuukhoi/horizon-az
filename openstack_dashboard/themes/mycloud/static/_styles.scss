@@ -2372,6 +2372,14 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
   border-bottom-right-radius: $mc-radius-card;
 }
 
+// R20-10: keep the page scrollbar's gutter at all times, so the content
+// width does not change when a streamed page grows past the viewport (or a
+// modal hides the scrollbar): cards and tables were 15px narrower from the
+// moment the scrollbar appeared (1047 -> 1032 px at 1366).
+html {
+  scrollbar-gutter: stable;
+}
+
 body.modal-open {
   overflow: hidden !important;
 }
