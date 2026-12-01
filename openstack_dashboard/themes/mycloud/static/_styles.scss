@@ -6015,13 +6015,17 @@ body {
 }
 
 @media (max-width: 991px) {
+  // R19-04: the drawer slides with transform (compositor only) instead of
+  // animating left; horizon.sidebar.js only toggles .on-screen.
   #sidebar {
-    left: -$sidebar-width !important;
-    transition: left .25s ease;
+    left: 0 !important;
+    transform: translateX(-100%);
+    transition: transform var(--mc-motion-enter) $mc-motion-ease;
   }
 
   #sidebar.on-screen {
     left: 0 !important;
+    transform: none;
   }
 
   // Backdrop behind the open drawer (created by horizon.sidebar.js). Core only
