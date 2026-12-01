@@ -265,16 +265,20 @@ upstream. Vì vậy còn các hạn chế sau:
   thì cột đó nhận cách hiển thị của cột tên.
   Ví dụ đã biết: Admin › Flavors — cột link đầu tiên là Metadata (extra specs,
   `admin/flavors/tables.py`), không phải Flavor Name (cột tên không có link).
-- **Cửa sổ 1200–1279px của bảng Instances**: Admin › Instances có thể tràn card vài
-  chục px, nút caret Actions phải cuộn ngang mới thấy; từ 1280px trở lên bảng vừa card.
-  Theme không ẩn thêm cột trong dải này. Đo trên lab (20 hàng, theme mycloud):
-  Admin 1200px tràn 76px (trang cuộn ngang 49px), 1240px tràn 36px (9px), 1280px
-  vừa. Project › Instances vừa card ở cả 1200px và 1240px. Bậc ẩn cột của Admin ›
+- **Cửa sổ 1200–1279px của bảng Instances**: Admin › Instances ẩn thêm cột Power State
+  (trạng thái nguồn; cột Status vẫn còn, Power State có ở trang chi tiết instance) để
+  bảng vừa card. Đo trên lab r17 (20 hàng): 1200px tràn 76px (trang cuộn ngang 49px),
+  1240px tràn 36px (9px), mọi cột khác đã ở bề rộng tối thiểu của nội dung; cho cột
+  Project co giãn như Host (rộng hơn 19px) hay cho Power State xuống dòng (không đổi)
+  đều không đủ. Rule chỉ áp khi ô tiêu đề cột 11 đúng là Power State (`th[data-mc-col]`).
+  Project › Instances vừa card ở cả 1200px và 1240px. Bậc ẩn cột của Admin ›
   Instances: dưới 1600px ẩn Image Name; 1200–1439px ẩn thêm Task; 1200–1365px ẩn
-  thêm Age. Host co giãn, tên dài bị "…" và có title đầy đủ.
+  thêm Age; 1200–1279px ẩn thêm Power State. Host co giãn, tên dài bị "…" và có
+  title đầy đủ.
 - **Cột của Project / Admin › Volumes theo bề rộng**: 1200–1365px ẩn Bootable,
   Encrypted và Group; 1366–1439px ẩn Bootable và Encrypted; từ 1440px đủ cột. Các giá
-  trị này vẫn xem được ở trang chi tiết volume.
+  trị này vẫn xem được ở trang chi tiết volume. Mỗi cột chỉ bị ẩn khi ô tiêu đề ở đúng
+  vị trí mang đúng tên cột (`th[data-mc-col]`), như Security Groups bên dưới.
 - **Security Groups và Admin › Networks ở 1200–1279px**: ẩn cột Security Group ID (có
   trong tiêu đề trang chi tiết security group) và cột External (có ở trang tổng quan
   network). Rule chỉ áp khi ô tiêu đề ở đúng vị trí mang đúng tên cột (`th[data-mc-col]`),
@@ -307,3 +311,9 @@ upstream. Vì vậy còn các hạn chế sau:
   `horizon.messages.js`).
 - **Badge trạng thái** chỉ chuyển màu khi class đổi trên cùng một node; hàng được làm mới
   bằng AJAX (`replaceWith`) hiện màu mới ngay, không có chuyển tiếp.
+- **Đã xét, giữ như Horizon** (audit skill design r17, mục 1 và 5): đơn vị dính số
+  ("497GB", đúng kiểu filter `sizeformat` của Horizon); phần trăm "38%" không qua
+  `Intl` (Horizon in cùng kiểu); `pointer-events: none` trên `.btn.disabled` (Bootstrap 3
+  y hệt); skeleton của bảng Angular animate `background-position` (đã tắt khi
+  reduced-motion); cột Flavor / AZ không ellipsis (`nowrap`, quét 224 phép đo không
+  tràn). Toolbar 1.8s và drawer `left` xem mục reduced-motion ở trên.

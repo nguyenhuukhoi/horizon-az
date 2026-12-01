@@ -3857,7 +3857,8 @@ body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-input:focus,
 }
 
 // Icon scale: navigation icons are 16px; every icon rendered inside a button
-// is 14px. Brand/logo and non-button status graphics remain unchanged.
+// is 14px, except the 16px user-menu icon of the Sign Out row (B3).
+// Brand/logo and non-button status graphics remain unchanged.
 #sidebar a.openstack-panel .mc-nav-ic,
 #sidebar .openstack-toggle .mc-cv {
   width: 16px !important;
@@ -3869,7 +3870,7 @@ body.mc-lbaas-page #content_body hz-resource-table .mc-lb-filter-input:focus,
   flex: 0 0 16px !important;
 }
 
-.btn > svg,
+.btn > svg:not(.mc-menu-ic),
 .btn .mc-act-ic,
 .btn .mc-btn-ic,
 .btn .fa,
@@ -5487,7 +5488,9 @@ body.mc-project-instances-page #instances > tbody > tr > td:last-child {
 //   1200-1439:  Task hidden as well
 //   1200-1365:  Age hidden as well (same step as Project Instances)
 //   >= 1200:    Age wraps at its spaces
-// 1200-1279 px may still overflow (see patches/README.md section 7).
+//   1200-1279:  Power State hidden as well (B2, r17 lab: +76 px at 1200,
+//               page +49; every other column was already at its content
+//               width; Status stays and Power State is on the detail page)
 body.mc-admin-instances-page #instances > thead > tr.table_column_header > th:nth-child(3) {
   width: $mc-name-max;
 }
@@ -5536,6 +5539,14 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
   }
 }
 
+// B2: only when column 11 really is Power State (th[data-mc-col]).
+@media (min-width: 1200px) and (max-width: 1279px) {
+  body.mc-admin-instances-page #instances:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="state"]) > thead > tr.table_column_header > th:nth-child(11),
+  body.mc-admin-instances-page #instances:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="state"]) > tbody > tr > td:nth-child(11) {
+    display: none;
+  }
+}
+
 // R15-01: Project / Admin > Volumes (body classes set by mycloud-theme.js).
 // From 1200 px the tables are back to overflow: visible (row menus escape the
 // card), and 12 columns overflowed the card (r14 lab, 1200 px: project 175 px,
@@ -5547,18 +5558,27 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
 //   8 Type, 9 Attached To, 10 Bootable, 11 Encrypted, 12 Actions.
 //   1200-1439: Bootable and Encrypted hidden
 //   1200-1365: Group hidden as well
+// B4: each column is only hidden when the header cell at that position
+// really is that column (th[data-mc-col], like R15-02 / R16), so a table
+// whose columns move (dropped API extension, plugin) never loses another.
 @media (min-width: 1200px) and (max-width: 1439px) {
-  body.mc-project-volumes-page #volumes th:nth-child(10), body.mc-project-volumes-page #volumes td:nth-child(10),
-  body.mc-project-volumes-page #volumes th:nth-child(11), body.mc-project-volumes-page #volumes td:nth-child(11),
-  body.mc-admin-volumes-page #volumes th:nth-child(10), body.mc-admin-volumes-page #volumes td:nth-child(10),
-  body.mc-admin-volumes-page #volumes th:nth-child(11), body.mc-admin-volumes-page #volumes td:nth-child(11) {
+  body.mc-project-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(10)[data-mc-col="bootable"]) > thead > tr.table_column_header > th:nth-child(10),
+  body.mc-project-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(10)[data-mc-col="bootable"]) > tbody > tr > td:nth-child(10),
+  body.mc-project-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="encryption"]) > thead > tr.table_column_header > th:nth-child(11),
+  body.mc-project-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="encryption"]) > tbody > tr > td:nth-child(11),
+  body.mc-admin-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(10)[data-mc-col="bootable"]) > thead > tr.table_column_header > th:nth-child(10),
+  body.mc-admin-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(10)[data-mc-col="bootable"]) > tbody > tr > td:nth-child(10),
+  body.mc-admin-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="encryption"]) > thead > tr.table_column_header > th:nth-child(11),
+  body.mc-admin-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="encryption"]) > tbody > tr > td:nth-child(11) {
     display: none;
   }
 }
 
 @media (min-width: 1200px) and (max-width: 1365px) {
-  body.mc-project-volumes-page #volumes th:nth-child(6), body.mc-project-volumes-page #volumes td:nth-child(6),
-  body.mc-admin-volumes-page #volumes th:nth-child(7), body.mc-admin-volumes-page #volumes td:nth-child(7) {
+  body.mc-project-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(6)[data-mc-col="group"]) > thead > tr.table_column_header > th:nth-child(6),
+  body.mc-project-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(6)[data-mc-col="group"]) > tbody > tr > td:nth-child(6),
+  body.mc-admin-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(7)[data-mc-col="group"]) > thead > tr.table_column_header > th:nth-child(7),
+  body.mc-admin-volumes-page #volumes:has(> thead > tr.table_column_header > th:nth-child(7)[data-mc-col="group"]) > tbody > tr > td:nth-child(7) {
     display: none;
   }
 }
@@ -6717,12 +6737,17 @@ input[type="radio"] {
 // C45 — tables wider than any card and WITHOUT a multi-item row dropdown
 // scroll inside their card instead of widening the page: the Placement
 // Resource Provider tab (no row actions) and Application Credentials (one
-// Delete button per row, no dropdown to clip). Every other wrapper keeps
-// overflow: visible so row-action menus escape the card (C31). Where a
-// wrapper does scroll (these two, every list table up to 1199 px, Load
-// Balancers up to 1439 px, Admin Flavors at 1200-1279 px) a row menu only
-// opens upward when it fits below the card's top edge, otherwise downward,
-// scrolling with the card (mycloud-theme.js, R17-01).
+// Delete button per row, no dropdown to clip). From 1200 px the other
+// Django list wrappers keep overflow: visible so row-action menus escape
+// the card (C31).
+// Where a wrapper does scroll (these two, every list table up to 1199 px,
+// Admin Flavors at 1200-1279 px, Load Balancers up to 1439 px):
+// - Django tables (td.actions_column, R17-01 decorator in mycloud-theme.js):
+//   a row menu only opens upward when it fits below the card's top edge,
+//   otherwise downward, scrolling with the card;
+// - Angular tables (Load Balancers): the menu opens downward like
+//   Bootstrap's default and scrolls with the card.
+// Same rules as patches/README.md section 7.
 #content_body .table_wrapper:has(table#providers),
 #content_body .table_wrapper:has(table#application_credentials) {
   overflow-x: auto;
@@ -7806,18 +7831,20 @@ body.mc-ngdetail .page-header h1 {
 // layer of the anchor rows above it (.user-menu .dropdown-menu li > a:
 // margin 1px 4px, padding 7px 10px, 13px / line-height-base, $mc-text-2,
 // $mc-bg + $mc-text on hover and focus). Keyboard focus keeps the .btn
-// :focus-visible outline. Two things stay with .btn on purpose: the 8px
-// radius ($mc-radius-btn, forced for every .btn) and the 14px button icon,
-// so the gap is 2px wider than the menu's 8px to start the label where the
-// anchors' labels start (16px icon + 8px).
+// :focus-visible outline. B3 (r18, measured on the lab: Settings 6px
+// radius / 16px icon, Sign Out 8px / 14px): the row also takes the menu-row
+// radius and the 16px menu icon (.mc-menu-ic, left out of the 14px button
+// icon rule) + 8px gap, so both rows have the same box
+// and the labels start at the same x.
 .user-menu .dropdown-menu > li > form > .btn {
   width: calc(100% - 8px);   // full row minus the 4px side margins
   min-height: 0;
   margin: 1px 4px;
   padding: 7px 10px;
   border: 0;
+  border-radius: $mc-radius-sm !important;  // beats the radius forced on every .btn
   justify-content: flex-start;
-  gap: 10px;
+  gap: 8px;
   color: $mc-text-2;
   font-weight: $mc-fw-regular;
   line-height: $line-height-base;
