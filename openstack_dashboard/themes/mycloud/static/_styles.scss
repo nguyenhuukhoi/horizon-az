@@ -906,6 +906,72 @@ button.mc-create-btn {
   color: $mc-on-accent;
 }
 
+// R20-04: Django table toolbars are server-rendered, so their create-type
+// buttons (Horizon's fa-plus create glyph, Allocate IP, Launch Instance)
+// get the brand look and the semantic icon from CSS, painted with the first
+// frame (mycloud-theme.js added .mc-create-btn and an SVG 150-250 ms after
+// it). The icon follows the button's target URL like the script did (the
+// deepest panel fragment wins: '/identity/' first, then the table order);
+// a create button with no known fragment keeps a plus. Angular toolbars
+// render client-side and keep the script.
+#content_body .table_actions .btn:has(> .fa-plus),
+#content_body .table_actions .btn[id$="__action_allocate"] {
+  background: $mc-accent;
+  border-color: $mc-accent;
+  color: $mc-on-accent;
+  box-shadow: 0 1px 2px rgba($mc-accent, .25);  // as .mc-create-btn
+
+  &:hover,
+  &:focus {
+    background: $mc-accent-hover;
+    border-color: $mc-accent-hover;
+    color: $mc-on-accent;
+    box-shadow: $mc-elevation-2;
+  }
+
+  &:not(.disabled):not(:disabled):active {
+    box-shadow: inset 0 1px 2px rgba($mc-text, .18);
+  }
+}
+#content_body .table_actions .btn:has(> .fa-plus),
+#content_body .table_actions .btn[id$="__action_allocate"],
+#content_body .table_actions .btn-launch {
+  > .fa {
+    display: none;
+  }
+
+  &::before {
+    content: "";
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    background-color: currentColor;
+    -webkit-mask: mc-icon(plus) center / contain no-repeat;
+    mask: mc-icon(plus) center / contain no-repeat;
+  }
+}
+#content_body .table_actions a.btn[href*="/identity/"]:has(> .fa-plus)::before {
+  -webkit-mask-image: mc-icon(folder);
+  mask-image: mc-icon(folder);
+}
+@for $i from 1 through length($mc-path-icons) - 3 {
+  $entry: nth($mc-path-icons, $i);
+  @if nth($entry, 1) != "/identity/" {
+    #content_body .table_actions a.btn[href*="#{nth($entry, 1)}"]:has(> .fa-plus)::before {
+      -webkit-mask-image: mc-icon(nth($entry, 2));
+      mask-image: mc-icon(nth($entry, 2));
+    }
+  }
+}
+#content_body .table_actions .btn[id$="__action_allocate"]::before {
+  -webkit-mask-image: mc-icon(globe);
+  mask-image: mc-icon(globe);
+}
+#content_body .table_actions .btn-launch::before {
+  -webkit-mask-image: mc-icon(server);
+  mask-image: mc-icon(server);
+}
+
 // Semantic SVG icon added to Create / toolbar buttons (static/dashboard/js/mycloud-theme.js).
 // Horizon's own icon node stays in the button (the Launch Instance finish icon
 // carries the Angular spinner binding): hide it while idle, and hide our icon

@@ -2023,8 +2023,9 @@
       function run() {
         syncSpinnerScrim();
         decorateTransferActions();
+    // Django toolbars (.table_actions) are drawn by CSS (R20-04); only the
+    // client-rendered Angular toolbars are decorated here.
         var btns = document.querySelectorAll(
-      '#content_body .table_actions a.btn, #content_body .table_actions button.btn,' +
       '#content_body .hz-dynamic-table-actions a.btn, #content_body .hz-dynamic-table-actions ' +
           'button.btn');
         for (var i = 0; i < btns.length; i++) {
