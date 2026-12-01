@@ -3627,8 +3627,11 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
 
 // R13-00: one motion policy. Transitions and animations read their duration /
 // keyframe name from these properties; prefers-reduced-motion zeroes the
-// durations and drops the looping animations (spinners keep their geometry,
-// they just stop turning; skeletons stay as a static block).
+// decorative motion (hover / state / entrance durations) and stops the
+// skeleton shimmer (it stays as a static block). Loading spinners are a
+// status signal, not decoration, so they keep turning as in stock Horizon
+// (R14-06): many Windows / RDP / Server hosts turn "Show animations" off,
+// the browser then reports reduce, and a still spinner looks like a hang.
 :root {
   --mc-motion-fast: #{$mc-motion-fast};
   --mc-motion-state: #{$mc-motion-state};
@@ -3642,8 +3645,6 @@ body.mc-lbaas-page .col-md-6.detail h4{margin:0 0 14px;padding-bottom:12px;borde
     --mc-motion-fast: 0ms;
     --mc-motion-state: 0ms;
     --mc-motion-enter: 0ms;
-    --mc-spin-name: none;
-    --mc-login-spin-name: none;
     --mc-skel-name: none;
   }
 }

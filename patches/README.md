@@ -277,10 +277,13 @@ upstream. Vì vậy còn các hạn chế sau:
   trang cuộn. Menu thao tác của bảng ngắn (1–2 hàng) mà dài hơn card thì cuộn cùng card,
   như trên điện thoại.
 - **Phạm vi reduced-motion**: `prefers-reduced-motion: reduce` đặt về 0 / `none` các
-  chuyển động đã đi qua token `--mc-motion-*` / `--mc-*-name` (hover, chevron, meter,
-  menu, toast, spinner, skeleton, login). Chưa phủ (giữ chủ ý, để sau): cửa sổ chờ
-  toolbar 1.8s + opacity .2s của bảng Angular, drawer sidebar `left .25s` (≤991px), và
-  CSS/JS kế thừa từ Horizon (backdrop sidebar .3s trong `_sidebar.scss`, progress bar
-  trong `_progress_bars.scss`, `fadeIn`/`fadeOut` của `horizon.messages.js`).
+  chuyển động trang trí đã đi qua token `--mc-motion-*` / `--mc-skel-name` (hover,
+  chevron, meter, menu, toast, skeleton, login). Spinner đang tải là chỉ báo trạng thái
+  nên **vẫn xoay** như Horizon gốc (nhiều máy Windows/RDP tắt "Show animations" nên
+  trình duyệt báo reduce; spinner đứng im trông như treo). Chưa phủ (giữ chủ ý, để
+  sau): cửa sổ chờ toolbar 1.8s + opacity .2s của bảng Angular, drawer sidebar
+  `left .25s` (≤991px), và CSS/JS kế thừa từ Horizon (backdrop sidebar .3s trong
+  `_sidebar.scss`, progress bar trong `_progress_bars.scss`, `fadeIn`/`fadeOut` của
+  `horizon.messages.js`).
 - **Badge trạng thái** chỉ chuyển màu khi class đổi trên cùng một node; hàng được làm mới
   bằng AJAX (`replaceWith`) hiện màu mới ngay, không có chuyển tiếp.
