@@ -6457,21 +6457,20 @@ body#splash {
   }
 
   // Show/hide password button added by static/dashboard/js/mycloud-theme.js; it replaces
-  // Horizon's non-focusable .password-icon only when it is present. The
-  // field's value wrapper only holds the input (errors follow it), so 50%
-  // is the middle of the input.
-  form.mc-has-eye {
-    .form-group > div {
-      position: relative;
-    }
+  // Horizon's non-focusable .password-icon. R20-14: the room for it is
+  // reserved here from the first paint (the field does not narrow when the
+  // script runs) and the button fades in. The field's value wrapper only
+  // holds the input (errors follow it), so 50% is the middle of the input.
+  .form-group > div {
+    position: relative;
+  }
 
-    .password-icon {
-      display: none;
-    }
+  .password-icon {
+    display: none;
+  }
 
-    input.mc-pw {
-      padding-right: 44px;
-    }
+  #id_password {
+    padding-right: 44px;
   }
 
   .mc-eye {
@@ -6492,6 +6491,7 @@ body#splash {
     cursor: pointer;
     transition: color var(--mc-motion-fast) $mc-motion-ease,
                 background-color var(--mc-motion-fast) $mc-motion-ease;
+    animation: mc-fade-in var(--mc-motion-enter) $mc-motion-ease;
 
     &:hover {
       color: $mc-accent;
