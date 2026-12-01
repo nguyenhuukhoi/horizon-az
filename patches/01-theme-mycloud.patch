@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..b13e51813
+index 000000000..8290bfd3a
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,7894 @@
+@@ -0,0 +1,7897 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -5505,9 +5505,10 @@ index 000000000..b13e51813
 +//   1200-1439:  Task hidden as well
 +//   1200-1365:  Age hidden as well (same step as Project Instances)
 +//   >= 1200:    Age wraps at its spaces
-+//   1200-1279:  Power State hidden as well (B2, r17 lab: +76 px at 1200,
-+//               page +49; every other column was already at its content
-+//               width; Status stays and Power State is on the detail page)
++//   1200-1279:  every column stays and the table scrolls inside its card
++//               (B2, r17 lab: +76 / +36 px at 1200 / 1240 with every column
++//               already at its content width; Power State is shown nowhere
++//               else), like Admin Flavors (R17-02)
 +body.mc-admin-instances-page #instances > thead > tr.table_column_header > th:nth-child(3) {
 +  width: $mc-name-max;
 +}
@@ -5556,11 +5557,12 @@ index 000000000..b13e51813
 +  }
 +}
 +
-+// B2: only when column 11 really is Power State (th[data-mc-col]).
++// B2: scroll inside the card at 1200-1279 px instead of widening the page.
++// Row menus then follow R17-01 (drop-up only when it fits below the card's
++// top edge, mycloud-theme.js).
 +@media (min-width: 1200px) and (max-width: 1279px) {
-+  body.mc-admin-instances-page #instances:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="state"]) > thead > tr.table_column_header > th:nth-child(11),
-+  body.mc-admin-instances-page #instances:has(> thead > tr.table_column_header > th:nth-child(11)[data-mc-col="state"]) > tbody > tr > td:nth-child(11) {
-+    display: none;
++  body.mc-admin-instances-page #content_body .table_wrapper:has(table#instances) {
++    overflow-x: auto;
 +  }
 +}
 +
@@ -6758,7 +6760,8 @@ index 000000000..b13e51813
 +// Django list wrappers keep overflow: visible so row-action menus escape
 +// the card (C31).
 +// Where a wrapper does scroll (these two, every list table up to 1199 px,
-+// Admin Flavors at 1200-1279 px, Load Balancers up to 1439 px):
++// Admin Flavors and Admin Instances at 1200-1279 px, Load Balancers up to
++// 1439 px):
 +// - Django tables (td.actions_column, R17-01 decorator in mycloud-theme.js):
 +//   a row menu only opens upward when it fits below the card's top edge,
 +//   otherwise downward, scrolling with the card;
