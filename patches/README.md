@@ -265,16 +265,16 @@ upstream. Vì vậy còn các hạn chế sau:
   thì cột đó nhận cách hiển thị của cột tên.
   Ví dụ đã biết: Admin › Flavors — cột link đầu tiên là Metadata (extra specs,
   `admin/flavors/tables.py`), không phải Flavor Name (cột tên không có link).
-- **Cửa sổ 1200–1279px của bảng Instances**: Admin › Instances ẩn thêm cột Power State
-  (trạng thái nguồn; cột Status vẫn còn, Power State có ở trang chi tiết instance) để
-  bảng vừa card. Đo trên lab r17 (20 hàng): 1200px tràn 76px (trang cuộn ngang 49px),
-  1240px tràn 36px (9px), mọi cột khác đã ở bề rộng tối thiểu của nội dung; cho cột
-  Project co giãn như Host (rộng hơn 19px) hay cho Power State xuống dòng (không đổi)
-  đều không đủ. Rule chỉ áp khi ô tiêu đề cột 11 đúng là Power State (`th[data-mc-col]`).
-  Project › Instances vừa card ở cả 1200px và 1240px. Bậc ẩn cột của Admin ›
-  Instances: dưới 1600px ẩn Image Name; 1200–1439px ẩn thêm Task; 1200–1365px ẩn
-  thêm Age; 1200–1279px ẩn thêm Power State. Host co giãn, tên dài bị "…" và có
-  title đầy đủ.
+- **Cửa sổ 1200–1279px của bảng Instances**: Admin › Instances giữ đủ cột (Power State
+  không xem được ở chỗ nào khác) và cuộn ngang trong card, như Admin › Flavors. Đo trên
+  lab (20 hàng): 1200px bảng rộng hơn card 76px, 1240px 36px, từ 1280px vừa card; trang
+  không cuộn ngang. Mọi cột đã ở bề rộng tối thiểu của nội dung: cho cột Project co giãn
+  như Host (rộng hơn 19px) hay cho Power State / tiêu đề xuống dòng (không đổi) đều
+  không đủ, cho Flavor xuống dòng thì tên bị gãy giữa chữ. Nút caret Actions ở 1200px
+  phải cuộn ngang trong card mới thấy; menu thao tác theo quy tắc "bảng đang cuộn trong
+  card" bên dưới. Project › Instances vừa card ở cả 1200px và 1240px. Bậc ẩn cột của
+  Admin › Instances: dưới 1600px ẩn Image Name; 1200–1439px ẩn thêm Task;
+  1200–1365px ẩn thêm Age. Host co giãn, tên dài bị "…" và có title đầy đủ.
 - **Cột của Project / Admin › Volumes theo bề rộng**: 1200–1365px ẩn Bootable,
   Encrypted và Group; 1366–1439px ẩn Bootable và Encrypted; từ 1440px đủ cột. Các giá
   trị này vẫn xem được ở trang chi tiết volume. Mỗi cột chỉ bị ẩn khi ô tiêu đề ở đúng
@@ -290,8 +290,8 @@ upstream. Vì vậy còn các hạn chế sau:
   không xem được ở chỗ nào khác) và cuộn ngang trong card ở 1200–1279px; Metadata
   Definitions: cột Description có bề rộng ưu tiên 280px, tối thiểu 160px và xuống dòng
   từ 1200px.
-- **Menu thao tác trong bảng đang cuộn trong card** (bảng Django tới 1199px, Flavors
-  1200–1279px): phần tử cha cắt/cuộn nội dung (`overflow` khác `visible`) cũng cắt theo
+- **Menu thao tác trong bảng đang cuộn trong card** (bảng Django tới 1199px, Admin ›
+  Flavors và Admin › Instances 1200–1279px): phần tử cha cắt/cuộn nội dung (`overflow` khác `visible`) cũng cắt theo
   chiều dọc, nên khoảng trống phía trên chỉ tính tới mép trên card. Menu của hàng chỉ mở
   lên khi vừa dưới mép đó (chiều cao cắt còn tối thiểu 160px); nếu không thì mở xuống và
   cuộn cùng card. Menu của bảng Angular (Load Balancers, cuộn trong card tới 1439px) mở
@@ -309,6 +309,11 @@ upstream. Vì vậy còn các hạn chế sau:
   `left .25s` (≤991px), và CSS/JS kế thừa từ Horizon (backdrop sidebar .3s trong
   `_sidebar.scss`, progress bar trong `_progress_bars.scss`, `fadeIn`/`fadeOut` của
   `horizon.messages.js`).
+- **Cổng CSS của theme default / material (từ r18)**: `static/dashboard/scss/components/_icons.scss`
+  (dòng do theme thêm, `@keyframes fa-spin`) kết thúc ở `rotate(360deg)` thay vì 359deg,
+  nên CSS nén của default / material đổi đúng 1 dòng so với r17. Mốc mới để so "default /
+  material không đổi": default `5eb3e7e1ee27`, material `29e8fe8dc881` (md5 12 ký tự đầu
+  của file CSS nén, `compress --force`, Horizon 2026.1).
 - **Badge trạng thái** chỉ chuyển màu khi class đổi trên cùng một node; hàng được làm mới
   bằng AJAX (`replaceWith`) hiện màu mới ngay, không có chuyển tiếp.
 - **Đã xét, giữ như Horizon** (audit skill design r17, mục 1 và 5): đơn vị dính số
