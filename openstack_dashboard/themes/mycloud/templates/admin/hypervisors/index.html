@@ -58,7 +58,7 @@
           <span class="mc-trend is-ok">{{ disk_pct|default:0 }}%</span>
         </div>
         <div class="mc-stat-num">{{ stats.local_gb_used|default:0|diskgbformat }}</div>
-        <div class="mc-stat-label">{% trans "Local Disk Usage" %} / {{ stats.local_gb|default:0|diskgbformat }}</div>
+        <div class="mc-stat-label">{% trans "Local Disk" %} / {{ stats.local_gb|default:0|diskgbformat }}</div>
       </div>
       {% if mc_hv_totals.totals.pcpus_capacity %}
         {% widthratio mc_hv_totals.totals.pcpus_used mc_hv_totals.totals.pcpus_capacity 100 as pcpu_pct %}

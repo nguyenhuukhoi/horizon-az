@@ -441,6 +441,17 @@ dl.dl-horizontal dt {
       color: $mc-text;
       overflow-wrap: anywhere;
     }
+
+    // E1: Fault > Details is a Nova traceback: keep its line breaks and
+    // indentation, monospace, in its own scroll box.
+    .dl-horizontal dd.mc-fault-details {
+      max-height: 320px;
+      overflow: auto;
+      overscroll-behavior: contain;
+      font-family: $font-family-monospace;
+      font-size: $mc-fs-caption;
+      white-space: pre-wrap;
+    }
   }
 
   @media (max-width: 991px) {

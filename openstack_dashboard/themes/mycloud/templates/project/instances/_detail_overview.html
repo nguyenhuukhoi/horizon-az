@@ -56,7 +56,7 @@
       <dt>{% trans "Code" %}</dt>
       <dd>{{ instance.fault.code }}</dd>
       <dt>{% trans "Details" %}</dt>
-      <dd>{{ instance.fault.details }}</dd>
+      <dd class="mc-fault-details">{{ instance.fault.details }}</dd>
       <dt>{% trans "Created" %}</dt>
       <dd>{{ instance.fault.created|parse_isotime }}</dd>
     </dl>
