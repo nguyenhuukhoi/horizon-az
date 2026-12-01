@@ -1203,6 +1203,26 @@ button.mc-create-btn {
 // Octavia Load Balancers are shipped as an Angular dashboard plugin. Keep the
 // real workflow/actions intact and only skin the resource table to match the
 // mockup.
+// R20-13: the native magic-search bar of the Octavia tables is hidden from
+// the first render, keyed on the resource type Angular renders on
+// hz-resource-table (the body class that used to scope this is set by
+// script); the theme's filter bar (mycloud-theme.js) drives it.
+body.mc-lbaas-page #content_body hz-resource-table .hz-magic-search-bar.mc-lb-native-search,
+#content_body hz-resource-table[resource-type-name^="OS::Octavia::"] .hz-magic-search-bar {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  min-width: 1px !important;
+  height: 1px !important;
+  margin: 0 !important;
+  opacity: 0;
+  // A9: out of the Tab order too; the theme filter bar still drives it
+  // with dispatched input/keyup events, which visibility does not block.
+  visibility: hidden;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 body.mc-lbaas-page {
   #content_body hz-resource-panel > div > .breadcrumb {
     margin-bottom: 14px;
@@ -1256,21 +1276,6 @@ body.mc-lbaas-page {
     flex: 0 1 300px;
     margin-left: auto;
     max-width: 390px;
-  }
-
-  #content_body hz-resource-table .hz-magic-search-bar.mc-lb-native-search {
-    position: absolute !important;
-    left: -9999px !important;
-    width: 1px !important;
-    min-width: 1px !important;
-    height: 1px !important;
-    margin: 0 !important;
-    opacity: 0;
-    // A9: out of the Tab order too; the theme filter bar still drives it
-    // with dispatched input/keyup events, which visibility does not block.
-    visibility: hidden;
-    overflow: hidden;
-    pointer-events: none;
   }
 
   #content_body hz-resource-table .mc-lb-filterbar {
