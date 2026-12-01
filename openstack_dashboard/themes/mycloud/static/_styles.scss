@@ -3715,9 +3715,12 @@ body.mc-ngdetail .page-header .breadcrumb a {
 }
 
 // R13-07: pressed = a flat inset shade instead of the raised hover shadow;
-// the button does not move or resize, disabled buttons get nothing.
-.btn-primary:not(.disabled):not(:disabled):active,
-.btn-danger:not(.disabled):not(:disabled):active,
+// the button does not move or resize, disabled buttons get nothing. A
+// secondary button that also carries .btn-primary / .btn-danger (Log tab "Go",
+// btn-default btn-primary) is flat and stays flat (R14-01); .btn-launch and
+// .mc-create-btn are filled even with .btn-default.
+.btn-primary:not(.btn-default):not(.disabled):not(:disabled):active,
+.btn-danger:not(.btn-default):not(.disabled):not(:disabled):active,
 .btn-launch:not(.disabled):not(:disabled):active,
 .mc-create-btn:not(.disabled):not(:disabled):active {
   box-shadow: inset 0 1px 2px rgba($mc-text, .18);
@@ -5778,6 +5781,30 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
 // own hamburger (#sidebar-toggle) + horizon.sidebar.js already toggle the
 // `.on-screen` class on #sidebar and the #sidebar-mask backdrop — the theme had
 // pinned the sidebar on-screen and hidden the toggle, so this restores it.
+
+// P2 / R14-04 — up to 1199 px (the Instances column steps start at 1200 px,
+// and 992-1199 px still has the 265px sidebar) wide list tables scroll
+// horizontally inside their own card instead of pushing the whole page wider
+// than the viewport (r13 at 1024 px: Instances 358 px, Volumes 324 px, Images
+// 122 px page overflow). Django tables card the .table_wrapper; Angular tables
+// (Images, …) put the card on the table itself inside .hz-magic-search-context,
+// so scroll that container. Row menus that do not fit then scroll with the
+// card, as on phones (patches/README.md section 7).
+@media (max-width: 1199px) {
+  #content_body .table_wrapper,
+  #content_body .table-responsive {
+    overflow-x: auto;
+  }
+
+  // Angular tables keep `overflow: visible` (for row dropdowns) at desktop; on
+  // smaller screens the wide table would push the page, so scroll it instead.
+  // `!important` beats the higher-specificity desktop rule.
+  #content_body hz-resource-table .hz-magic-search-context,
+  #content_body .hz-magic-search-context {
+    overflow-x: auto !important;
+  }
+}
+
 @media (max-width: 991px) {
   #sidebar {
     left: -$sidebar-width !important;
@@ -5864,23 +5891,6 @@ body.mc-admin-instances-page #instances > tbody > tr > td:nth-child(3) {
 
   #content_body {
     padding-left: 0 !important;
-  }
-
-  // P2 — wide list tables scroll horizontally inside their own card instead of
-  // pushing the whole page wider than the viewport. Django tables card the
-  // .table_wrapper; Angular tables (Images, …) put the card on the table itself
-  // inside .hz-magic-search-context, so scroll that container.
-  #content_body .table_wrapper,
-  #content_body .table-responsive {
-    overflow-x: auto;
-  }
-
-  // Angular tables keep `overflow: visible` (for row dropdowns) at desktop; on
-  // small screens the wide table would push the page, so scroll it instead.
-  // `!important` beats the higher-specificity desktop rule.
-  #content_body hz-resource-table .hz-magic-search-context,
-  #content_body .hz-magic-search-context {
-    overflow-x: auto !important;
   }
 
   // P3 — topbar pills fit the narrower navbar: tighter padding/gaps and a
@@ -7636,21 +7646,33 @@ body.mc-ngdetail .page-header h1 {
   font-size: $mc-fs-caption;
 }
 
-// R13-09: Sign Out is a <button> inside a <form> (POST + CSRF,
-// header/_user_menu.html), not an <a>: give it the same row look as the
-// other user-menu items.
+// R13-09 / R14-02: Sign Out is a <button> inside a <form> (POST + CSRF,
+// header/_user_menu.html), not an <a>: give it the box, colours and state
+// layer of the anchor rows above it (.user-menu .dropdown-menu li > a:
+// margin 1px 4px, padding 7px 10px, 13px / line-height-base, $mc-text-2,
+// $mc-bg + $mc-text on hover and focus). Keyboard focus keeps the .btn
+// :focus-visible outline. Two things stay with .btn on purpose: the 8px
+// radius ($mc-radius-btn, forced for every .btn) and the 14px button icon,
+// so the gap is 2px wider than the menu's 8px to start the label where the
+// anchors' labels start (16px icon + 8px).
 .user-menu .dropdown-menu > li > form > .btn {
-  width: 100%;
+  width: calc(100% - 8px);   // full row minus the 4px side margins
+  min-height: 0;
+  margin: 1px 4px;
+  padding: 7px 10px;
+  border: 0;
   justify-content: flex-start;
-  gap: 8px;
+  gap: 10px;
+  color: $mc-text-2;
   font-weight: 400;
-  border-radius: $mc-radius-sm;
+  line-height: $line-height-base;
 
   > .mc-menu-ic {
     margin-right: 0;
   }
 
-  &:hover {
+  &:hover,
+  &:focus {
     background-color: $mc-bg;
     color: $mc-text;
     text-decoration: none;
@@ -7660,6 +7682,7 @@ body.mc-ngdetail .page-header h1 {
 // R13-10: sortable column labels take the accent on hover and while sorted
 // (Django tablesorter / Angular smart-table classes).
 #content_body .table > thead > tr > th.sortable:hover,
+#content_body .table > thead > tr > th[st-sort]:hover,
 #content_body .table > thead > tr > th.tablesorter-headerAsc,
 #content_body .table > thead > tr > th.tablesorter-headerDesc,
 #content_body .table > thead > tr > th.st-sort-ascent,

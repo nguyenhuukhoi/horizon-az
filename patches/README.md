@@ -272,3 +272,15 @@ upstream. Vì vậy còn các hạn chế sau:
   vừa. Project › Instances vừa card ở cả 1200px và 1240px. Bậc ẩn cột của Admin ›
   Instances: dưới 1600px ẩn Image Name; 1200–1439px ẩn thêm Task; 1200–1365px ẩn
   thêm Age. Host co giãn, tên dài bị "…" và có title đầy đủ.
+- **Bảng cuộn trong card tới 1199px**: dưới 1200px (khi bậc ẩn cột chưa áp dụng và
+  sidebar 265px vẫn còn ở 992–1199px), bảng rộng cuộn ngang trong card thay vì làm cả
+  trang cuộn. Menu thao tác của bảng ngắn (1–2 hàng) mà dài hơn card thì cuộn cùng card,
+  như trên điện thoại.
+- **Phạm vi reduced-motion**: `prefers-reduced-motion: reduce` đặt về 0 / `none` các
+  chuyển động đã đi qua token `--mc-motion-*` / `--mc-*-name` (hover, chevron, meter,
+  menu, toast, spinner, skeleton, login). Chưa phủ (giữ chủ ý, để sau): cửa sổ chờ
+  toolbar 1.8s + opacity .2s của bảng Angular, drawer sidebar `left .25s` (≤991px), và
+  CSS/JS kế thừa từ Horizon (backdrop sidebar .3s trong `_sidebar.scss`, progress bar
+  trong `_progress_bars.scss`, `fadeIn`/`fadeOut` của `horizon.messages.js`).
+- **Badge trạng thái** chỉ chuyển màu khi class đổi trên cùng một node; hàng được làm mới
+  bằng AJAX (`replaceWith`) hiện màu mới ngay, không có chuyển tiếp.
