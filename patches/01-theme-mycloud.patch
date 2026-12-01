@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..bed165856
+index 000000000..6a1061bee
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,7946 @@
+@@ -0,0 +1,8037 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -329,17 +329,33 @@ index 000000000..bed165856
 +    }
 +  }
 +
-+  // Group chevron — Font Awesome glyph suppressed; an inline SVG (.mc-cv,
-+  // pointing down) is injected by mycloud-theme.js. The toggle itself never
-+  // turns; the SVG does (R13-01): down when open, right when .collapsed.
++  // Group chevron (R20-02): the Font Awesome glyph is replaced by a CSS mask
++  // on the same ::before (it was an SVG the script inserted after the first
++  // paint). The toggle itself never turns; the chevron does (R13-01): down
++  // when open, right when .collapsed.
 +  .openstack-toggle.fa {
++    display: inline-flex;
++    flex: 0 0 16px;
++    width: 16px;
++    height: 16px;
 +    float: none !important;
 +    margin-left: auto;
 +    color: $mc-sidebar-caption;
 +    opacity: .7;
 +    transform: none !important;
 +
-+    &::before { content: none !important; }
++    &::before {
++      content: "" !important;
++      display: block;
++      width: 16px;
++      height: 16px;
++      background-color: currentColor;
++      -webkit-mask: mc-icon(chevron-down) center / contain no-repeat;
++      mask: mc-icon(chevron-down) center / contain no-repeat;
++      transform: rotate(0deg);
++      transform-origin: center;
++      transition: transform var(--mc-motion-state) $mc-motion-ease;
++    }
 +  }
 +
 +  .collapsed > .openstack-toggle.fa,
@@ -347,13 +363,7 @@ index 000000000..bed165856
 +    transform: none !important;
 +  }
 +
-+  .openstack-toggle .mc-cv {
-+    transform: rotate(0deg);
-+    transform-origin: center;  // A15: also if the node is ever not the original svg
-+    transition: transform var(--mc-motion-state) $mc-motion-ease;
-+  }
-+
-+  a.collapsed .openstack-toggle .mc-cv {
++  a.collapsed .openstack-toggle.fa::before {
 +    transform: rotate(-90deg);
 +  }
 +
@@ -902,6 +912,72 @@ index 000000000..bed165856
 +  color: $mc-on-accent;
 +}
 +
++// R20-04: Django table toolbars are server-rendered, so their create-type
++// buttons (Horizon's fa-plus create glyph, Allocate IP, Launch Instance)
++// get the brand look and the semantic icon from CSS, painted with the first
++// frame (mycloud-theme.js added .mc-create-btn and an SVG 150-250 ms after
++// it). The icon follows the button's target URL like the script did (the
++// deepest panel fragment wins: '/identity/' first, then the table order);
++// a create button with no known fragment keeps a plus. Angular toolbars
++// render client-side and keep the script.
++#content_body .table_actions .btn:has(> .fa-plus),
++#content_body .table_actions .btn[id$="__action_allocate"] {
++  background: $mc-accent;
++  border-color: $mc-accent;
++  color: $mc-on-accent;
++  box-shadow: 0 1px 2px rgba($mc-accent, .25);  // as .mc-create-btn
++
++  &:hover,
++  &:focus {
++    background: $mc-accent-hover;
++    border-color: $mc-accent-hover;
++    color: $mc-on-accent;
++    box-shadow: $mc-elevation-2;
++  }
++
++  &:not(.disabled):not(:disabled):active {
++    box-shadow: inset 0 1px 2px rgba($mc-text, .18);
++  }
++}
++#content_body .table_actions .btn:has(> .fa-plus),
++#content_body .table_actions .btn[id$="__action_allocate"],
++#content_body .table_actions .btn-launch {
++  > .fa {
++    display: none;
++  }
++
++  &::before {
++    content: "";
++    flex: 0 0 14px;
++    width: 14px;
++    height: 14px;
++    background-color: currentColor;
++    -webkit-mask: mc-icon(plus) center / contain no-repeat;
++    mask: mc-icon(plus) center / contain no-repeat;
++  }
++}
++#content_body .table_actions a.btn[href*="/identity/"]:has(> .fa-plus)::before {
++  -webkit-mask-image: mc-icon(folder);
++  mask-image: mc-icon(folder);
++}
++@for $i from 1 through length($mc-path-icons) - 3 {
++  $entry: nth($mc-path-icons, $i);
++  @if nth($entry, 1) != "/identity/" {
++    #content_body .table_actions a.btn[href*="#{nth($entry, 1)}"]:has(> .fa-plus)::before {
++      -webkit-mask-image: mc-icon(nth($entry, 2));
++      mask-image: mc-icon(nth($entry, 2));
++    }
++  }
++}
++#content_body .table_actions .btn[id$="__action_allocate"]::before {
++  -webkit-mask-image: mc-icon(globe);
++  mask-image: mc-icon(globe);
++}
++#content_body .table_actions .btn-launch::before {
++  -webkit-mask-image: mc-icon(server);
++  mask-image: mc-icon(server);
++}
++
 +// Semantic SVG icon added to Create / toolbar buttons (static/dashboard/js/mycloud-theme.js).
 +// Horizon's own icon node stays in the button (the Launch Instance finish icon
 +// carries the Angular spinner binding): hide it while idle, and hide our icon
@@ -1133,6 +1209,26 @@ index 000000000..bed165856
 +// Octavia Load Balancers are shipped as an Angular dashboard plugin. Keep the
 +// real workflow/actions intact and only skin the resource table to match the
 +// mockup.
++// R20-13: the native magic-search bar of the Octavia tables is hidden from
++// the first render, keyed on the resource type Angular renders on
++// hz-resource-table (the body class that used to scope this is set by
++// script); the theme's filter bar (mycloud-theme.js) drives it.
++body.mc-lbaas-page #content_body hz-resource-table .hz-magic-search-bar.mc-lb-native-search,
++#content_body hz-resource-table[resource-type-name^="OS::Octavia::"] .hz-magic-search-bar {
++  position: absolute !important;
++  left: -9999px !important;
++  width: 1px !important;
++  min-width: 1px !important;
++  height: 1px !important;
++  margin: 0 !important;
++  opacity: 0;
++  // A9: out of the Tab order too; the theme filter bar still drives it
++  // with dispatched input/keyup events, which visibility does not block.
++  visibility: hidden;
++  overflow: hidden;
++  pointer-events: none;
++}
++
 +body.mc-lbaas-page {
 +  #content_body hz-resource-panel > div > .breadcrumb {
 +    margin-bottom: 14px;
@@ -1186,21 +1282,6 @@ index 000000000..bed165856
 +    flex: 0 1 300px;
 +    margin-left: auto;
 +    max-width: 390px;
-+  }
-+
-+  #content_body hz-resource-table .hz-magic-search-bar.mc-lb-native-search {
-+    position: absolute !important;
-+    left: -9999px !important;
-+    width: 1px !important;
-+    min-width: 1px !important;
-+    height: 1px !important;
-+    margin: 0 !important;
-+    opacity: 0;
-+    // A9: out of the Tab order too; the theme filter bar still drives it
-+    // with dispatched input/keyup events, which visibility does not block.
-+    visibility: hidden;
-+    overflow: hidden;
-+    pointer-events: none;
 +  }
 +
 +  #content_body hz-resource-table .mc-lb-filterbar {
@@ -2227,31 +2308,44 @@ index 000000000..bed165856
 +}
 +
 +// =====================================================================
-+//  Sidebar — left align + per-panel icons (inline SVG, injected by JS)
++//  Sidebar — left align + per-panel icons (CSS masks, R20-01)
 +// =====================================================================
++// R20-01: the panel icon is a ::before mask chosen from the link's href
++// (the panel URL Horizon renders), so the sidebar is complete on the first
++// paint; mycloud-theme.js used to insert an inline SVG 10-250 ms after it.
++// Same suffix table as the script's PATH_ICONS (first match there = last
++// rule here), anything else (plugins) gets the dot.
 +#sidebar {
 +  .openstack-panel,
 +  .openstack-panel-group,
 +  .openstack-dashboard > a { text-align: left; }
 +
-+  // inline SVG panel icon (injected by the _sidebar.html script)
 +  a.openstack-panel {
 +    display: flex;
 +    align-items: center;
 +  }
 +
-+  .mc-nav-ic {
++  a.openstack-panel::before {
++    content: "";
++    flex: 0 0 16px;
 +    width: 16px;
 +    height: 16px;
-+    flex-shrink: 0;
 +    margin-right: 9px;
++    background-color: currentColor;
 +    opacity: .9;
++    -webkit-mask: mc-icon(dot) center / contain no-repeat;
++    mask: mc-icon(dot) center / contain no-repeat;
 +  }
-+  .mc-cv {
-+    width: 16px;
-+    height: 16px;
++  a.openstack-panel.active::before { opacity: 1; }
++
++  // the script takes the first suffix match, CSS the last rule: walk backwards
++  @for $i from length($mc-path-icons) through 1 {
++    $entry: nth($mc-path-icons, $i);
++    a.openstack-panel[href$="#{nth($entry, 1)}"]::before {
++      -webkit-mask-image: mc-icon(nth($entry, 2));
++      mask-image: mc-icon(nth($entry, 2));
++    }
 +  }
-+  a.openstack-panel.active .mc-nav-ic { opacity: 1; }
 +}
 +
 +// =====================================================================
@@ -2282,6 +2376,14 @@ index 000000000..bed165856
 +  background: $mc-surface-2;
 +  border-bottom-left-radius: $mc-radius-card;
 +  border-bottom-right-radius: $mc-radius-card;
++}
++
++// R20-10: keep the page scrollbar's gutter at all times, so the content
++// width does not change when a streamed page grows past the viewport (or a
++// modal hides the scrollbar): cards and tables were 15px narrower from the
++// moment the scrollbar appeared (1047 -> 1032 px at 1366).
++html {
++  scrollbar-gutter: stable;
 +}
 +
 +body.modal-open {
@@ -3903,17 +4005,6 @@ index 000000000..bed165856
 +// Icon scale: navigation icons are 16px; every icon rendered inside a button
 +// is 14px, except the 16px user-menu icon of the Sign Out row (B3).
 +// Brand/logo and non-button status graphics remain unchanged.
-+#sidebar a.openstack-panel .mc-nav-ic,
-+#sidebar .openstack-toggle .mc-cv {
-+  width: 16px !important;
-+  height: 16px !important;
-+  min-width: 16px !important;
-+  max-width: 16px !important;
-+  min-height: 16px !important;
-+  max-height: 16px !important;
-+  flex: 0 0 16px !important;
-+}
-+
 +.btn > svg:not(.mc-menu-ic),
 +.btn .mc-act-ic,
 +.btn .mc-btn-ic,
@@ -6372,21 +6463,20 @@ index 000000000..bed165856
 +  }
 +
 +  // Show/hide password button added by static/dashboard/js/mycloud-theme.js; it replaces
-+  // Horizon's non-focusable .password-icon only when it is present. The
-+  // field's value wrapper only holds the input (errors follow it), so 50%
-+  // is the middle of the input.
-+  form.mc-has-eye {
-+    .form-group > div {
-+      position: relative;
-+    }
++  // Horizon's non-focusable .password-icon. R20-14: the room for it is
++  // reserved here from the first paint (the field does not narrow when the
++  // script runs) and the button fades in. The field's value wrapper only
++  // holds the input (errors follow it), so 50% is the middle of the input.
++  .form-group > div {
++    position: relative;
++  }
 +
-+    .password-icon {
-+      display: none;
-+    }
++  .password-icon {
++    display: none;
++  }
 +
-+    input.mc-pw {
-+      padding-right: 44px;
-+    }
++  #id_password {
++    padding-right: 44px;
 +  }
 +
 +  .mc-eye {
@@ -6407,6 +6497,7 @@ index 000000000..bed165856
 +    cursor: pointer;
 +    transition: color var(--mc-motion-fast) $mc-motion-ease,
 +                background-color var(--mc-motion-fast) $mc-motion-ease;
++    animation: mc-fade-in var(--mc-motion-enter) $mc-motion-ease;
 +
 +    &:hover {
 +      color: $mc-accent;
@@ -7952,10 +8043,10 @@ index 000000000..bed165856
 +}
 diff --git a/openstack_dashboard/themes/mycloud/static/_variables.scss b/openstack_dashboard/themes/mycloud/static/_variables.scss
 new file mode 100644
-index 000000000..a5c6afedb
+index 000000000..3b9418e1a
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_variables.scss
-@@ -0,0 +1,344 @@
+@@ -0,0 +1,440 @@
 +//
 +// MyCloud theme — design tokens + Bootstrap variable overrides
 +// Style: "Clean Corporate + Dark Sidebar", blue accent.
@@ -8118,6 +8209,102 @@ index 000000000..a5c6afedb
 +$mc-section-gap:   16px;
 +$mc-content-pad-x: 26px;
 +$mc-content-pad-y: 22px;
++
++// ----- Icons (R20-01 / R20-02 / R20-04) -----
++// Lucide stroke paths, the same set mycloud-theme.js keeps in u.ICONS for the
++// client-rendered (Angular) controls. Drawn by CSS as masks (mc-icon()) so the
++// sidebar and the Django toolbar are painted complete on the first frame.
++$mc-icons: (
++  "server": "<rect width='20' height='8' x='2' y='2' rx='2' ry='2'/> <rect width='20' height='8' x='2' y='14' rx='2' ry='2'/> <line x1='6' x2='6.01' y1='6' y2='6'/> <line x1='6' x2='6.01' y1='18' y2='18'/>",
++  "server-cog": "<path d='m10.852 14.772-.383.923'/> <path d='M13.148 14.772a3 3 0 1 0-2.296-5.544l-.383-.923'/> <path d='m13.148 9.228.383-.923'/> <path d='m13.53 15.696-.382-.924a3 3 0 1 1-2.296-5.544'/> <path d='m14.772 10.852.923-.383'/> <path d='m14.772 13.148.923.383'/> <path d='M4.5 10H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-.5'/> <path d='M4.5 14H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2h-.5'/> <path d='M6 18h.01'/> <path d='M6 6h.01'/> <path d='m9.228 10.852-.923-.383'/> <path d='m9.228 13.148-.923.383'/>",
++  "image": "<rect width='18' height='18' x='3' y='3' rx='2' ry='2'/> <circle cx='9' cy='9' r='2'/> <path d='m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21'/>",
++  "key-round": "<path d='M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z'/> <circle cx='16.5' cy='7.5' r='.5' fill='black'/>",
++  "boxes": "<path d='M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3-4.03 2.42Z'/> <path d='m7 16.5-4.74-2.85'/> <path d='m7 16.5 5-3'/> <path d='M7 16.5v5.17'/> <path d='M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5l-5 3Z'/> <path d='m17 16.5-5-3'/> <path d='m17 16.5 4.74-2.85'/> <path d='M17 16.5v5.17'/> <path d='M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0l-3 1.8Z'/> <path d='M12 8 7.26 5.15'/> <path d='m12 8 4.74-2.85'/> <path d='M12 13.5V8'/>",
++  "layers": "<path d='M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z'/> <path d='M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12'/> <path d='M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17'/>",
++  "library-big": "<rect width='8' height='18' x='3' y='3' rx='1'/> <path d='M7 3v18'/> <path d='M20.4 18.9c.2.5-.1 1.1-.6 1.3l-1.9.7c-.5.2-1.1-.1-1.3-.6L11.1 5.1c-.2-.5.1-1.1.6-1.3l1.9-.7c.5-.2 1.1.1 1.3.6Z'/>",
++  "tags": "<path d='M13.172 2a2 2 0 0 1 1.414.586l6.71 6.71a2.4 2.4 0 0 1 0 3.408l-4.592 4.592a2.4 2.4 0 0 1-3.408 0l-6.71-6.71A2 2 0 0 1 6 9.172V3a1 1 0 0 1 1-1z'/> <path d='M2 7v6.172a2 2 0 0 0 .586 1.414l6.71 6.71a2.4 2.4 0 0 0 3.191.193'/> <circle cx='10.5' cy='6.5' r='.5' fill='black'/>",
++  "code-xml": "<path d='m18 16 4-4-4-4'/> <path d='m6 8-4 4 4 4'/> <path d='m14.5 4-5 16'/>",
++  "database": "<ellipse cx='12' cy='5' rx='9' ry='3'/> <path d='M3 5V19A9 3 0 0 0 21 19V5'/> <path d='M3 12A9 3 0 0 0 21 12'/>",
++  "tag": "<path d='M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z'/> <circle cx='7.5' cy='7.5' r='.5' fill='black'/>",
++  "camera": "<path d='M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z'/> <circle cx='12' cy='13' r='3'/>",
++  "archive": "<rect width='20' height='5' x='2' y='3' rx='1'/> <path d='M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8'/> <path d='M10 12h4'/>",
++  "waypoints": "<path d='m10.586 5.414-5.172 5.172'/> <path d='m18.586 13.414-5.172 5.172'/> <path d='M6 12h12'/> <circle cx='12' cy='20' r='2'/> <circle cx='12' cy='4' r='2'/> <circle cx='20' cy='12' r='2'/> <circle cx='4' cy='12' r='2'/>",
++  "scale": "<path d='M12 3v18'/> <path d='m19 8 3 8a5 5 0 0 1-6 0zV7'/> <path d='M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1'/> <path d='m5 8 3 8a5 5 0 0 1-6 0zV7'/> <path d='M7 21h10'/>",
++  "network": "<rect x='16' y='16' width='6' height='6' rx='1'/> <rect x='2' y='16' width='6' height='6' rx='1'/> <rect x='9' y='2' width='6' height='6' rx='1'/> <path d='M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3'/> <path d='M12 12V8'/>",
++  "router": "<rect width='20' height='8' x='2' y='14' rx='2'/> <path d='M6.01 18H6'/> <path d='M10.01 18H10'/> <path d='M15 10v4'/> <path d='M17.84 7.17a4 4 0 0 0-5.66 0'/> <path d='M20.66 4.34a8 8 0 0 0-11.31 0'/>",
++  "shield": "<path d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/>",
++  "shield-check": "<path d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/> <path d='m9 12 2 2 4-4'/>",
++  "shield-plus": "<path d='M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'/> <path d='M9 12h6'/> <path d='M12 9v6'/>",
++  "fingerprint": "<path d='M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4'/> <path d='M14 13.12c0 2.38 0 6.38-1 8.88'/> <path d='M17.29 21.02c.12-.6.43-2.3.5-3.02'/> <path d='M2 12a10 10 0 0 1 18-6'/> <path d='M2 16h.01'/> <path d='M21.8 16c.2-2 .131-5.354 0-6'/> <path d='M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2'/> <path d='M8.65 22c.21-.66.45-1.32.57-2'/> <path d='M9 6.8a6 6 0 0 1 9 5.2v2'/>",
++  "globe": "<circle cx='12' cy='12' r='10'/> <path d='M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20'/> <path d='M2 12h20'/>",
++  "building-2": "<path d='M10 12h4'/> <path d='M10 8h4'/> <path d='M14 21v-3a2 2 0 0 0-4 0v3'/> <path d='M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2'/> <path d='M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16'/>",
++  "cable": "<path d='M17 19a1 1 0 0 1-1-1v-2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2a1 1 0 0 1-1 1z'/> <path d='M17 21v-2'/> <path d='M19 14V6.5a1 1 0 0 0-7 0v11a1 1 0 0 1-7 0V10'/> <path d='M21 21v-2'/> <path d='M3 5V3'/> <path d='M4 10a2 2 0 0 1-2-2V6a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2a2 2 0 0 1-2 2z'/> <path d='M7 5V3'/>",
++  "gauge": "<path d='m12 14 4-4'/> <path d='M3.34 19a10 10 0 1 1 17.32 0'/>",
++  "forward": "<path d='m15 17 5-5-5-5'/> <path d='M4 18v-2a4 4 0 0 1 4-4h12'/>",
++  "git-compare": "<circle cx='18' cy='18' r='3'/> <circle cx='6' cy='6' r='3'/> <path d='M13 6h3a2 2 0 0 1 2 2v7'/> <path d='M11 18H8a2 2 0 0 1-2-2V9'/>",
++  "package": "<path d='M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z'/> <path d='M12 22V12'/> <polyline points='3.29 7 12 12 20.71 7'/> <path d='m7.5 4.27 9 5.15'/>",
++  "cpu": "<path d='M12 20v2'/> <path d='M12 2v2'/> <path d='M17 20v2'/> <path d='M17 2v2'/> <path d='M2 12h2'/> <path d='M2 17h2'/> <path d='M2 7h2'/> <path d='M20 12h2'/> <path d='M20 17h2'/> <path d='M20 7h2'/> <path d='M7 20v2'/> <path d='M7 2v2'/> <rect x='4' y='4' width='16' height='16' rx='2'/> <rect x='8' y='8' width='8' height='8' rx='1'/>",
++  "sliders-horizontal": "<path d='M10 5H3'/> <path d='M12 19H3'/> <path d='M14 3v4'/> <path d='M16 17v4'/> <path d='M21 12h-9'/> <path d='M21 19h-5'/> <path d='M21 5h-7'/> <path d='M8 10v4'/> <path d='M8 12H3'/>",
++  "folder": "<path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/>",
++  "user": "<path d='M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2'/> <circle cx='12' cy='7' r='4'/>",
++  "users": "<path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/> <path d='M16 3.128a4 4 0 0 1 0 7.744'/> <path d='M22 21v-2a4 4 0 0 0-3-3.87'/> <circle cx='9' cy='7' r='4'/>",
++  "award": "<path d='m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526'/> <circle cx='12' cy='8' r='6'/>",
++  "id-card": "<path d='M16 10h2'/> <path d='M16 14h2'/> <path d='M6.17 15a3 3 0 0 1 5.66 0'/> <circle cx='9' cy='11' r='2'/> <rect x='2' y='5' width='20' height='14' rx='2'/>",
++  "dash": "<rect x='3' y='3' width='7' height='7' rx='1.5'/><rect x='14' y='3' width='7' height='7' rx='1.5'/><rect x='3' y='14' width='7' height='7' rx='1.5'/><rect x='14' y='14' width='7' height='7' rx='1.5'/>",
++  "info": "<circle cx='12' cy='12' r='9'/><path d='M12 11v5M12 7.5h.01'/>",
++  "plus": "<path d='M5 12h14'/> <path d='M12 5v14'/>",
++  "dot": "<circle cx='12' cy='12' r='3.4'/>",
++  "chevron-down": "<path d='M6 9l6 6 6-6'/>"
++);
++// Panel URL fragment -> icon, same order as PATH_ICONS in mycloud-theme.js; the
++// last three are dashboard roots (sidebar links only).
++$mc-path-icons: (
++  ("/instances/", "server"),
++  ("/hypervisors/", "server-cog"),
++  ("/images/", "image"),
++  ("/key_pairs/", "key-round"),
++  ("/server_groups/", "boxes"),
++  ("/aggregates/", "layers"),
++  ("/volume_groups/", "library-big"),
++  ("/group_types/", "tags"),
++  ("/api_access/", "code-xml"),
++  ("/volumes/", "database"),
++  ("/volume_types/", "tag"),
++  ("/snapshots/", "camera"),
++  ("/backups/", "archive"),
++  ("/vg_snapshots/", "camera"),
++  ("/network_topology/", "waypoints"),
++  ("/load_balancer/", "scale"),
++  ("/networks/", "network"),
++  ("/routers/", "router"),
++  ("/security_groups/", "shield"),
++  ("/rbac_policies/", "shield-check"),
++  ("/identity_providers/", "fingerprint"),
++  ("/floating_ips/", "globe"),
++  ("/domains/", "building-2"),
++  ("/trunks/", "cable"),
++  ("/network_qos/", "gauge"),
++  ("/floating_ip_portforwardings/", "forward"),
++  ("/mappings/", "git-compare"),
++  ("/containers/", "package"),
++  ("/flavors/", "cpu"),
++  ("/defaults/", "sliders-horizontal"),
++  ("/metadata_defs/", "tags"),
++  ("/info/", "info"),
++  ("/projects/", "folder"),
++  ("/identity/", "folder"),
++  ("/users/", "user"),
++  ("/groups/", "users"),
++  ("/roles/", "award"),
++  ("/application_credentials/", "key-round"),
++  ("/credentials/", "id-card"),
++  ("/overview/", "dash"),
++  ("/project/", "dash"),
++  ("/admin/", "dash")
++);
++@function mc-icon($key) {
++  @return url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'>#{map-get($mc-icons, $key)}</svg>");
++}
 +
 +// =====================================================================
 +//  Bootstrap mapping — .btn-*, .label, .alert, .form-control, .table,
@@ -12190,12 +12377,95 @@ index 000000000..6fc03853d
 +  <path d="M13.6 30.5a6 6 0 0 1-.8-11.9 8 8 0 0 1 15.4-2.3 5.6 5.6 0 0 1 .9 11.2c-.3 0-.6.1-.9.1H13.6z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
 +  <text x="50" y="29.5" font-family="Inter, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif" font-size="21" font-weight="700" fill="#0f172a">MyCloud</text>
 +</svg>
+diff --git a/openstack_dashboard/themes/mycloud/templates/admin/backups/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/admin/backups/_detail_overview.html
+new file mode 100644
+index 000000000..a36d956cc
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/admin/backups/_detail_overview.html
+@@ -0,0 +1,77 @@
++{% load i18n sizeformat parse_date %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Backups" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd class="word-wrap">{{ backup.name|default:_("-") }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ backup.id }}</dd>
++      {% if backup.description %}
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ backup.description }}</dd>
++      {% endif %}
++      <dt>{% trans "Project ID" %}</dt>
++      <dd>{{ backup.project_id|default:_("-") }}</dd>
++      <dt>{% trans "Status" %}</dt>
++      <dd>{{ backup.status|capfirst }}</dd>
++      {% if backup.status == 'error' %}
++      <dt>{%trans "Fail reason"%}</dt>
++      <dd>{{ backup.fail_reason }} <dd>
++      {% endif %}
++      <dt>{% trans "Availability Zone" %}</dt>
++      <dd>{{ backup.availability_zone }}</dd>
++      {% if volume %}
++      <dt>{% trans "Volume" %}</dt>
++      <dd>
++        <a href="{% url 'horizon:admin:volumes:detail' backup.volume_id %}">
++          {{ volume.name }}
++        </a>
++      </dd>
++      {% endif %}
++      {% if backup.snapshot_id %}
++      <dt>{% trans "Snapshot" %}</dt>
++      {% if snapshot %}
++      <dd>
++       <a href="{% url 'horizon:admin:snapshots:detail' backup.snapshot_id %}">
++          {{ snapshot.name }}
++       </a>
++      </dd>
++      {% elif backup.snapshot_id %}
++      <dd>
++      {{ backup.snapshot_id }}
++      {% endif %}
++      </dd>
++      {% endif %}
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Specs" %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Size" %}</dt>
++      <dd>{{ backup.size }} {% trans "GB" %}</dd>
++      <dt>{% trans "Created" %}</dt>
++      <dd>{{ backup.created_at|parse_date }}</dd>
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Metadata" %}</h4>
++    <dl class="dl-horizontal">
++    {% if backup.metadata.items %}
++        {% for key, value in backup.metadata.items %}
++            <dt>{{ key }}</dt>
++            <dd>{{ value }}</dd>
++        {% endfor %}
++    {% else %}
++        <dd>{% trans "None" %}</dd>
++    {% endif %}
++    </dl>
++  </section>
++</div>
 diff --git a/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html b/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html
 new file mode 100644
-index 000000000..1e1f3b5d7
+index 000000000..387ae73fd
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/admin/hypervisors/index.html
-@@ -0,0 +1,105 @@
+@@ -0,0 +1,109 @@
 +{% extends 'base.html' %}
 +{% load i18n horizon humanize sizeformat mycloud_filters %}
 +
@@ -12221,15 +12491,19 @@ index 000000000..1e1f3b5d7
 +    after tab_group.render, once the Hypervisor table data is loaded.
 +  {% endcomment %}
 +  {% mycloud_hv_data stats providers as mc_hv_totals %}
-+  {% widthratio stats.vcpus_used stats.vcpus 100 as vcpu_pct %}
-+  {% widthratio stats.memory_mb_used stats.memory_mb 100 as ram_pct %}
++  {% comment %}
++    R20-12: the vCPU / RAM cards and the host card's "N up · M down" are
++    rendered as the theme script used to redraw them after the first paint
++    (committed Placement capacity when known, else physical and neutral).
++  {% endcomment %}
++  {% mycloud_hv_cards stats providers tab_group as mc_cards %}
 +  {% widthratio stats.local_gb_used stats.local_gb 100 as disk_pct %}
 +  <div class="quota-dynamic mc-key-stats mc-hv-stats">
 +    <div class="mc-stat-grid">
 +      <div class="mc-stat mc-stat--key">
 +        <div class="mc-stat-top">
 +          <span class="mc-stat-ic mc-ic-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/> <rect width="20" height="8" x="2" y="14" rx="2" ry="2"/> <line x1="6" x2="6.01" y1="6" y2="6"/> <line x1="6" x2="6.01" y1="18" y2="18"/></svg></span>
-+          <span class="mc-trend is-ok" id="mc-hv-host-trend">{{ stats.count|default:0|intcomma }} {% trans "Hosts" %}</span>
++          <span class="mc-trend is-ok" id="mc-hv-host-trend">{% if mc_cards.hosts %}{{ mc_cards.hosts }}{% else %}{{ stats.count|default:0|intcomma }} {% trans "Hosts" %}{% endif %}</span>
 +        </div>
 +        <div class="mc-stat-num">{{ stats.count|default:0|intcomma }}</div>
 +        <div class="mc-stat-label">{% trans "Hypervisors" %}</div>
@@ -12237,18 +12511,18 @@ index 000000000..1e1f3b5d7
 +      <div class="mc-stat mc-stat--key">
 +        <div class="mc-stat-top">
 +          <span class="mc-stat-ic mc-ic-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20v2"/> <path d="M12 2v2"/> <path d="M17 20v2"/> <path d="M17 2v2"/> <path d="M2 12h2"/> <path d="M2 17h2"/> <path d="M2 7h2"/> <path d="M20 12h2"/> <path d="M20 17h2"/> <path d="M20 7h2"/> <path d="M7 20v2"/> <path d="M7 2v2"/> <rect x="4" y="4" width="16" height="16" rx="2"/> <rect x="8" y="8" width="8" height="8" rx="1"/></svg></span>
-+          <span class="mc-trend is-ok" id="mc-hv-vcpu-pct">{{ vcpu_pct|default:0 }}%</span>
++          <span class="mc-trend{% if mc_cards.vcpu.cls %} {{ mc_cards.vcpu.cls }}{% endif %}" id="mc-hv-vcpu-pct">{{ mc_cards.vcpu.trend }}</span>
 +        </div>
-+        <div class="mc-stat-num" id="mc-hv-vcpu-used">{{ stats.vcpus_used|default:0|intcomma }}</div>
-+        <div class="mc-stat-label">{% trans "vCPUs" %} / <span id="mc-hv-vcpu-total">{{ stats.vcpus|default:0|intcomma }}</span></div>
++        <div class="mc-stat-num" id="mc-hv-vcpu-used">{{ mc_cards.vcpu.used }}</div>
++        <div class="mc-stat-label">{% trans "vCPUs" %} / <span id="mc-hv-vcpu-total">{{ mc_cards.vcpu.total }}</span></div>
 +      </div>
 +      <div class="mc-stat mc-stat--key">
 +        <div class="mc-stat-top">
 +          <span class="mc-stat-ic mc-ic-3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12v-2"/> <path d="M12 18v-2"/> <path d="M16 12v-2"/> <path d="M16 18v-2"/> <path d="M2 11h1.5"/> <path d="M20 18v-2"/> <path d="M20.5 11H22"/> <path d="M4 18v-2"/> <path d="M8 12v-2"/> <path d="M8 18v-2"/> <rect x="2" y="6" width="20" height="10" rx="2"/></svg></span>
-+          <span class="mc-trend is-ok" id="mc-hv-ram-pct">{{ ram_pct|default:0 }}%</span>
++          <span class="mc-trend{% if mc_cards.ram.cls %} {{ mc_cards.ram.cls }}{% endif %}" id="mc-hv-ram-pct">{{ mc_cards.ram.trend }}</span>
 +        </div>
-+        <div class="mc-stat-num" id="mc-hv-ram-used">{{ stats.memory_mb_used|default:0|mb_float_format }}</div>
-+        <div class="mc-stat-label">{% trans "RAM" %} / <span id="mc-hv-ram-total">{{ stats.memory_mb|default:0|mb_float_format }}</span></div>
++        <div class="mc-stat-num" id="mc-hv-ram-used">{{ mc_cards.ram.used }}</div>
++        <div class="mc-stat-label">{% trans "RAM" %} / <span id="mc-hv-ram-total">{{ mc_cards.ram.total }}</span></div>
 +      </div>
 +      <div class="mc-stat mc-stat--key">
 +        <div class="mc-stat-top">
@@ -12281,7 +12555,7 @@ index 000000000..1e1f3b5d7
 +  </div>
 +
 +  <div class="mc-hv-tabs-shell">
-+    {{ tab_group.render }}
++    {% mycloud_hv_prime tab_group providers %}{{ tab_group.render }}
 +  </div>
 +  <ul class="mc-hv-legend" aria-label="{% trans "Meter colours" %}">
 +    <li><i class="is-ok"></i>{% trans "Under 75% used" %}</li>
@@ -12301,6 +12575,365 @@ index 000000000..1e1f3b5d7
 +  {{ mc_hv.prov|json_script:"mc-hv-prov" }}
 +  {{ mc_hv.hv|json_script:"mc-hv-list" }}
 +{% endblock %}
+diff --git a/openstack_dashboard/themes/mycloud/templates/admin/metadata_defs/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/admin/metadata_defs/_detail_overview.html
+new file mode 100644
+index 000000000..fefd3c18e
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/admin/metadata_defs/_detail_overview.html
+@@ -0,0 +1,50 @@
++{% load i18n sizeformat %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Metadata Definitions" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Display Name" %}</dt>
++      <dd>{{ namespace.display_name|default:_("None") }}</dd>
++      <dt>{% trans "Namespace" %}</dt>
++      <dd>{{ namespace.namespace|default:_("None") }}</dd>
++      {% if namespace.description %}
++        <dt>{% trans "Description" %}</dt>
++        <dd>{{ namespace.description }}</dd>
++      {% endif %}
++      <dt>{% trans "Public" %}</dt>
++      <dd>{{ namespace.public|yesno|capfirst }}</dd>
++      <dt>{% trans "Protected" %}</dt>
++      <dd>{{ namespace.protected|yesno|capfirst }}</dd>
++      <dt>{% trans "Created" %}</dt>
++      <dd>{{ namespace.created_at|parse_isotime|default:_("Unknown") }}</dd>
++      <dt>{% trans "Updated" %}</dt>
++      <dd>{{ namespace.updated_at|parse_isotime|default:_("Never updated") }}</dd>
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Associated Resource Types" %}</h4>
++    <dl class="dl-horizontal">
++      {% with default_item_value="<em>"|add:_("None")|add:"</em>" %}
++        {% for resource_type in namespace.resource_type_associations %}
++          <dt>{{ resource_type.name }}</dt>
++          <dd>
++            <li>{% trans "Prefix: " %}
++              {{ resource_type.prefix|default:default_item_value }}
++            </li>
++            <li>{% trans "Properties Target: " %}
++              {{ resource_type.properties_target|default:default_item_value }}
++            </li>
++          </dd>
++        {% empty %}
++          <em>{% trans "No associations defined." %}</em>
++        {% endfor %}
++      {% endwith %}
++    </dl>
++  </section>
++</div>
+diff --git a/openstack_dashboard/themes/mycloud/templates/admin/rbac_policies/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/admin/rbac_policies/_detail_overview.html
+new file mode 100644
+index 000000000..6ded25970
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/admin/rbac_policies/_detail_overview.html
+@@ -0,0 +1,25 @@
++{% load i18n sizeformat %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="info detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "RBAC Policies" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt title="{% trans 'ID' %}">{% trans "ID" %}</dt>
++      <dd>{{ rbac_policy.id|default:_("None") }}</dd>
++      <dt title="{% trans 'Project ID' %}">{% trans "Project ID" %}</dt>
++      <dd>{{ rbac_policy.project_id|default:_("-") }}</dd>
++      <dt title="{% trans 'Object Type' %}">{% trans "Object Type" %}</dt>
++      <dd>{{ rbac_policy.object_type|default:_("Unknown") }}</dd>
++      <dt title="{% trans 'Object ID' %}">{% trans "Object ID" %}</dt>
++      <dd>{{ rbac_policy.object_id|default:_("Unknown") }}</dd>
++      <dt title="{% trans 'Action' %}">{% trans "Action" %}</dt>
++      <dd>{{ rbac_policy.action|default:_("Unknown") }}</dd>
++      <dt title="{% trans 'Target Project' %}">{% trans "Target Project" %}</dt>
++      <dd>{{ rbac_policy.target_tenant|default:_("None") }}</dd>
++    </dl>
++  </section>
++</div>
+diff --git a/openstack_dashboard/themes/mycloud/templates/admin/vg_snapshots/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/admin/vg_snapshots/_detail_overview.html
+new file mode 100644
+index 000000000..a48fded33
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/admin/vg_snapshots/_detail_overview.html
+@@ -0,0 +1,61 @@
++{% load i18n sizeformat parse_date %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Group Snapshots" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd data-display="{{ vg_snapshot.name|default:vg_snapshot.id }}">{{ vg_snapshot.name }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ vg_snapshot.id }}</dd>
++      {% if vg_snapshot.description %}
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ vg_snapshot.description }}</dd>
++      {% endif %}
++      <dt>{% trans "Project ID" %}</dt>
++      <dd>{{ vg_snapshot.project_id|default:_("-") }}</dd>
++      <dt>{% trans "Status" %}</dt>
++      <dd>{{ vg_snapshot.status|capfirst }}</dd>
++      <dt>{% trans "Group" %}</dt>
++      <dd>
++        <a href="{% url 'horizon:admin:volume_groups:detail' vg_snapshot.group_id %}">
++          {% if vg_snapshot.vg_name %}
++            {{ vg_snapshot.vg_name }}
++          {% else %}
++            {{ vg_snapshot.group_id }}
++          {% endif %}
++        </a>
++      </dd>
++      <dt>{% trans "Group Type" %}</dt>
++      <dd>{{ vg_snapshot.group_type_id }}</dd>
++      <dt>{% trans "Created" %}</dt>
++      <dd>{{ vg_snapshot.created_at|parse_isotime }}</dd>
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Snapshot Volume Types" %}</h4>
++    <dl class="dl-horizontal">
++    {% for vol_type_names in vg_snapshot.volume_type_names %}
++      <dd>{{ vol_type_names }}</dd>
++    {% endfor %}
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Snapshot Volumes" %}</h4>
++    <dl class="dl-horizontal">
++    {% for vol_names in vg_snapshot.volume_names %}
++      <dd>{{ vol_names }}</dd>
++    {% empty %}
++      <dd>
++        <em>{% trans "No assigned volumes" %}</em>
++      </dd>
++    {% endfor %}
++    </dl>
++  </section>
++</div>
+diff --git a/openstack_dashboard/themes/mycloud/templates/admin/volume_groups/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/admin/volume_groups/_detail_overview.html
+new file mode 100644
+index 000000000..e6dc19206
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/admin/volume_groups/_detail_overview.html
+@@ -0,0 +1,53 @@
++{% load i18n sizeformat parse_date %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Groups" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd class="word-wrap">{{ group.name|default:_("-") }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ group.id }}</dd>
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ group.description|default:_("-") }}</dd>
++      <dt>{% trans "Project ID" %}</dt>
++      <dd>{{ group.project_id|default:_("-") }}</dd>
++      <dt>{% trans "Status" %}</dt>
++      <dd>{{ group.status|capfirst }}</dd>
++      <dt>{% trans "Availability Zone" %}</dt>
++      <dd>{{ group.availability_zone }}</dd>
++      <dt>{% trans "Group Type" %}</dt>
++      <dd>{{ group.group_type }}</dd>
++      <dt>{% trans "Created" %}</dt>
++      <dd>{{ group.created_at|parse_isotime }}</dd>
++      <dt>{% trans "Replication Status" %}</dt>
++      <dd>{{ group.replication_status }}</dd>
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Volume Types" %}</h4>
++    <dl class="dl-horizontal">
++    {% for vol_type_name in group.volume_type_names %}
++      <dd>{{ vol_type_name }}</dd>
++    {% endfor %}
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Volumes" %}</h4>
++    <dl class="dl-horizontal">
++    {% for vol in group.volume_names %}
++      <dd><a href="{% url 'horizon:admin:volumes:detail' vol.id %}">{{ vol.name }}</a></dd>
++    {% empty %}
++      <dd>
++        <em>{% trans "No assigned volumes" %}</em>
++      </dd>
++    {% endfor %}
++    </dl>
++  </section>
++</div>
+diff --git a/openstack_dashboard/themes/mycloud/templates/admin/volumes/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/admin/volumes/_detail_overview.html
+new file mode 100644
+index 000000000..849570ed0
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/admin/volumes/_detail_overview.html
+@@ -0,0 +1,140 @@
++{% load i18n sizeformat %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++{% load horizon %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Volumes" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd data-display="{{ volume.name|default:volume.id }}" class="word-wrap">{{ volume.name }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ volume.id }}</dd>
++      {% if volume.description %}
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ volume.description }}</dd>
++      {% endif %}
++      <dt>{% trans "Project ID" %}</dt>
++      <dd>{{ volume.tenant_id|default:_("-") }}</dd>
++      <dt>{% trans "Status" %}</dt>
++      <dd>{{ volume.status_label|capfirst }}</dd>
++      <dt>{% trans "Group" %}</dt>
++      {% if group %}
++      <dd><a href="{% url 'horizon:admin:volume_groups:detail' volume.group_id %}">{{ group.name_or_id }}</a></dd>
++      {% else %}
++      <dd>{% trans "-" %}</dd>
++      {% endif %}
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Specs" %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Size" %}</dt>
++      <dd>{{ volume.size }} {% trans "GiB" %}</dd>
++      {% if volume.volume_type %}
++      <dt>{% trans "Type" %}</dt>
++      <dd>{{ volume.volume_type }}</dd>
++      {% endif %}
++      {% if volume.availabilty_zone %}
++      <dt>{% trans "Availability zone" %}</dt>
++      <dd>{{ volume.availability_zone }}</dd>
++      {% endif %}
++      <dt>{% trans "Bootable" %}</dt>
++      <dd>{{ volume.is_bootable|yesno|capfirst }}</dd>
++      <dt>{% trans "Encrypted" %}</dt>
++      {% if volume.encrypted %}
++      <dd><a href="{% url detail_url.encryption volume.id %}">{% trans "Yes" %}</a></dd>
++      {% else %}
++      <dd>{% trans "No" %}</dd>
++      {% endif %}
++      <dt>{% trans "Created" context "Created time" %}</dt>
++      <dd>{{ volume.created_at|parse_isotime|default:_("Not Available") }}</dd>
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Attachments" %}</h4>
++    <dl class="dl-horizontal">
++    {% for attachment in volume.attachments %}
++      <dt>{% trans "Attached To" %}</dt>
++      <dd class="word-wrap">
++        {% url detail_url.instance attachment.server_id as instance_url %}
++        {% blocktrans trimmed with instance_name=attachment.instance.name device=attachment.device %}
++        <a href="{{ instance_url }}">{{ instance_name }}</a> on {{ device }}
++        {% endblocktrans %}
++      </dd>
++    {% empty %}
++      <dt>{% trans "Attached To" %}</dt>
++      <dd><em>{% trans "Not attached" %}</em></dd>
++    {% endfor %}
++    </dl>
++  </section>
++
++{% if volume.volume_image_metadata %}
++  <section class="mc-instance-card">
++    <h4>{% trans "Volume Source" %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Image" %}</dt>
++      <dd class="word-wrap">
++        {% url detail_url.image volume.volume_image_metadata.image_id as image_url %}
++        <a href="{{ image_url }}">{{ volume.volume_image_metadata.image_name }}</a>
++      </dd>
++    </dl>
++  </section>
++{% endif %}
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Metadata" %}</h4>
++    <dl class="dl-horizontal">
++    {% if volume.metadata.items %}
++        {% for key, value in volume.metadata.items %}
++            <dt>{{ key }}</dt>
++            <dd>{{ value }}</dd>
++        {% endfor %}
++    {% else %}
++        <dd>{% trans "None" %}</dd>
++    {% endif %}
++    </dl>
++  </section>
++
++{% if volume.transfer %}
++  <section class="mc-instance-card">
++    <h4>{% trans "Volume Transfer" %}</h4>
++    <dl>
++        <dt>{% trans "ID" %}</dt>
++        <dd>{{ volume.transfer.id }}</dd>
++    </dl>
++    <dl>
++        <dt>{% trans "Name" %}</dt>
++        <dd class="word-wrap">{{ volume.transfer.name }}</dd>
++    </dl>
++    <dl>
++        <dt>{% trans "Created" context "Created time" %}</dt>
++        <dd>{{ volume.transfer.created_at|parse_isotime|default:_("Not Available") }}</dd>
++    </dl>
++  </section>
++{% endif %}
++
++{% if volume.messages %}
++  <section class="mc-instance-card">
++    <h4>{% trans "Messages" %}</h4>
++    <div>
++    {% for m in volume.messages %}
++      <div class="alert
++        {% if m.message_level == 'ERROR' %}alert-danger
++        {% elif m.message_level == 'WARNING' %}alert-warning
++        {% elif m.message_level == 'INFO' %}alert-info
++        {% else %}alert-success
++        {% endif %}
++      ">
++        {{ m.user_message }}
++      </div>
++    {% endfor %}
++    </div>
++  </section>
++{% endif %}
++</div>
 diff --git a/openstack_dashboard/themes/mycloud/templates/auth/_login_form.html b/openstack_dashboard/themes/mycloud/templates/auth/_login_form.html
 new file mode 100644
 index 000000000..f115be807
@@ -12678,21 +13311,59 @@ index 000000000..61cf0e578
 +{% endspaceless %}
 diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_data_table.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_data_table.html
 new file mode 100644
-index 000000000..71da0de58
+index 000000000..381a00760
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/horizon/common/_data_table.html
-@@ -0,0 +1,23 @@
-+{% extends "horizon/common/_data_table.html" %}
-+
-+{% comment %}
-+  MyCloud: same header row as Horizon, plus data-mc-col="<column name>" on
-+  every <th>. The theme JavaScript (static/dashboard/js/mycloud-theme.js) finds columns by
-+  this stable Python column name instead of the translated header text.
+@@ -0,0 +1,106 @@
++{% load i18n mycloud_filters %}{% comment %}
++  MyCloud: Horizon's table template verbatim, plus
++  * data-mc-col="<column name>" on every <th>: the theme JavaScript finds
++    columns by this stable Python column name, not the translated header;
++  * R20-12: on Admin > Compute > Hypervisors the card head, the folded
++    columns, the extra vCPU column and the meters come from the
++    mycloud_hv_* tags (empty for every other table), so they are in the
++    first paint. The head is the wrapper's first child, outside the
++    table's form, so its filter box never submits a row action.
++  The template is copied instead of extended because the head sits outside
++  every block of the original.
 +{% endcomment %}
-+{% block table_columns %}
++{% with table.needs_form_wrapper as needs_form_wrapper %}
++<div class="table_wrapper">{% mycloud_hv_head table %}
++  {% if needs_form_wrapper %}<form action="{{ table.get_full_url }}" method="POST">{% csrf_token %}{% endif %}
++  {% with columns=table.get_columns rows=table.get_rows %}
++{% block table %}
++   <table id="{{ table.slugify_name }}" class="{% block table_css_classes %}table table-striped datatable {{ table.css_classes }}{% endblock %}{% mycloud_hv_table_class table as mc_hv_cls %}{% if mc_hv_cls %} {{ mc_hv_cls }}{% endif %}"{% mycloud_hv_table_attrs table %}>
++    {% block table_caption %}
++      <caption>
++        {% if not hidden_title %}
++          <span class="table-title">{{ table }}</span>
++        {% endif %}
++        {{ table.render_table_actions }}
++      </caption>
++    {% endblock table_caption %}
++   <thead>
++  {% block table_breadcrumb %}
++      {% if table.breadcrumb %}
++        <tr>
++          <td class="breadcrumb_td" colspan="{{ columns|length }}">
++            {{ table.breadcrumb.render }}
++          </td>
++        </tr>
++      {% endif %}
++  {% endblock table_breadcrumb %}
++  {% if table.footer and rows %}
++    {% if table.number_of_pages is None %}
++      {% include "horizon/common/_data_table_pagination.html" %}
++    {% else %}
++      {% include "horizon/common/_data_table_pagination_with_pages.html" %}
++    {% endif %}
++  {% endif %}
++  {% block table_columns %}
 +      {% if not table.is_browser_table %}
 +      <tr class="table_column_header">
 +        {% for column in columns %}
++          {% mycloud_hv_th column as mc_hv_th %}
++          {% if mc_hv_th %}{{ mc_hv_th }}{% else %}
 +          <th {{ column.attr_string|safe }} data-mc-col="{{ column.name }}">
 +            {{ column }}
 +            {% if column.help_text %}
@@ -12701,10 +13372,113 @@ index 000000000..71da0de58
 +              </span>
 +            {% endif %}
 +          </th>
++          {% endif %}
 +        {% endfor %}
 +      </tr>
 +      {% endif %}
-+{% endblock table_columns %}
++  {% endblock table_columns %}
++    </thead>
++  {% block table_body %}
++    <tbody>
++    {% for row in rows %}
++      {{ row.render }}
++    {% empty %}
++    <tr class="{% cycle 'odd' 'even' %} empty">
++      {% if table.needs_filter_first %}
++        <td colspan="{{ columns|length }}">{{ table.get_filter_first_message }}</td>
++      {% else %}
++        <td colspan="{{ columns|length }}">{{ table.get_empty_message }}</td>
++      {% endif  %}
++    </tr>
++    {% endfor %}
++    </tbody>
++  {% endblock table_body %}
++  {% block table_footer %}
++    {% if table.footer and rows %}
++    <tfoot>
++      {% if table.needs_summary_row %}
++      <tr class="summation">
++        {% for column in columns %}
++          {% if forloop.first %}
++          <td>{% trans "Summary" %}</td>
++          {% else %}
++          <td>{{ column.get_summation|default_if_none:"&ndash;"}}</td>
++          {% endif %}
++        {% endfor %}
++      </tr>
++      {% endif %}
++      {% if table.number_of_pages is None %}
++        {% include "horizon/common/_data_table_pagination.html" %}
++      {% else %}
++        {% include "horizon/common/_data_table_pagination_with_pages.html" %}
++      {% endif %}
++    </tfoot>
++    {% endif %}
++  {% endblock table_footer %}
++  </table>
++{% endblock table %}
++  {% endwith %}
++  {% if needs_form_wrapper %}</form>{% endif %}
++</div>
++{% endwith %}
+diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_data_table_cell.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_data_table_cell.html
+new file mode 100644
+index 000000000..e9b570697
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/horizon/common/_data_table_cell.html
+@@ -0,0 +1,52 @@
++{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-05): Horizon's cell template verbatim, except that a plain
++  Status / State / Power State value is wrapped in the theme's status pill
++  (mycloud_status_kind), so the pill is in the first paint and in AJAX row
++  updates instead of being added by script afterwards. R20-12: cells of the
++  Admin > Hypervisors tables (meters, host dot, type tag, folded columns,
++  the added vCPU cell) come from mycloud_hv_td; it is empty elsewhere.
++{% endcomment %}{% mycloud_hv_td cell as mc_hv_td %}{% if mc_hv_td %}{{ mc_hv_td }}{% else %}
++{% if cell.inline_edit_mod and cell.update_allowed %}
++   <td{{ cell.attr_string|safe }}>
++        <div class="table_cell_wrapper">
++            <div class="inline-edit-error"></div>
++            <div class="inline-edit-form">
++                {{ cell.value }}
++                {% if cell.column.form_field.label %}
++                    <label class="inline-edit-label" for="{{ cell.id }}">{{ cell.column.form_field.label }}</label>
++                {% endif %}
++            </div>
++            <div class="inline-edit-actions">
++                <button class="inline-edit-submit btn btn-primary btn-xs pull-right"
++                     name="action" value="" type="submit">
++                    <span class="fa fa-fw fa-check"></span>
++                </button>
++                <button class="inline-edit-cancel btn btn-default btn-xs pull-right cancel">
++                    <span class="fa fa-fw fa-times"></span>
++                </button>
++            </div>
++            <div class="inline-edit-status inline-edit-mod"></div>
++        </div>
++    </td>
++{% else %}
++    {% if cell.inline_edit_available and cell.update_allowed %}
++        <td{{ cell.attr_string|safe }}>
++            <div class="table_cell_wrapper">
++                <div class="table_cell_data_wrapper">
++                    {% if cell.wrap_list %}<ul>{% endif %}{{ cell.value }}{% if cell.wrap_list %}</ul>{% endif %}
++                </div>
++                <div class="table_cell_action">
++                    <button class="ajax-inline-edit"><span class="fa fa-pencil"></span></button>
++                </div>
++                <div class="inline-edit-status"></div>
++            </div>
++        </td>
++    {% else %}
++        {% with mc_kind=cell|mycloud_status_kind %}
++        <td{{ cell.attr_string|safe }}>
++            {% if mc_kind %}<span class="mc-stat-badge {{ mc_kind }}">{{ cell.value }}</span>{% else %}{% if cell.wrap_list %}<ul>{% endif %}{{ cell.value }}{% if cell.wrap_list %}</ul>{% endif %}{% endif %}
++        </td>
++        {% endwith %}
++    {% endif %}
++{% endif %}
++{% endif %}
 diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_data_table_row.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_data_table_row.html
 new file mode 100644
 index 000000000..79dfeb5ea
@@ -12724,6 +13498,34 @@ index 000000000..79dfeb5ea
 +        {% endfor %}
 +    {% endspaceless %}
 +</tr>
+diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_detail_header.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_detail_header.html
+new file mode 100644
+index 000000000..febb509e8
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/horizon/common/_detail_header.html
+@@ -0,0 +1,22 @@
++{% load i18n mycloud_filters %}{% comment %}
++  MyCloud (R20-06): Horizon's detail header verbatim, plus the "Back to
++  list" link rendered here (href = the breadcrumb's last link, the resource
++  list) instead of being inserted by mycloud-theme.js after the first paint.
++{% endcomment %}
++<div class="page-header detail-header">
++  <div class="row">
++    <div class="detail-title col-xs-12 col-sm-9">
++      <span class="h1 word-wrap">{{ page_title }}</span>
++    </div>
++
++    <div class="detail-actions col-xs-12 col-sm-3 text-right">
++      {% if actions %}
++      <form class="detail-actions-form actions_column" action="{{ url }}" method="POST">
++        {% csrf_token %}
++        {{ actions }}
++      </form>
++      {% endif %}
++    </div>
++    {% mycloud_back_url as mc_back_url %}{% if mc_back_url %}<a class="mc-back-to-list" href="{{ mc_back_url }}">{% trans "Back to list" %}</a>{% endif %}
++  </div>
++</div>
 diff --git a/openstack_dashboard/themes/mycloud/templates/horizon/common/_limit_summary.html b/openstack_dashboard/themes/mycloud/templates/horizon/common/_limit_summary.html
 new file mode 100644
 index 000000000..1c8ac2a66
@@ -12872,6 +13674,320 @@ index 000000000..215fa2a4f
 +{% endcomment %}
 +{% mycloud_i18n as mc_i18n %}
 +{{ mc_i18n|json_script:"mc-i18n" }}
+diff --git a/openstack_dashboard/themes/mycloud/templates/identity/application_credentials/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/identity/application_credentials/_detail_overview.html
+new file mode 100644
+index 000000000..69664399f
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/identity/application_credentials/_detail_overview.html
+@@ -0,0 +1,72 @@
++{% load i18n  %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Application Credentials" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd data-display="{{ application_credential.name }}" class="word-wrap">{{ application_credential.name }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ application_credential.id }}</dd>
++      <dt>{% trans "Project ID" %}</dt>
++      <dd>{{ application_credential.project_id }}</dd>
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ application_credential.description | default:_("-") }}</dd>
++      <dt>{% trans "Roles" %}</dt>
++      <dd>
++        <table class="table table-striped table-hover">
++          <thead>
++            <tr>
++              <th><strong>{% trans "Name" %}</strong></th>
++              <th><strong>{% trans "ID" %}</strong></th>
++              <th><strong>{% trans "Domain" %}</strong></th>
++            </tr>
++          </thead>
++          <tbody>
++          {% for role in application_credential.roles %}
++            <tr>
++              <td class="word-wrap">{{ role.name }}</td>
++              <td>{{ role.id }}</td>
++              <td>{{ role.domain_id | default:_("-") }}</td>
++            </tr>
++          {% endfor %}
++          </tbody>
++        </table>
++      </dd>
++      <dt>{% trans "Access Rules" %}</dt>
++      {% if application_credential.access_rules %}
++      <dd>
++        <table class="table table-striped table-hover">
++          <thead>
++            <tr>
++              <th><strong>{% trans "Service" %}</strong></th>
++              <th><strong>{% trans "Method" %}</strong></th>
++              <th><strong>{% trans "Path" %}</strong></th>
++            </tr>
++          </thead>
++          <tbody>
++          {% for rule in application_credential.access_rules %}
++            <tr>
++              <td>{{ rule.service }}</td>
++              <td>{{ rule.method }}</td>
++              <td>{{ rule.path }}</td>
++            </tr>
++          {% endfor %}
++          </tbody>
++        </table>
++      </dd>
++      {% else %}
++      <dd>{{ _("-")}}</dd>
++      {% endif %}
++      <dt>{% trans "Expires" %}</dt>
++      <dd>{{ application_credential.expires_at | default:_("-") }}</dd>
++      <dt>{% trans "Unrestricted" %}</dt>
++      <dd>{{ application_credential.unrestricted | yesno }}</dd>
++    </dl>
++  </section>
++</div>
++
+diff --git a/openstack_dashboard/themes/mycloud/templates/identity/credentials/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/identity/credentials/_detail_overview.html
+new file mode 100644
+index 000000000..af1ef0620
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/identity/credentials/_detail_overview.html
+@@ -0,0 +1,31 @@
++{% load i18n  %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "User Credentials" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ credential.id }}</dd>
++      <dt>{% trans "User ID" %}</dt>
++      <dd>{{ credential.user_id }}</dd>
++      <dt>{% trans "User Name" %}</dt>
++      <dd>{{ credential.user_name }}</dd>
++      <dt>{% trans "Project ID" %}</dt>
++      <dd>{{ credential.project_id }}</dd>
++      <dt>{% trans "Project Name" %}</dt>
++      <dd>{{ credential.project_name }}</dd>
++      <dt>{% trans "Type" %}</dt>
++      <dd>{{ credential.type }}</dd>
++      <dt>{% trans "Data" %}</dt>
++      <dd>{{ credential.blob }}</dd>
++      {% if qrcode_uri %}
++        <img alt="{{ qrcode_uri }}" src="data:image/png;base64,{{ qrcode_uri }}" style="width:200pt;height:200pt" />
++      {% endif %}
++    </dl>
++  </section>
++</div>
++
+diff --git a/openstack_dashboard/themes/mycloud/templates/identity/identity_providers/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/identity/identity_providers/_detail_overview.html
+new file mode 100644
+index 000000000..59053b2c8
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/identity/identity_providers/_detail_overview.html
+@@ -0,0 +1,21 @@
++{% load i18n sizeformat parse_date %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Identity Providers" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Identity Provider ID" %}</dt>
++      <dd>{{ identity_provider.id }}</dd>
++      <dt>{% trans "Remote IDs" %}</dt>
++      <dd>{{ identity_provider.remote_ids|join:", "|default:_("None") }}</dd>
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ identity_provider.description|default:_("None") }}</dd>
++      <dt>{% trans "Enabled" %}</dt>
++      <dd>{{ identity_provider.enabled|yesno|capfirst }}</dd>
++    </dl>
++  </section>
++</div>
+diff --git a/openstack_dashboard/themes/mycloud/templates/identity/projects/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/identity/projects/_detail_overview.html
+new file mode 100644
+index 000000000..bdb043e1e
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/identity/projects/_detail_overview.html
+@@ -0,0 +1,34 @@
++{% load i18n  %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Projects" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd data-display="{{ project.name|default:project.id }}">{{ project.name }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ project.id }}</dd>
++      {% if domain_name %}
++        <dt>{% trans "Domain Name" %}</dt>
++        <dd>{{ domain_name }}</dd>
++      {% endif %}
++      <dt>{% trans "Domain ID" %}</dt>
++      <dd>{{ project.domain_id }}</dd>
++      <dt>{% trans "Enabled" %}</dt>
++      <dd>{{ project.enabled|yesno|capfirst }}</dd>
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ project.description|default:_("-") }}</dd>
++      {% if extras %}
++        {% for key, value in extras.items %}
++          <dt>{{ key }}</dt>
++          <dd>{{ value }}</dd>
++        {% endfor %}
++      {% endif %}
++    </dl>
++  </section>
++</div>
++
+diff --git a/openstack_dashboard/themes/mycloud/templates/identity/users/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/identity/users/_detail_overview.html
+new file mode 100644
+index 000000000..581c75a71
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/identity/users/_detail_overview.html
+@@ -0,0 +1,49 @@
++{% load i18n %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Users" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd data-display="{{ user.name|default:user.id }}" class="word-wrap">{{ user.name }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ user.id }}</dd>
++      {% if domain_name %}
++        <dt>{% trans "Domain Name" %}</dt>
++        <dd class="word-wrap">{{ domain_name }}</dd>
++      {% endif %}
++      <dt>{% trans "Domain ID" %}</dt>
++      <dd>{{ user.domain_id }}</dd>
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ user.description|default:_("-") }}</dd>
++      <dt>{% trans "Email" %}</dt>
++      <dd>{{ user.email|default:_("-") }}</dd>
++      <dt>{% trans "Enabled" %}</dt>
++      <dd>{{ user.enabled|yesno|capfirst }}</dd>
++      <dt>{% trans "Password Expires At" %}</dt>
++      <dd>{{ user.password_expires_at }}</dd>
++      <dt>{% trans "Lock password" %}</dt>
++      <dd>{{ lock_password|yesno:"yes,no"|capfirst }}</dd>
++      <dt>{% trans "Primary Project" %}</dt>
++      {% if user.project_id %}
++        <dd class="word-wrap">
++          <a href="{% url 'horizon:identity:projects:detail' project_id=user.project_id %}">
++          {{ project_name|default:user.project_id }}</a>
++        </dd>
++      {% else %}
++        <dd>{% trans "-" %}</dd>
++      {% endif %}
++      {% if extras %}
++        {% for key, value in extras.items %}
++          <dt>{{ key }}</dt>
++          <dd>{{ value }}</dd>
++        {% endfor %}
++      {% endif %}
++    </dl>
++  </section>
++</div>
++
+diff --git a/openstack_dashboard/themes/mycloud/templates/project/backups/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/backups/_detail_overview.html
+new file mode 100644
+index 000000000..f02d15a72
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/project/backups/_detail_overview.html
+@@ -0,0 +1,71 @@
++{% load i18n sizeformat parse_date %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Backups" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd data-display="{{ backup.name|default:backup.id }}">{{ backup.name }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ backup.id }}</dd>
++      {% if backup.description %}
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ backup.description }}</dd>
++      {% endif %}
++      <dt>{% trans "Status" %}</dt>
++      <dd>{{ backup.status|capfirst }}</dd>
++      {% if backup.status == 'error' %}
++      <dt>{%trans "Fail reason"%}</dt>
++      <dd>{{ backup.fail_reason }} <dd>
++      {% endif %}
++      <dt>{% trans "Availability Zone" %}</dt>
++      <dd>{{ backup.availability_zone }}</dd>
++      {% if volume %}
++      <dt>{% trans "Volume" %}</dt>
++      <dd>
++        <a href="{% url 'horizon:project:volumes:detail' backup.volume_id %}">
++          {{ volume.name }}
++        </a>
++      </dd>
++      {% endif %}
++      {% if backup.snapshot_id %}
++      <dt>{% trans "Snapshot" %}</dt>
++      {% if snapshot %}
++      <dd>
++       <a href="{% url 'horizon:project:snapshots:detail' backup.snapshot_id %}">
++          {{ snapshot.name }}
++       </a>
++      </dd>
++      {% elif backup.snapshot_id %}
++      <dd>
++      {{ backup.snapshot_id }}
++      {% endif %}
++      </dd>
++      {% endif %}
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Specs" %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Size" %}</dt>
++      <dd>{{ backup.size }} {% trans "GB" %}</dd>
++      <dt>{% trans "Created" %}</dt>
++      <dd>{{ backup.created_at|parse_date }}</dd>
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Metadata" %}</h4>
++    <dl class="dl-horizontal">
++    {% for key, value in backup.metadata.items %}
++      <dt>{{ key }}</dt>
++      <dd>{{ value }}</dd>
++    {% endfor %}
++    </dl>
++  </section>
++</div>
 diff --git a/openstack_dashboard/themes/mycloud/templates/project/instances/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/instances/_detail_overview.html
 new file mode 100644
 index 000000000..3ad6ccde4
@@ -13062,6 +14178,269 @@ index 000000000..3ad6ccde4
 +    </dl>
 +  </section>
 +</div>
+diff --git a/openstack_dashboard/themes/mycloud/templates/project/networks/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/networks/_detail_overview.html
+new file mode 100644
+index 000000000..243c3e090
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/project/networks/_detail_overview.html
+@@ -0,0 +1,35 @@
++{% load i18n sizeformat %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="info detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Networks" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt title="{% trans 'Name' %}">{% trans "Name" %}</dt>
++      <dd class="word-wrap">{{ network.name|default:_("None") }}</dd>
++      <dt title="{% trans 'ID' %}">{% trans "ID" %}</dt>
++      <dd data-display="{{ network.name_or_id }}">{{ network.id|default:_("None") }}</dd>
++      <dt title="{% trans 'Project ID' %}">{% trans "Project ID" %}</dt>
++      <dd>{{ network.tenant_id|default:_("-") }}</dd>
++      <dt title="{% trans 'Status' %}">{% trans "Status" %}</dt>
++      <dd>{{ network.status_label|default:_("Unknown") }}</dd>
++      <dt title="{% trans 'Admin State' %}">{% trans "Admin State" %}</dt>
++      <dd>{{ network.admin_state_label|default:_("Unknown") }}</dd>
++      <dt title="{% trans 'Shared' %}">{% trans "Shared" %}</dt>
++      <dd>{{ network.is_shared|yesno|capfirst }}</dd>
++      <dt title="{% trans 'External Network' %}">{% trans "External Network" %}</dt>
++      <dd>{{ network.is_router_external|yesno|capfirst }}</dd>
++      <dt title="{% trans 'MTU' %}">{% trans "MTU" %}</dt>
++      <dd>{{ network.mtu|default:_("Unknown") }}</dd>
++      {% if network.provider_network_type %}
++      <dt title="{% trans 'Provider Network' %}">{% trans "Provider Network" %}</dt>
++      <dd>{% trans "Network Type:" %} {{ network.provider_network_type|default:_("Unknown") }}</dd>
++      <dd>{% trans "Physical Network:" %} {{ network.provider_physical_network|default:_("-") }}</dd>
++      <dd>{% trans "Segmentation ID:" %} {{ network.provider_segmentation_id|default:_("-") }}</dd>
++      {% endif %}
++    </dl>
++  </section>
++</div>
+diff --git a/openstack_dashboard/themes/mycloud/templates/project/networks/ports/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/networks/ports/_detail_overview.html
+new file mode 100644
+index 000000000..7c1f7510d
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/project/networks/ports/_detail_overview.html
+@@ -0,0 +1,141 @@
++{% load i18n sizeformat %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    <h4>{% mycloud_card_title port.network_name|default:port.network_id %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd class="word-wrap">{{ port.name|default:_("None") }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd data-display="{{ port.name_or_id }}">{{ port.id|default:_("None") }}</dd>
++      <dt>{% trans "Network Name" %}</dt>
++      <dd class="word-wrap">{{ port.network_name|default:_("None") }}</dd>
++      <dt>{% trans "Network ID" %}</dt>
++      <dd><a href="{{ port.network_url }}">{{ port.network_id|default:_("None") }}</a></dd>
++      {% if port.tenant_id %}
++        <dt>{% trans "Project ID" %}</dt>
++        <dd>{{ port.tenant_id}}</dd>
++      {% endif %}
++      <dt>{% trans "MAC Address" %}</dt>
++      <dd>{{ port.mac_address|default:_("None") }}</dd>
++      <dt>{% trans "Status" %}</dt>
++      <dd>{{ port.status_label|default:_("None") }}</dd>
++      <dt>{% trans "Admin State" %}</dt>
++      <dd>{{ port.admin_state_label|default:_("None") }}</dd>
++      {% if port.port_security_enabled != None %}
++        <dt>{% trans "Port Security Enabled" %}</dt>
++        <dd>{{ port.port_security_enabled }}</dd>
++      {% endif %}
++      <dt>{% trans "DNS Name" %}</dt>
++      <dd class="word-wrap">{{ port.dns_name|default:_("None") }}</dd>
++      {% if port.mac_state %}
++        <dt>{% trans "MAC Learning State" %}</dt>
++        <dd>{{ port.mac_state }}</dd>
++      {% endif %}
++      {% if port.qos_policy_id %}
++        <dt>{% trans "QoS Policy ID" %}</dt>
++        <dd>{{ port.qos_policy_id }}</dd>
++      {% endif %}
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "DNS Assignment" %}</h4>
++    {% for host in port.dns_assignment %}
++      <dl class="dl-horizontal">
++        <dt>{% trans "Hostname" %}</dt>
++        <dd class="word-wrap">{{ host.hostname }}</dd>
++        <dt>{% trans "IP Address" %}</dt>
++        <dd>{{ host.ip_address }}</dd>
++        <dt>{% trans "FQDN" %}</dt>
++        <dd>{{ host.fqdn }}</dd>
++      </dl>
++    {% empty %}
++      <dl class="dl-horizontal">
++        <dd>{% trans "None" %}</dd>
++      </dl>
++  </section>
++  {% endfor %}
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Fixed IPs" %}</h4>
++    {% for ip in port.fixed_ips %}
++      <dl class="dl-horizontal">
++        <dt>{% trans "IP Address" %}</dt>
++        <dd>{{ ip.ip_address }}</dd>
++        <dt>{% trans "Subnet ID" %}</dt>
++        <dd><a href="{{ ip.subnet_url }}">{{ ip.subnet_id }}</a></dd>
++      </dl>
++    {% empty %}
++      <dl class="dl-horizontal">
++        <dd>{% trans "None" %}</dd>
++      </dl>
++  </section>
++  {% endfor %}
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Attached Device" %}</h4>
++    {% if port.device_id|length > 1 or port.device_owner %}
++      <dl class="dl-horizontal">
++        <dt>{% trans "Device Owner" %}</dt>
++        <dd>{{ port.device_owner|default:_("None") }}</dd>
++        <dt>{% trans "Device ID" %}</dt>
++        <dd>{{ port.device_id|default:_("None") }}</dd>
++      </dl>
++    {% else %}
++      <dl class="dl-horizontal">
++        <dd>{% trans "No attached device" %}</dd>
++      </dl>
++  </section>
++  {% endif %}
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Security Groups" %}</h4>
++    <dl class="dl-horizontal">
++      {% for group in security_groups %}
++        <dt class="word-wrap">{{ group.name }}</dt>
++        <dd>
++          <ul class="list-unstyled">
++          {% for rule in group.rules %}
++           <li>{{ rule }}</li>
++          {% endfor %}
++          </ul>
++        </dd>
++      {% empty %}
++        <dd>{% trans "No security group is associated" %}</dd>
++      {% endfor %}
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Binding" %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "VNIC Type" %}</dt>
++      <dd>{{ port.binding_vnic_type }}</dd>
++      {% if port.binding_host_id %}
++        <dt>{% trans "Host" %}</dt>
++        <dd>{{ port.binding_host_id|default:_("None") }}</dd>
++        <dt>{% trans "Profile" %}</dt>
++        <dd>{{ port.binding_profile|default:_("None") }}</dd>
++        <dt>{% trans "VIF Type" %}</dt>
++        <dd>{{ port.binding_vif_type|replace_underscores }}</dd>
++        <dt>{% trans "VIF Details" %}</dt>
++        {% if port.binding_vif_details.items %}
++          <dd>
++            <ul>
++              {% for key,value in port.binding_vif_details.items %}
++                <li><b>{{ key }}</b> {{ value }}</li>
++              {% endfor %}
++            </ul>
++          </dd>
++        {% else %}
++          <dd>{% trans "None" %}</dd>
++        {% endif %}
++      {% endif %}
++    </dl>
++  </section>
++</div>
+diff --git a/openstack_dashboard/themes/mycloud/templates/project/networks/subnets/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/networks/subnets/_detail_overview.html
+new file mode 100644
+index 000000000..2d91f6e81
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/project/networks/subnets/_detail_overview.html
+@@ -0,0 +1,69 @@
++{% load i18n sizeformat %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    <h4>{% mycloud_card_title subnet.network_name|default:subnet.network_id %}</h4>
++    <dl class="dl-horizontal">
++      <dt title="{% trans 'Name' %}">{% trans "Name" %}</dt>
++      <dd class="word-wrap">{{ subnet.name|default:_("None") }}</dd>
++      <dt title="{% trans 'ID' %}">{% trans "ID" %}</dt>
++      <dd data-display="{{ subnet.name_or_id }}">{{subnet.id|default:_("None") }}</dd>
++      <dt>{% trans "Project ID" %}</dt>
++      <dd>{{ subnet.tenant_id|default:_("-") }}</dd>
++      <dt title="{% trans 'Network Name' %}">{% trans "Network Name" %}</dt>
++      <dd class="word-wrap">{{ subnet.network_name|default:_("None") }}</dd>
++      <dt title="{% trans 'Network ID' %}">{% trans "Network ID" %}</dt>
++      <dd><a href="{{ subnet.network_url }}">{{ subnet.network_id|default:_("None") }}</a></dd>
++      <dt title="{% trans 'Subnet Pool' %}">{% trans "Subnet Pool" %}</dt>
++      {% if subnet.subnetpool_id %}
++        <dd>{{ subnet.subnetpool_name }} ({{ subnet.subnetpool_id }})</dd>
++      {% else %}
++        <dd>{% trans "None" %}</dd>
++      {% endif %}
++      <dt title="{% trans 'IP Version' %}">{% trans "IP Version" %}</dt>
++      <dd>{{ subnet.ipver_str|default:_("-") }}</dd>
++      <dt title="{% trans 'CIDR' %}">{% trans "CIDR" %}</dt>
++      <dd>{{ subnet.cidr|default:_("None") }}</dd>
++      <dt title="{% trans 'IP Allocation Pools' %}">{% trans "IP Allocation Pools" %}</dt>
++      <dd>
++        {% for pool in subnet.allocation_pools %}
++          {% trans "Start" %} {{ pool.start }} - {% trans "End" %} {{ pool.end }}<br>
++        {% endfor %}
++      </dd>
++      <dt title="{% trans 'Gateway IP' %}">{% trans "Gateway IP" %}</dt>
++      <dd>{{ subnet.gateway_ip|default:_("-") }}</dd>
++      <dt title="{% trans 'DHCP Enabled' %}">{% trans "DHCP Enabled" %}</dt>
++      <dd>{{ subnet.is_dhcp_enabled|yesno|capfirst }}</dd>
++      {% if subnet.ip_version == 6 %}
++        <dt title="{% trans 'IPv6 Address Configuration Mode' %}">{% trans "IPv6 Address Configuration Mode" %}</dt>
++        {% if subnet.ipv6_modes_desc %}
++          <dd>{{ subnet.ipv6_modes_desc }}</dd>
++        {% else %}
++          <dd>{% blocktrans trimmed with ra_mode=subnet.ipv6_ra_mode addr_mode=subnet.ipv6_address_mode %}
++          Other IPv6 modes: ipv6_ra_mode={{ ra_mode }}, ipv6_address_mode={{ addr_mode }}
++          {% endblocktrans %}</dd>
++        {% endif %}
++      {% endif %}
++      <dt title="{% trans 'Additional Routes' %}">{% trans "Additional Routes" %}</dt>
++      <dd>
++        {% for route in subnet.host_routes %}
++          {% trans "Destination" %} {{ route.destination }} : {% trans "Next Hop" %} {{ route.nexthop }}<br>
++          {% empty %}
++          {% trans "None" %}
++        {% endfor %}
++      </dd>
++      <dt title="{% trans 'DNS Name Servers' %}">{% trans "DNS Name Servers" %}</dt>
++      <dd>
++        {% for dns in subnet.dns_nameservers %}
++          {{ dns }}
++          {% empty %}
++          {% trans "None" %}
++        {% endfor %}
++      </dd>
++    </dl>
++  </section>
++</div>
 diff --git a/openstack_dashboard/themes/mycloud/templates/project/overview/usage.html b/openstack_dashboard/themes/mycloud/templates/project/overview/usage.html
 new file mode 100644
 index 000000000..0b5fbddd5
@@ -13122,3 +14501,431 @@ index 000000000..0b5fbddd5
 +  </div>
 +  {% endif %}
 +{% endblock %}
+diff --git a/openstack_dashboard/themes/mycloud/templates/project/routers/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/routers/_detail_overview.html
+new file mode 100644
+index 000000000..b64ae8dbf
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/project/routers/_detail_overview.html
+@@ -0,0 +1,103 @@
++{% load i18n sizeformat parse_date %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Routers" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd data-display="{{ router.name_or_id }}" class="word-wrap">{{ router.name|default:_("None") }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ router.id }}</dd>
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ router.description }}</dd>
++      <dt>{% trans "Project ID" %}</dt>
++      <dd>{{ router.tenant_id }}</dd>
++      <dt>{% trans "Status" %}</dt>
++      <dd>{{ router.status_label|capfirst }}</dd>
++      <dt>{% trans "Admin State" %}</dt>
++      <dd>{{ router.admin_state_label|default:_("Unknown") }}</dd>
++      {% if dvr_supported %}
++        <dt>{% trans "Distributed" %}</dt>
++        <dd>{{ router.distributed|yesno|capfirst }}</dd>
++      {% endif %}
++      {% if ha_supported %}
++        <dt>{% trans "High Availability Mode" %}</dt>
++        <dd>{{ router.ha|yesno|capfirst }}</dd>
++      {% endif %}
++      {% if router.l3_host_agents %}
++        <dt>{% trans "L3 Agent" %}</dt>
++        <dd>
++          <table class="table table-striped table-hover">
++            <thead>
++              <tr>
++                <th><strong>{% trans "Host" %}</strong></th>
++                <th><strong>{% trans "ID" %}</strong></th>
++                {% if ha_supported %}
++                <th><strong>{% trans "High Availability Status" %}</strong></th>
++                {% endif %}
++              </tr>
++            </thead>
++            <tbody>
++          {% for agent in router.l3_host_agents %}
++               <tr>
++                <td>{{ agent.host }}</td>
++                <td><a href="{% url 'horizon:admin:routers:l3_agent_list' l3_agent_id=agent.id %}">{{ agent.id }}</a></td>
++                {% if ha_supported %}
++                <td>{{ agent.ha_state|default:_("None") }}</td>
++                {% endif %}
++              </tr>
++          {% endfor %}
++            </tbody>
++            </table>
++          </dd>
++      {% endif %}
++      {% if router.availability_zones %}
++        <dt>{% trans "Availability Zones" %}</dt>
++        <dd>
++          <ul>
++            {% for zone in router.availability_zones %}
++              <li>{{ zone }}</li>
++            {% endfor %}
++          </ul>
++        </dd>
++      {% endif %}
++  
++      {% if router.external_gateway_info %}
++      </dl>
++  </section>
++  <section class="mc-instance-card">
++      <h4>{% trans "External Gateway" %}</h4>
++      <dl class="dl-horizontal">
++        <dt>{% trans "Network Name" %}</dt>
++        <dd>{{ router.external_gateway_info.network|default:_("None") }}</dd>
++        <dt>{% trans "Network ID" %}</dt>
++        <dd><a href="{{ router.external_gateway_info.network_url }}">{{ router.external_gateway_info.network_id|default:_("Unknown") }}</a></dd>
++        <dt>{% trans "External Fixed IPs" %}</dt>
++        <dd>
++          <ul>
++            {% for ip in router.external_gateway_info.external_fixed_ips %}
++              {% url 'horizon:project:networks:subnets:detail' ip.subnet_id as subnet_url %}
++              <li><strong>{% trans "Subnet ID" %}</strong> <a href="{{ subnet_url }}">{{ ip.subnet_id|default:_("Unknown") }}</a></li>
++              <li><strong>{% trans "IP Address" %}</strong> {{ ip.ip_address }}</li>
++            {% empty %}
++              {% trans "None" %}
++            {% endfor %}
++          </ul>
++        </dd>
++        <dt>{% trans "SNAT" %}</dt>
++        {% if router.external_gateway_info.enable_snat %}
++          <dd>{% trans "Enabled" %}</dd>
++        {% else %}
++          <dd>{% trans "Disabled" %}</dd>
++        {% endif %}
++      {% else %}
++        <dt>{% trans "External Gateway"%}</dt>
++        <dd>{% trans "None" %}</dd>
++      {% endif %}
++    </dl>
++  </section>
++</div>
+diff --git a/openstack_dashboard/themes/mycloud/templates/project/snapshots/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/snapshots/_detail_overview.html
+new file mode 100644
+index 000000000..22f0cc97c
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/project/snapshots/_detail_overview.html
+@@ -0,0 +1,65 @@
++{% load i18n sizeformat parse_date %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Snapshots" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd data-display="{{ snapshot.name|default:snapshot.id }}" class="word-wrap">{{ snapshot.name }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ snapshot.id }}</dd>
++      {% if snapshot.description %}
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ snapshot.description }}</dd>
++      {% endif %}
++      <dt>{% trans "Project ID" %}</dt>
++      <dd>{{ snapshot.project_id|default:_("-") }}</dd>
++      <dt>{% trans "Status" %}</dt>
++      <dd>{{ snapshot.status|replace_underscores|capfirst }}</dd>
++      <dt>{% trans "Volume" %}</dt>
++      <dd class="word-wrap">
++        <a href="{{ snapshot.volume_url }}">
++          {% if volume.name %}
++            {{ volume.name }}
++          {% else %}
++            {{ snapshot.volume_id }}
++          {% endif %}
++        </a>
++      </dd>
++      <dt>{% trans "Group Snapshot" %}</dt>
++      {% if group_snapshot %}
++      <dd><a href="{% url 'horizon:project:vg_snapshots:detail' snapshot.group_snapshot_id %}">{{ group_snapshot.name_or_id }}</a></dd>
++      {% else %}
++      <dd>{% trans "-" %}</dd>
++      {% endif %}
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Specs" %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Size" %}</dt>
++      <dd>{{ snapshot.size }} {% trans "GiB" %}</dd>
++      <dt>{% trans "Created" %}</dt>
++      <dd>{{ snapshot.created_at|parse_date }}</dd>
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Metadata" %}</h4>
++    <dl class="dl-horizontal">
++    {% if snapshot.metadata.items %}
++        {% for key, value in snapshot.metadata.items %}
++            <dt>{{ key }}</dt>
++            <dd>{{ value }}</dd>
++        {% endfor %}
++    {% else %}
++        <dd>{% trans "None" %}</dd>
++    {% endif %}
++    </dl>
++  </section>
++</div>
+diff --git a/openstack_dashboard/themes/mycloud/templates/project/vg_snapshots/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/vg_snapshots/_detail_overview.html
+new file mode 100644
+index 000000000..c1e6895e1
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/project/vg_snapshots/_detail_overview.html
+@@ -0,0 +1,59 @@
++{% load i18n sizeformat parse_date %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Group Snapshots" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd data-display="{{ vg_snapshot.name|default:vg_snapshot.id }}">{{ vg_snapshot.name }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ vg_snapshot.id }}</dd>
++      {% if vg_snapshot.description %}
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ vg_snapshot.description }}</dd>
++      {% endif %}
++      <dt>{% trans "Status" %}</dt>
++      <dd>{{ vg_snapshot.status|capfirst }}</dd>
++      <dt>{% trans "Group" %}</dt>
++      <dd>
++        <a href="{% url 'horizon:project:volume_groups:detail' vg_snapshot.group_id %}">
++          {% if vg_snapshot.vg_name %}
++            {{ vg_snapshot.vg_name }}
++          {% else %}
++            {{ vg_snapshot.group_id }}
++          {% endif %}
++        </a>
++      </dd>
++      <dt>{% trans "Group Type" %}</dt>
++      <dd>{{ vg_snapshot.group_type_id }}</dd>
++      <dt>{% trans "Created" %}</dt>
++      <dd>{{ vg_snapshot.created_at|parse_isotime }}</dd>
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Snapshot Volume Types" %}</h4>
++    <dl class="dl-horizontal">
++    {% for vol_type_names in vg_snapshot.volume_type_names %}
++      <dd>{{ vol_type_names }}</dd>
++    {% endfor %}
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Snapshot Volumes" %}</h4>
++    <dl class="dl-horizontal">
++    {% for vol_names in vg_snapshot.volume_names %}
++      <dd>{{ vol_names }}</dd>
++    {% empty %}
++      <dd>
++        <em>{% trans "No assigned volumes" %}</em>
++      </dd>
++    {% endfor %}
++    </dl>
++  </section>
++</div>
+diff --git a/openstack_dashboard/themes/mycloud/templates/project/volume_groups/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/volume_groups/_detail_overview.html
+new file mode 100644
+index 000000000..ef0fd49e7
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/project/volume_groups/_detail_overview.html
+@@ -0,0 +1,51 @@
++{% load i18n sizeformat parse_date %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Groups" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd>{{ group.name|default:_("-") }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ group.id }}</dd>
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ group.description|default:_("-") }}</dd>
++      <dt>{% trans "Status" %}</dt>
++      <dd>{{ group.status|capfirst }}</dd>
++      <dt>{% trans "Availability Zone" %}</dt>
++      <dd>{{ group.availability_zone }}</dd>
++      <dt>{% trans "Group Type" %}</dt>
++      <dd>{{ group.group_type }}</dd>
++      <dt>{% trans "Created" %}</dt>
++      <dd>{{ group.created_at|parse_isotime }}</dd>
++      <dt>{% trans "Replication Status" %}</dt>
++      <dd>{{ group.replication_status }}</dd>
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Volume Types" %}</h4>
++    <dl class="dl-horizontal">
++    {% for vol_type_name in group.volume_type_names %}
++      <dd>{{ vol_type_name }}</dd>
++    {% endfor %}
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Volumes" %}</h4>
++    <dl class="dl-horizontal">
++    {% for vol in group.volume_names %}
++      <dd><a href="{% url 'horizon:project:volumes:detail' vol.id %}">{{ vol.name }}</a></dd>
++    {% empty %}
++      <dd>
++        <em>{% trans "No assigned volumes" %}</em>
++      </dd>
++    {% endfor %}
++    </dl>
++  </section>
++</div>
+diff --git a/openstack_dashboard/themes/mycloud/templates/project/volumes/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/volumes/_detail_overview.html
+new file mode 100644
+index 000000000..2007da609
+--- /dev/null
++++ b/openstack_dashboard/themes/mycloud/templates/project/volumes/_detail_overview.html
+@@ -0,0 +1,120 @@
++{% load i18n sizeformat parse_date %}{% load mycloud_filters %}{% comment %}
++  MyCloud (R20-11): the upstream template with its sections rendered as the
++  theme's detail cards (same markup the theme script used to build after
++  the first paint); content and conditions are unchanged.
++{% endcomment %}
++
++<div class="detail mc-instance-overview">
++  <section class="mc-instance-card mc-instance-card--wide">
++    {% trans "Volumes" as mc_list %}<h4>{% mycloud_card_title mc_list %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Name" %}</dt>
++      <dd data-display="{{ volume.name|default:volume.id }}" class="word-wrap">{{ volume.name }}</dd>
++      <dt>{% trans "ID" %}</dt>
++      <dd>{{ volume.id }}</dd>
++      {% if volume.description %}
++      <dt>{% trans "Description" %}</dt>
++      <dd>{{ volume.description }}</dd>
++      {% endif %}
++      <dt>{% trans "Project ID" %}</dt>
++      <dd>{{ volume.tenant_id|default:_("-") }}</dd>
++      <dt>{% trans "Status" %}</dt>
++      <dd>{{ volume.status_label|capfirst }}</dd>
++      <dt>{% trans "Group" %}</dt>
++      {% if group %}
++      <dd><a href="{% url 'horizon:project:volume_groups:detail' volume.group_id %}">{{ group.name_or_id }}</a></dd>
++      {% else %}
++      <dd>{% trans "-" %}</dd>
++      {% endif %}
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Specs" %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Size" %}</dt>
++      <dd>{{ volume.size }} {% trans "GiB" %}</dd>
++      {% if volume.volume_type %}
++      <dt>{% trans "Type" %}</dt>
++      <dd>{{ volume.volume_type }}</dd>
++      {% endif %}
++      {% if volume.availabilty_zone %}
++      <dt>{% trans "Availability zone" %}</dt>
++      <dd>{{ volume.availability_zone }}</dd>
++      {% endif %}
++      <dt>{% trans "Bootable" %}</dt>
++      <dd>{{ volume.is_bootable|yesno|capfirst }}</dd>
++      <dt>{% trans "Encrypted" %}</dt>
++      {% if volume.encrypted %}
++      <dd><a href="{% url detail_url.encryption volume.id %}">{% trans "Yes" %}</a></dd>
++      {% else %}
++      <dd>{% trans "No" %}</dd>
++      {% endif %}
++      <dt>{% trans "Created" context "Created time" %}</dt>
++      <dd>{{ volume.created_at|parse_isotime|default:_('Not Available') }}</dd>
++    </dl>
++  </section>
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Attachments" %}</h4>
++    <dl class="dl-horizontal">
++    {% for attachment in volume.attachments %}
++      <dt>{% trans "Attached To" %}</dt>
++      <dd class="word-wrap">
++        {% url detail_url.instance attachment.server_id as instance_url %}
++        {% blocktrans trimmed with instance_name=attachment.instance.name device=attachment.device %}
++        <a href="{{ instance_url }}">{{ instance_name }}</a> on {{ device }}
++        {% endblocktrans %}
++      </dd>
++    {% empty %}
++      <dt>{% trans "Attached To" %}</dt>
++      <dd><em>{% trans "Not attached" %}</em></dd>
++    {% endfor %}
++    </dl>
++  </section>
++
++{% if volume.volume_image_metadata %}
++  <section class="mc-instance-card">
++    <h4>{% trans "Volume Source" %}</h4>
++    <dl class="dl-horizontal">
++      <dt>{% trans "Image" %}</dt>
++      <dd class="word-wrap">
++        {% url detail_url.image volume.volume_image_metadata.image_id as image_url %}
++        <a href="{{ image_url }}">{{ volume.volume_image_metadata.image_name }}</a>
++      </dd>
++    </dl>
++  </section>
++{% endif %}
++
++  <section class="mc-instance-card">
++    <h4>{% trans "Metadata" %}</h4>
++    <dl class="dl-horizontal word-wrap">
++    {% if volume.metadata.items %}
++        {% for key, value in volume.metadata.items %}
++            <dt>{{ key }}</dt>
++            <dd>{{ value }}</dd>
++        {% endfor %}
++    {% else %}
++        <dd>{% trans "None" %}</dd>
++    {% endif %}
++    </dl>
++  </section>
++
++{% if volume.transfer %}
++  <section class="mc-instance-card">
++    <h4>{% trans "Volume Transfer" %}</h4>
++    <dl>
++        <dt>{% trans "ID" %}</dt>
++        <dd>{{ volume.transfer.id }}</dd>
++    </dl>
++    <dl>
++        <dt>{% trans "Name" %}</dt>
++        <dd class="word-wrap">{{ volume.transfer.name }}</dd>
++    </dl>
++    <dl>
++        <dt>{% trans "Created" context "Created time" %}</dt>
++        <dd>{{ volume.transfer.created_at|parse_date }}</dd>
++    </dl>
++  </section>
++{% endif %}
++</div>

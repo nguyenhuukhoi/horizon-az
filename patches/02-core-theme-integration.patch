@@ -182,10 +182,10 @@ index 000000000..0c5f51dfc
 +ADD_JS_FILES = ['dashboard/js/mycloud-theme.js']
 diff --git a/openstack_dashboard/static/dashboard/js/mycloud-theme.js b/openstack_dashboard/static/dashboard/js/mycloud-theme.js
 new file mode 100644
-index 000000000..323c13e41
+index 000000000..2b6a2a986
 --- /dev/null
 +++ b/openstack_dashboard/static/dashboard/js/mycloud-theme.js
-@@ -0,0 +1,2229 @@
+@@ -0,0 +1,1887 @@
 +/*
 + * MyCloud theme behaviour.
 + *
@@ -455,21 +455,14 @@ index 000000000..323c13e41
 +// Everything up to the login module only runs on MyCloud dashboard pages.
 +  if (MC_PAGE) {
 +
-+// MyCloud: replace Font Awesome sidebar icons with inline stroke SVG
-+// (matches horizon_redesign_interactive.html — all-SVG icon system).
++// MyCloud: sidebar behaviour (static Project / Admin / Identity headers, A11;
++// group classes). Icons and chevrons are CSS (R20-01 / R20-02).
 +// Dashboards and panel groups are recognised by their slug (from the ids that
 +// Horizon's sidebar template renders), never by their translated label.
 +    (function () {
 +      var u = window._mcUtil;
 +      if (!u) {
 +        return;
-+      }
-+      var ICN = u.ICONS;
-+      function svg(p, cls, size) {
-+        return '<svg class="' + cls + '" aria-hidden="true" width="' + size +
-+          '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-+          'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" ' +
-+          'style="flex:0 0 auto">' + p + '</svg>';
 +      }
 +  // <ul id="sidebar-accordion-<dashboard slug>" class="panel-collapse">
 +      function dashboardSlug(dashboard) {
@@ -532,23 +525,8 @@ index 000000000..323c13e41
 +          }
 +        }
 +
-+        var links = document.querySelectorAll('#sidebar a.openstack-panel');
-+        for (var i = 0; i < links.length; i++) {
-+          var a = links[i];
-+          if (a.querySelector('.mc-nav-ic')) {
-+            continue;
-+          }
-+          var href = a.getAttribute('href') || '';
-+          a.insertAdjacentHTML('afterbegin',
-+            svg(ICN[u.iconForPath(href, true)] || ICN.dot, 'mc-nav-ic', 16));
-+        }
-+        var tg = document.querySelectorAll('#sidebar .openstack-toggle');
-+        for (var j = 0; j < tg.length; j++) {
-+          if (tg[j].querySelector('.mc-cv')) {
-+            continue;
-+          }
-+          tg[j].innerHTML = svg('<path d="M6 9l6 6 6-6"/>', 'mc-cv', 16);
-+        }
++    // Panel icons and group chevrons are CSS masks (_styles.scss, R20-01 /
++    // R20-02), painted with the first frame; nothing to insert here.
 +      }
 +  // The theme bundle is loaded at the end of <body>, after the sidebar markup,
 +  // so run now (before DOMContentLoaded) to swap the icons as early as possible.
@@ -887,15 +865,18 @@ index 000000000..323c13e41
 +        if (row.querySelector('.mc-back-to-list')) {
 +          return;
 +        }
-+        var a = document.createElement('a');
-+        a.className = 'mc-back-to-list';
++    // R20-06: horizon/common/_detail_header.html renders the link with the
++    // breadcrumb's list URL. Only a header without one gets a button here.
 +        var url = listUrl();
-+        a.href = url || '#';
++        var a = document.createElement(url ? 'a' : 'button');
++        a.className = 'mc-back-to-list';
 +        a.textContent = window._mcUtil ? window._mcUtil.t('back_to_list', 'Back to ' +
 +            'list') : 'Back to list';
-+        if (!url) {
-+          a.addEventListener('click', function (e) {
-+            e.preventDefault();
++        if (url) {
++          a.href = url;
++        } else {
++          a.type = 'button';
++          a.addEventListener('click', function () {
 +            history.back();
 +          });
 +        }
@@ -1429,23 +1410,23 @@ index 000000000..323c13e41
 +      }
 +    })();
 +
-+// MyCloud: Admin Hypervisors page layout. Keep Horizon's real tables/actions,
-+// but combine capacity columns into the compact meter cells used by the mockup.
-+// Columns are found by their Horizon column name (th[data-mc-col], set by the
-+// theme's horizon/common/_data_table.html) and rows by data-object-id; every
-+// number comes from the typed JSON blocks of admin/hypervisors/index.html,
-+// never from the localized cell text.
++// MyCloud: Admin Hypervisors page behaviour. The card heads, meters, the
++// vCPU column, the folded columns, the Compute Host badges and the summary
++// cards are rendered by the theme templates (R20-12, mycloud_hv_* tags in
++// openstack_dashboard/templatetags/mycloud_filters.py). This script only
++// filters rows from the head's filter box and re-computes the vCPU / RAM
++// cards when the Resource Provider tab is opened or its content arrives
++// (Horizon loads that tab by AJAX). Every number comes from the typed JSON
++// blocks of admin/hypervisors/index.html or the provider rows' data-mc-raw,
++// never from the localized cell text; formats match the template tags.
 +    (function () {
 +      var u = window._mcUtil;
 +      if (!u || !document.getElementById('mc-hv-phys')) {
 +        return;
 +      }
-+      var esc = u.esc;
 +      var t = u.t;
 +      var PHYS = u.readJson('mc-hv-phys') || {};
 +      var PROV = u.readJson('mc-hv-prov') || [];
-+      var HV = {};
-+      (u.readJson('mc-hv-list') || []).forEach(function (h) { HV[h.id] = h; });
 +      var NONE = '–';
 +
 +      function isNum(v) { return typeof v === 'number' && isFinite(v); }
@@ -1472,15 +1453,6 @@ index 000000000..323c13e41
 +        }
 +        return fmtNum(gb, 1) + 'GB';
 +      }
-+      function fmtGB(gb) {
-+        if (!isNum(gb)) {
-+          return NONE;
-+        }
-+        if (gb >= 1024) {
-+          return fmtNum(gb / 1024, 1) + 'TB';
-+        }
-+        return fmtNum(gb, 0) + 'GB';
-+      }
 +      function pct(used, total) {
 +        if (!isNum(used) || !isNum(total) || total <= 0) {
 +          return null;
@@ -1496,83 +1468,18 @@ index 000000000..323c13e41
 +        }
 +        return 'is-ok';
 +      }
-+  // neutral: the denominator is a physical total, not what the scheduler
-+  // allows (allocation ratio unknown), so the meter is grey, not a warning.
-+      function meterBar(value, neutral) {
-+        if (value === null) {
-+          return '';
-+        }
-+        return '<div class="mc-meter" aria-hidden="true"><i class="' +
-+      (neutral ? 'is-neutral' : meterClass(value)) +
-+      '" style="transform:scaleX(' + Math.min(value, 100) / 100 + ')"></i></div>';
-+      }
-+      function meterHtml(usedText, totalText, value, cls, meta, neutral) {
-+        return '<div class="' + cls + '">' +
-+      '<div class="mc-hv-meter-line"><span>' + esc(usedText) + ' / ' + esc(totalText) + '</span>' +
-+      '<span class="mc-hv-pct">' + (value === null ? NONE : value + '%') + '</span></div>' +
-+      meterBar(value, neutral) +
-+      (meta ? '<div class="mc-hv-provider-meta">' + esc(meta) + '</div>' : '') +
-+      '</div>';
-+      }
-+  // Hypervisor tab meter for an overcommittable resource (vCPU, RAM): the
-+  // committed capacity (total x allocation ratio, from the host's Placement
-+  // provider) is the denominator when known; otherwise the physical total,
-+  // shown neutral with a "physical" note.
-+      function capacityMeter(used, physical, committed, fmt) {
-+        if (isNum(committed)) {
-+          return meterHtml(fmt(isNum(used) ? used : 0), fmt(committed),
-+                       pct(isNum(used) ? used : 0, committed), 'mc-hv-meter');
-+        }
-+        return meterHtml(fmt(isNum(used) ? used : 0), fmt(physical),
-+                     pct(isNum(used) ? used : 0, physical), 'mc-hv-meter',
-+                     t('hv_physical', 'physical'), true);
-+      }
-+
-+  // th[data-mc-col] -> column index, for one table.
-+      function columns(table) {
-+        var map = {};
-+        var hs = table.querySelectorAll('thead tr.table_column_header > th');
-+        for (var i = 0; i < hs.length; i++) {
-+          var name = hs[i].getAttribute('data-mc-col');
-+          if (name) {
-+            map[name] = i;
-+          }
-+        }
-+        return map;
-+      }
-+      function headerCell(table, idx) {
-+        return table.querySelectorAll('thead tr.table_column_header > th')[idx] || null;
-+      }
 +      function dataRows(table) {
 +        var all = Array.prototype.slice.call(table.querySelectorAll('tbody > tr'));
 +        return all.filter(function (tr) {
 +          return tr.children && tr.children.length && !tr.classList.contains('empty');
 +        });
 +      }
-+      function hideColumn(table, idx) {
-+        if (typeof idx === 'undefined') {
-+          return;
-+        }
-+        var th = headerCell(table, idx);
-+        if (th) {
-+          th.classList.add('mc-hv-col-hide');
-+        }
-+        var rows = dataRows(table);
-+        for (var r = 0; r < rows.length; r++) {
-+          if (rows[r].children[idx]) {
-+            rows[r].children[idx].classList.add('mc-hv-col-hide');
-+          }
-+        }
-+      }
-+      function setHeader(table, idx, label) {
-+        var th = headerCell(table, idx);
-+        if (th) {
-+          th.textContent = label;
-+        }
-+      }
 +      function text(el) {
 +        return (el && el.textContent || '').replace(/\s+/g, ' ').trim();
 +      }
++
++  // Filter box of a card head (rendered by mycloud_hv_head): client-side
++  // match on the row text of the table in the same wrapper.
 +      function applyClientFilter(table, query) {
 +        query = (query || '').toLowerCase();
 +        var rows = dataRows(table);
@@ -1581,175 +1488,20 @@ index 000000000..323c13e41
 +          rows[i].style.display = match ? '' : 'none';
 +        }
 +      }
-+      function headerActions() {
-+        var uid = 'mc-hv-filter-' + Math.random().toString(36).slice(2);
-+        return '<div class="mc-hv-table-actions">' +
-+      '<label class="mc-hv-filter" ' +
-+          'for="' + uid + '"><input id="' + uid + '" type="search" name="mc-hv-filter" ' +
-+          'autocomplete="off" placeholder="' +
-+      esc(t('hv_filter_placeholder', 'Filter hosts…')) + '" aria-label="' +
-+      esc(t('filter', 'Filter')) + '" ' +
-+          'data-mc-hv-filter></label>' +
-+      '</div>';
-+      }
-+      function insertPanelHead(table, title, countText, withActions) {
-+        var wrapper = table.closest('.table_wrapper');
-+        if (!wrapper || wrapper.querySelector(':scope > .mc-hv-table-head')) {
++      document.addEventListener('input', function (event) {
++        var input = event.target;
++        if (!input || !input.matches || !input.matches('[data-mc-hv-filter]')) {
 +          return;
 +        }
-+        wrapper.insertAdjacentHTML('afterbegin',
-+      '<div class="mc-hv-table-head"><div class="mc-hv-table-title">' + esc(title) + '</div>' +
-+      (countText ? '<span class="mc-hv-count">' + esc(countText) + '</span>' : '') +
-+      (withActions ? headerActions() : '') + '</div>');
-+        var input = withActions && wrapper.querySelector('[data-mc-hv-filter]');
-+        if (input) {
-+          input.addEventListener('input', function () { applyClientFilter(table, input.value); });
++        var wrapper = input.closest('.table_wrapper');
++        var table = wrapper && wrapper.querySelector('table.datatable');
++        if (table) {
++          applyClientFilter(table, input.value);
 +        }
-+      }
++      });
 +
-+  // Placement provider for a hypervisor hostname: exact (case-insensitive)
-+  // name first; the short host name only when exactly one provider has it.
-+      function providerForHost(host) {
-+        var target = String(host || '').trim().toLowerCase();
-+        if (!target) {
-+          return null;
-+        }
-+        var shortTarget = target.split('.')[0];
-+        var shortMatches = [];
-+        for (var i = 0; i < PROV.length; i++) {
-+          var name = String(PROV[i].name || '').trim().toLowerCase();
-+          if (name === target) {
-+            return PROV[i];
-+          }
-+          if (name.split('.')[0] === shortTarget) {
-+            shortMatches.push(PROV[i]);
-+          }
-+        }
-+        return shortMatches.length === 1 ? shortMatches[0] : null;
-+      }
-+
-+      function ensureHypervisorVcpuColumn(table, cols) {
-+        if (table.getAttribute('data-mc-vcpu') === '1') {
-+          return;
-+        }
-+        if (typeof cols.hostname === 'undefined' || typeof cols.memory_used === 'undefined') {
-+          return;
-+        }
-+        var ramTh = headerCell(table, cols.memory_used);
-+        var th = document.createElement('th');
-+        th.className = ramTh.className;
-+        th.setAttribute('data-mc-col', 'mc_vcpu');
-+        th.textContent = t('hv_vcpu', 'vCPU');
-+        ramTh.parentNode.insertBefore(th, ramTh);
-+
-+        var rows = dataRows(table);
-+        for (var r = 0; r < rows.length; r++) {
-+          var cells = rows[r].children;
-+          if (!cells[cols.hostname] || !cells[cols.memory_used]) {
-+            continue;
-+          }
-+          var hv = HV[rows[r].getAttribute('data-object-id')];
-+          var provider = providerForHost(hv ? hv.host : text(cells[cols.hostname]));
-+          var td = document.createElement('td');
-+          td.setAttribute('data-mc-vcpu', '1');
-+          var hasVcpu = isNum(provider && provider.vcpus_capacity) &&
-+            provider.vcpus_capacity > 0 ||
-+            isNum(provider && provider.vcpus) && provider.vcpus > 0;
-+          if (provider && hasVcpu) {
-+            td.innerHTML = capacityMeter(provider.vcpus_used, provider.vcpus,
-+                                     provider.vcpus_capacity, fmtNum);
-+          } else {
-+            td.textContent = NONE;
-+          }
-+          cells[cols.memory_used].parentNode.insertBefore(td, cells[cols.memory_used]);
-+        }
-+        table.setAttribute('data-mc-vcpu', '1');
-+      }
-+
-+      function decorateHypervisors(table) {
-+        if (table.classList.contains('mc-hv-enhanced')) {
-+          return;
-+        }
-+        var cols = columns(table);
-+        if (typeof cols.hostname === 'undefined' || typeof cols.memory_used === 'undefined' ||
-+        typeof cols.memory === 'undefined' || typeof cols.local_used === 'undefined' ||
-+        typeof cols.local === 'undefined') {
-+          return;
-+        }
-+    // Resolve every index before the vCPU column shifts the cells.
-+        var memUsed = cols.memory_used;
-+        var memTotal = cols.memory;
-+        var diskUsed = cols.local_used;
-+        var diskTotal = cols.local;
-+        var hostname = cols.hostname;
-+        var type = cols.hypervisor_type;
-+        var instances = cols.running_vms;
-+        var rows = dataRows(table);
-+        table.classList.add('mc-hv-enhanced');
-+        for (var r = 0; r < rows.length; r++) {
-+          var cells = rows[r].children;
-+          var hv = HV[rows[r].getAttribute('data-object-id')];
-+          if (cells[hostname] && !cells[hostname].querySelector('.mc-hv-host')) {
-+            var hvWrap = document.createElement('span'); hvWrap.className = 'mc-hv-host';
-+            var hvDot = document.createElement('span'); hvDot.className = 'mc-hv-dot';
-+            var hvInner = document.createElement('span');
-+            while (cells[hostname].firstChild) {
-+              hvInner.appendChild(cells[hostname].firstChild);
-+            }
-+            hvWrap.appendChild(hvDot); hvWrap.appendChild(hvInner);
-+            cells[hostname].appendChild(hvWrap);
-+          }
-+          if (typeof type !== 'undefined' && cells[type] &&
-+              !cells[type].querySelector('.mc-hv-tag')) {
-+            var tag = document.createElement('span');
-+            tag.className = 'mc-hv-tag';
-+            tag.textContent = text(cells[type]);
-+            cells[type].textContent = '';
-+            cells[type].appendChild(tag);
-+          }
-+      // Without raw numbers for this row the localized text stays as is.
-+          if (hv && cells[memUsed]) {
-+            var memProvider = providerForHost(hv.host);
-+            cells[memUsed].innerHTML = capacityMeter(
-+              hv.memory_mb_used, hv.memory_mb,
-+              memProvider && memProvider.memory_mb_capacity, fmtMB);
-+          }
-+          if (hv && cells[diskUsed]) {
-+            cells[diskUsed].innerHTML = meterHtml(fmtGB(hv.local_gb_used), fmtGB(hv.local_gb),
-+                                              pct(hv.local_gb_used, hv.local_gb), 'mc-hv-meter');
-+          }
-+          if (typeof instances !== 'undefined' && cells[instances]) {
-+            cells[instances].classList.add('mc-hv-instances');
-+          }
-+        }
-+        setHeader(table, memUsed, t('hv_ram', 'RAM'));
-+        setHeader(table, diskUsed, t('hv_local_storage', 'Local Storage'));
-+        hideColumn(table, memTotal);
-+        hideColumn(table, diskTotal);
-+        insertPanelHead(table, t('hv_hosts', 'Hosts'),
-+                    u.fmt(rows.length === 1
-+                      ? t('hv_hosts_count_one', '%(count)s host')
-+                      : t('hv_hosts_count_other', '%(count)s hosts'), { count: rows.length }),
-+                    false);
-+        ensureHypervisorVcpuColumn(table, columns(table));
-+      }
-+
-+      var PROVIDER_GROUPS = [
-+    { key: 'vcpus', cols: ['vcpus_used', 'vcpus_reserved', 'vcpus', 'vcpus_ar'],
-+      label: ['hv_vcpus_group', 'vCPUs (used / committed · reserved · ratio)'], fmt: fmtNum },
-+    { key: 'pcpus', cols: ['pcpus_used', 'pcpus_reserved', 'pcpus', 'pcpus_ar'],
-+      label: ['hv_pcpus_group', 'pCPUs (used / committed · reserved · ratio)'], fmt: fmtNum },
-+    { key: 'memory_mb', cols: ['memory_used', 'memory_reserved', 'memory', 'memory_ar'],
-+      label: ['hv_memory_group', 'RAM (used / committed · reserved · ratio)'], fmt: fmtMB },
-+    { key: 'disk_gb', cols: ['disk_used', 'disk_reserved', 'disk', 'disk_ar'],
-+      label: ['hv_disk_group', 'Storage (used / committed · reserved · ratio)'], fmt: fmtGB }
-+      ];
-+
-+  // Raw Placement numbers of one provider row. The Resource Provider tab is
-+  // not preloaded (Horizon fetches it by AJAX when opened), so the numbers
-+  // come from the row itself (data-mc-raw, written by the theme's
-+  // horizon/common/_data_table_row.html), never from the page-load JSON,
-+  // which may be stale or miss providers that appeared since.
++  // Raw Placement numbers of one provider row (data-mc-raw, written by the
++  // theme's horizon/common/_data_table_row.html).
 +      function providerRowData(tr) {
 +        var raw = tr.getAttribute('data-mc-raw');
 +        if (!raw) {
@@ -1758,130 +1510,11 @@ index 000000000..323c13e41
 +        try { return JSON.parse(raw); } catch (err) { return null; }
 +      }
 +
-+  // Each resource is handled on its own: a null capacity means "no such
-+  // inventory / unknown" (the cell keeps Horizon's text), while 0 is real
-+  // data (shown, without a percentage).
-+      function decorateProviders(table) {
-+        if (table.classList.contains('mc-hv-provider-enhanced') ||
-+        table.classList.contains('mc-hv-provider-raw-missing')) {
-+          return false;
-+        }
-+        var cols = columns(table);
-+        if (typeof cols.name === 'undefined') {
-+          return false;
-+        }
-+        var rows = dataRows(table);
-+        var data = rows.map(providerRowData);
-+    // Without raw numbers for every row, leave Horizon's table untouched
-+    // rather than hiding columns or overwriting values.
-+        if (data.some(function (d) { return d === null; })) {
-+          table.classList.add('mc-hv-provider-raw-missing');
-+          return false;
-+        }
-+        table.classList.add('mc-hv-provider-enhanced');
-+        insertPanelHead(table, t('hv_resource_providers', 'Resource Providers'), '', true);
-+
-+        for (var g = 0; g < PROVIDER_GROUPS.length; g++) {
-+          var grp = PROVIDER_GROUPS[g];
-+          var usedIdx = cols[grp.cols[0]];
-+          if (typeof usedIdx === 'undefined') {
-+            continue;
-+          }
-+          var decorated = false;
-+          for (var r = 0; r < rows.length; r++) {
-+            var cell = rows[r].children[usedIdx];
-+            var p = data[r];
-+            var capacity = p[grp.key + '_capacity'];
-+            if (!cell || !isNum(capacity)) {
-+              continue;
-+            }
-+            var used = isNum(p[grp.key + '_used']) ? p[grp.key + '_used'] : 0;
-+        // Placement schedules against the committed capacity
-+        // (total x allocation ratio), not the raw physical total.
-+            var meta = u.fmt(t('hv_reserved_ratio', 'reserved %(reserved)s \u00b7 ratio ' +
-+                '%(ratio)s'), {
-+                  reserved: grp.fmt(p[grp.key + '_reserved']),
-+                  ratio: fmtNum(p[grp.key + '_ar'], 2)
-+                });
-+            cell.innerHTML = meterHtml(grp.fmt(used), grp.fmt(capacity), pct(used, capacity),
-+                                   'mc-hv-provider-meter', meta);
-+            decorated = true;
-+          }
-+      // Only fold the reserved/total/ratio columns into the meter when at
-+      // least one row of this resource got a meter; otherwise keep them.
-+          if (!decorated) {
-+            continue;
-+          }
-+          setHeader(table, usedIdx, t(grp.label[0], grp.label[1]));
-+          hideColumn(table, cols[grp.cols[1]]);
-+          hideColumn(table, cols[grp.cols[2]]);
-+          hideColumn(table, cols[grp.cols[3]]);
-+        }
-+        return true;
-+      }
-+
-+  // Horizon marks status=True cells with status_up / status_down.
-+      function setBadge(cell, kind) {
-+        var holder = cell.querySelector('.table_cell_data_wrapper') || cell;
-+        var badge = holder.querySelector('.mc-stat-badge');
-+        if (!badge) {
-+          var label = text(holder);
-+          if (!label) {
-+            return;
-+          }
-+          badge = document.createElement('span');
-+          badge.textContent = label;
-+          holder.textContent = '';
-+          holder.appendChild(badge);
-+        }
-+        badge.className = 'mc-stat-badge ' + kind;
-+      }
-+      function decorateComputeHosts(table) {
-+        if (table.classList.contains('mc-hv-compute-enhanced')) {
-+          return;
-+        }
-+        var cols = columns(table);
-+        if (typeof cols.host === 'undefined') {
-+          return;
-+        }
-+        table.classList.add('mc-hv-compute-enhanced');
-+        insertPanelHead(table, t('hv_compute_hosts', 'Compute Hosts'), '', true);
-+
-+        var up = 0;
-+        var down = 0;
-+    // Own rule, not the shared status-pill one: here status_up/status_down
-+    // come from two-value choices (service enabled/disabled, state up/down),
-+    // where "up" really means the service is running, so up stays green.
-+        var rows = dataRows(table);
-+        for (var r = 0; r < rows.length; r++) {
-+          var cells = rows[r].children;
-+          var st = typeof cols.status !== 'undefined' ? cells[cols.status] : null;
-+          if (st) {
-+            setBadge(st, st.classList.contains('status_down') ? 'muted' : 'info');
-+          }
-+          var sv = typeof cols.state !== 'undefined' ? cells[cols.state] : null;
-+          if (sv) {
-+            var isDown = sv.classList.contains('status_down');
-+            setBadge(sv, isDown ? 'err' : 'ok');
-+            if (isDown) {
-+              down++;
-+            } else {
-+              up++;
-+            }
-+          }
-+        }
-+        var trend = document.getElementById('mc-hv-host-trend');
-+        if (trend && (up || down)) {
-+          trend.textContent = u.fmt(t('hv_up_down', '%(up)s up · %(down)s ' +
-+              'down'), { up: up, down: down });
-+        }
-+      }
-+
 +  // Summary cards, vCPU and RAM handled independently.
 +  // Hypervisor / Compute Host tabs: Nova usage against the committed
 +  // Placement capacity when it is known (0 included), else against the
-+  // physical total, shown neutral with a "physical" note (same rule as the
-+  // meters). Resource Provider tab: Placement usage against committed
++  // physical total, shown neutral with a "physical" note (what the template
++  // renders). Resource Provider tab: Placement usage against committed
 +  // capacity of the providers actually listed in that tab (the page-load
 +  // JSON until the tab has been fetched); a resource without capacity data
 +  // says "Placement data unavailable" instead of showing physical numbers.
@@ -1893,26 +1526,30 @@ index 000000000..323c13e41
 +          el.textContent = value;
 +        }
 +      }
-+      function setTrend(id, value, text, neutral) {
++      function setTrend(id, value, label, neutral) {
 +        var el = document.getElementById(id);
 +        if (!el) {
 +          return;
 +        }
-+        el.classList.remove('is-ok', 'is-warn', 'is-danger');
-+        var hasText = typeof text === 'string';
-+        var label;
-+        if (hasText) {
-+          label = text;
-+        } else if (value === null) {
-+          label = NONE;
-+        } else {
-+          label = value + '%' + (neutral ? ' ' + t('hv_physical', 'physical') : '');
++        var hasText = typeof label === 'string';
++        if (!hasText) {
++          if (value === null) {
++            label = NONE;
++          } else {
++            label = value + '%' + (neutral ? ' ' + t('hv_physical', 'physical') : '');
++          }
 +        }
 +        if (el.textContent !== label) {
 +          el.textContent = label;
 +        }
-+        if (!hasText && value !== null && !neutral) {
-+          el.classList.add(meterClass(value));
++        var want = !hasText && value !== null && !neutral ? meterClass(value) : '';
++        ['is-ok', 'is-warn', 'is-danger'].forEach(function (cls) {
++          if (cls !== want && el.classList.contains(cls)) {
++            el.classList.remove(cls);
++          }
++        });
++        if (want && !el.classList.contains(want)) {
++          el.classList.add(want);
 +        }
 +      }
 +  // c: {used, total, neutral, unavailable}
@@ -1970,25 +1607,20 @@ index 000000000..323c13e41
 +          : { unavailable: true }, fmtMB);
 +      }
 +
++  // The Resource Provider tab's table arrives by AJAX: refresh the cards
++  // once per arrival.
 +      function run() {
-+        var shell = '#content_body .mc-hv-tabs-shell ';
-+        var hv = document.querySelector(shell + 'table#hypervisors');
-+        if (hv) {
-+          decorateHypervisors(hv);
-+        }
-+        var prov = document.querySelector(shell + 'table#providers');
-+    // Newly decorated = the tab content just arrived: refresh the cards.
-+        if (prov && decorateProviders(prov)) {
++        var prov = document.querySelector('#content_body .mc-hv-tabs-shell table#providers');
++        if (prov && !prov.hasAttribute('data-mc-synced')) {
++          prov.setAttribute('data-mc-synced', '1');
 +          syncCapacity();
-+        }
-+        var hosts = document.querySelector(shell + 'table#compute_host');
-+        if (hosts) {
-+          decorateComputeHosts(hosts);
 +        }
 +      }
 +      function init() {
-+        run();
++    // No-op on the Hypervisor tab (the template drew the same values); a
++    // remembered Resource Provider tab switches the cards to Placement.
 +        syncCapacity();
++        run();
 +        document.addEventListener('click', function (event) {
 +          var tab = event.target.closest && event.target.closest('.mc-hv-tabs-shell .nav-tabs ' +
 +              'a[data-toggle="tab"]');
@@ -2233,8 +1865,9 @@ index 000000000..323c13e41
 +      function run() {
 +        syncSpinnerScrim();
 +        decorateTransferActions();
++    // Django toolbars (.table_actions) are drawn by CSS (R20-04); only the
++    // client-rendered Angular toolbars are decorated here.
 +        var btns = document.querySelectorAll(
-+      '#content_body .table_actions a.btn, #content_body .table_actions button.btn,' +
 +      '#content_body .hz-dynamic-table-actions a.btn, #content_body .hz-dynamic-table-actions ' +
 +          'button.btn');
 +        for (var i = 0; i < btns.length; i++) {
@@ -2254,6 +1887,31 @@ index 000000000..323c13e41
 +      init();
 +      if (document.readyState === 'loading') {
 +        document.addEventListener('DOMContentLoaded', run, { once: true });
++      }
++    })();
++
++// MyCloud (R20-10): the theme keeps the page scrollbar's gutter
++// (html { scrollbar-gutter: stable }), so hiding the scrollbar for a
++// Bootstrap modal leaves no gap to fill. Bootstrap 3 would still pad the body
++// and the fixed top bar by the scrollbar width, making the page behind a
++// Django modal 15px narrower; tell it there is nothing to compensate.
++    (function () {
++      function patch() {
++        var $ = window.jQuery;
++        var Modal = $ && $.fn && $.fn.modal && $.fn.modal.Constructor;
++        if (!Modal || Modal.prototype.mcGutter || !window.CSS || !CSS.supports ||
++            !CSS.supports('scrollbar-gutter', 'stable')) {
++          return;
++        }
++        Modal.prototype.mcGutter = true;
++        Modal.prototype.checkScrollbar = function () {
++          this.bodyIsOverflowing = false;
++          this.scrollbarWidth = 0;
++        };
++      }
++      patch();
++      if (document.readyState === 'loading') {
++        document.addEventListener('DOMContentLoaded', patch, { once: true });
 +      }
 +    })();
 +
@@ -2471,10 +2129,10 @@ index 646f81391..7dbe81911 100644
  
 diff --git a/openstack_dashboard/templatetags/mycloud_filters.py b/openstack_dashboard/templatetags/mycloud_filters.py
 new file mode 100644
-index 000000000..6a837463a
+index 000000000..f3d706202
 --- /dev/null
 +++ b/openstack_dashboard/templatetags/mycloud_filters.py
-@@ -0,0 +1,189 @@
+@@ -0,0 +1,766 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -2487,14 +2145,21 @@ index 000000000..6a837463a
 +# License for the specific language governing permissions and limitations
 +# under the License.
 +
++import decimal
 +import json
 +import logging
 +import math
++import re
 +
 +from django import template
++from django.forms.utils import flatatt
++from django.utils import formats
++from django.utils.html import format_html
++from django.utils.safestring import mark_safe
 +from django.utils import translation
 +from django.utils.translation import gettext as _
 +
++from horizon.templatetags.breadcrumb_nav import breadcrumb_nav
 +from horizon.utils.filters import parse_isotime
 +
 +
@@ -2664,12 +2329,582 @@ index 000000000..6a837463a
 +        'hv': _hypervisor_rows(tab_group) if tab_group else [],
 +        'totals': totals,
 +    }
++
++
++# R20-05: status pills rendered by the theme's horizon/common/
++# _data_table_cell.html, so they are in the first paint and in Horizon's
++# AJAX row updates (the row is re-rendered by the same template).
++_STATUS_COLUMNS = ('status', 'state', 'power_state')
++_HTML_TAG = re.compile(r'<[a-zA-Z/!]')
++_CLASSIFY = (
++    (re.compile(r'^available$'), 'ok'),
++    (re.compile(r'^in[- ]use$'), 'info'),
++    (re.compile(r'active|running|online|enabled|^up$'), 'ok'),
++    (re.compile(r'offline|error|crash|fail|deleted|^down$'), 'err'),
++    (re.compile(r'degraded|pending|paus|suspend|block'), 'warn'),
++    (re.compile('build|reboot|rebuild|migrat|resiz|spawn|schedul|rescue|'
++                'password|block device|networking|prepar|powering|image|'
++                'verify'), 'info'),
++)
++
++
++def _classify(text):
++    """Pill colour of an (English) status label; same rules as classify()
++    in mycloud-theme.js. Anything unknown stays muted (grey)."""
++    text = text.lower()
++    for pattern, kind in _CLASSIFY:
++        if pattern.search(text):
++            return kind
++    return 'muted'
++
++
++@register.filter
++def mycloud_status_kind(cell):
++    """Pill colour for a plain-text Status / State / Power State cell.
++
++    Returns '' when the cell is left as Horizon renders it: other columns,
++    linked, inline-edit or HTML cells, empty values. Cells of a status=True
++    column follow Horizon's status class first: status_down -> err, not in
++    status_choices (transitional, Horizon's "warning") -> info; otherwise
++    the label. The Admin > Hypervisors Compute Host table has its own rule
++    (R20-12): there both columns are two-value choices and "up" really means
++    the service runs, so Status is info / muted (disabled) and State is
++    ok / err (down).
++    """
++    try:
++        column = cell.column
++        if column.name not in _STATUS_COLUMNS:
++            return ''
++        if cell.url or getattr(cell, 'inline_edit_available', False):
++            return ''
++        value = cell.value
++        text = '' if value is None else str(value)
++        if _HTML_TAG.search(text):
++            return ''
++        text = text.strip()
++        if not text:
++            return ''
++        if column.table.name == 'compute_host':
++            if column.name == 'status':
++                return 'muted' if cell.status is False else 'info'
++            if column.name == 'state':
++                return 'err' if cell.status is False else 'ok'
++            return ''
++        if column.status:
++            status = cell.status
++            if status is False:
++                return 'err'
++            if status is None:
++                return 'info'
++        return _classify(text)
++    except Exception as e:  # never break a table over a colour
++        LOG.debug("MyCloud: no status pill: %s", e)
++        return ''
++
++
++@register.simple_tag(takes_context=True)
++def mycloud_back_url(context):
++    """List URL for the detail header's "Back to list" link (R20-06).
++
++    The last linked item of the page breadcrumb, built the same way as
++    Horizon's breadcrumb_nav tag (panel, then any custom_breadcrumb), so the
++    link points where the breadcrumb does. '' when there is none; the theme
++    script then adds a history.back() button.
++    """
++    try:
++        crumbs = breadcrumb_nav(context)['breadcrumb']
++    except Exception as e:
++        LOG.debug("MyCloud: no breadcrumb for Back to list: %s", e)
++        return ''
++    for _name, url in reversed(crumbs):
++        if url:
++            return url
++    return ''
++
++
++@register.simple_tag(takes_context=True)
++def mycloud_card_title(context, fallback=None):
++    """Heading of the leading card of a carded detail overview (R20-11).
++
++    The resource type, taken from the breadcrumb's last link (the list name,
++    already translated); English plurals are singularised (Volumes ->
++    Volume, RBAC Policies -> RBAC Policy), other languages keep the list
++    name. Same rule the theme script applied after the first paint.
++
++    Most overviews are rendered by a detail tab, whose template context has
++    no request (Horizon's Tab.render), so the breadcrumb cannot be built
++    there; the template then passes what that breadcrumb's last link says:
++    the panel name, or the network for a Subnet / Port.
++    """
++    crumbs = []
++    if getattr(context, 'request', None) is not None:
++        try:
++            crumbs = breadcrumb_nav(context)['breadcrumb']
++        except Exception as e:
++            LOG.debug("MyCloud: no breadcrumb for the card title: %s", e)
++    title = str(fallback or '').strip() if not crumbs else ''
++    for name, url in reversed(crumbs):
++        if url:
++            title = str(name or '').strip()
++            break
++    if not title:
++        return _("Details")
++    if not (translation.get_language() or 'en').lower().startswith('en'):
++        return title
++    if title.lower().endswith('ies'):
++        return title[:-3] + 'y'
++    if title.lower().endswith('s'):
++        return title[:-1]
++    return title
++
++
++# ---------------------------------------------------------------------------
++# R20-12: Admin > Compute > Hypervisors drawn by the templates. The meters,
++# the extra vCPU column, the folded columns, the panel heads and the summary
++# cards used to be built by mycloud-theme.js after the first paint; the
++# numbers, formats and colours below are the same as that script's
++# (fmtNum / fmtMB / fmtGB, pct, meterClass, capacityMeter).
++# ---------------------------------------------------------------------------
++_NONE = '–'
++_HV_TABLES = ('hypervisors', 'providers', 'compute_host')
++_PROVIDER_GROUPS = (
++    ('vcpus', ('vcpus_used', 'vcpus_reserved', 'vcpus', 'vcpus_ar'),
++     'num'),
++    ('pcpus', ('pcpus_used', 'pcpus_reserved', 'pcpus', 'pcpus_ar'),
++     'num'),
++    ('memory_mb', ('memory_used', 'memory_reserved', 'memory', 'memory_ar'),
++     'mb'),
++    ('disk_gb', ('disk_used', 'disk_reserved', 'disk', 'disk_ar'), 'gb'),
++)
++
++
++def _group_label(key):
++    return {
++        'vcpus': _("vCPUs (used / committed · reserved · ratio)"),
++        'pcpus': _("pCPUs (used / committed · reserved · ratio)"),
++        'memory_mb': _("RAM (used / committed · reserved · ratio)"),
++        'disk_gb': _("Storage (used / committed · reserved · ratio)"),
++    }[key]
++
++
++def _is_num(value):
++    return value is not None and not isinstance(value, bool)
++
++
++def _fmt_num(value, digits=0):
++    """Number.toLocaleString(lang, {maximumFractionDigits: digits})."""
++    if not _is_num(value):
++        return _NONE
++    # The exact binary value, as Intl.NumberFormat rounds it (2.005 -> 2).
++    rounded = decimal.Decimal(float(value)).quantize(
++        decimal.Decimal(1).scaleb(-digits), rounding=decimal.ROUND_HALF_UP)
++    places = 0
++    while places < digits and rounded != rounded.quantize(
++            decimal.Decimal(1).scaleb(-places),
++            rounding=decimal.ROUND_HALF_UP):
++        places += 1
++    return formats.number_format(rounded, decimal_pos=places,
++                                 use_l10n=True, force_grouping=True)
++
++
++def _fmt_mb(mb):
++    if not _is_num(mb):
++        return _NONE
++    gb = mb / 1024
++    if gb >= 1024:
++        return _fmt_num(gb / 1024, 1) + 'TB'
++    if gb >= 100:
++        return _fmt_num(gb, 0) + 'GB'
++    return _fmt_num(gb, 1) + 'GB'
++
++
++def _fmt_gb(gb):
++    if not _is_num(gb):
++        return _NONE
++    if gb >= 1024:
++        return _fmt_num(gb / 1024, 1) + 'TB'
++    return _fmt_num(gb, 0) + 'GB'
++
++
++_FMT = {'num': _fmt_num, 'mb': _fmt_mb, 'gb': _fmt_gb}
++
++
++def _pct(used, total):
++    """Math.max(0, Math.round(used / total * 100)), or None."""
++    if not _is_num(used) or not _is_num(total) or total <= 0:
++        return None
++    return max(0, int(math.floor(used / total * 100 + 0.5)))
++
++
++def _meter_class(value):
++    if value >= 90:
++        return 'is-danger'
++    if value >= 75:
++        return 'is-warn'
++    return 'is-ok'
++
++
++def _scale(value):
++    """Math.min(value, 100) / 100 as JavaScript prints it."""
++    text = repr(min(value, 100) / 100)
++    return text[:-2] if text.endswith('.0') else text
++
++
++def _meter_html(used_text, total_text, value, cls, meta=None, neutral=False):
++    bar = ''
++    if value is not None:
++        bar = format_html(
++            '<div class="mc-meter" aria-hidden="true"><i class="{}" '
++            'style="transform:scaleX({})"></i></div>',
++            'is-neutral' if neutral else _meter_class(value), _scale(value))
++    return format_html(
++        '<div class="{}"><div class="mc-hv-meter-line"><span>{} / {}</span>'
++        '<span class="mc-hv-pct">{}</span></div>{}{}</div>',
++        cls, used_text, total_text,
++        _NONE if value is None else '%s%%' % value, bar,
++        format_html('<div class="mc-hv-provider-meta">{}</div>', meta)
++        if meta else '')
++
++
++def _capacity_meter(used, physical, committed, fmt):
++    used = used if _is_num(used) else 0
++    if _is_num(committed):
++        return _meter_html(fmt(used), fmt(committed), _pct(used, committed),
++                           'mc-hv-meter')
++    return _meter_html(fmt(used), fmt(physical), _pct(used, physical),
++                       'mc-hv-meter', _("physical"), True)
++
++
++def _provider_for_host(providers, host):
++    """Exact (case-insensitive) provider name first; the short host name
++    only when exactly one provider has it."""
++    target = str(host or '').strip().lower()
++    if not target:
++        return None
++    short = target.split('.')[0]
++    matches = []
++    for provider in providers:
++        name = str(provider.get('name') or '').strip().lower()
++        if name == target:
++            return provider
++        if name.split('.')[0] == short:
++            matches.append(provider)
++    return matches[0] if len(matches) == 1 else None
++
++
++def _request_providers(request):
++    """Placement providers of this page, as _provider_entry dicts.
++
++    admin/hypervisors/index.html hands over the list it already has
++    (mycloud_hv_prime); a table rendered without it (an AJAX tab load)
++    asks Placement once per request.
++    """
++    cached = getattr(request, '_mc_hv_providers', None)
++    if cached is None:
++        try:
++            from openstack_dashboard.api import placement
++            raw = placement.get_providers(request)
++        except Exception as e:
++            LOG.debug("MyCloud: no Placement providers: %s", e)
++            raw = []
++        cached = [_provider_entry(p) for p in raw or []]
++        try:
++            request._mc_hv_providers = cached
++        except AttributeError:
++            pass
++    return cached
++
++
++@register.simple_tag
++def mycloud_hv_prime(tab_group=None, providers=None):
++    """Hand the page's Placement providers to the table templates."""
++    request = getattr(tab_group, 'request', None)
++    if request is not None:
++        try:
++            request._mc_hv_providers = [_provider_entry(p)
++                                        for p in providers or []]
++        except AttributeError:
++            pass
++    return ''
++
++
++def _hv_plan(table):
++    """What the theme changes in one Hypervisors-page table, or None.
++
++    Computed once per table object: header labels, folded (hidden) columns
++    and, for the Resource Provider table, which resource groups have
++    capacity data in at least one row.
++    """
++    plan = getattr(table, '_mc_hv_plan', False)
++    if plan is not False:
++        return plan
++    plan = None
++    try:
++        name = table.name
++        cols = table.columns
++        if name == 'hypervisors' and all(
++                c in cols for c in ('hostname', 'memory_used', 'memory',
++                                    'local_used', 'local')):
++            plan = {'kind': name,
++                    'labels': {'memory_used': _("RAM"),
++                               'local_used': _("Local Storage")},
++                    'hidden': {'memory', 'local'},
++                    'classes': 'mc-hv-enhanced',
++                    'providers': _request_providers(table.request)}
++        elif name == 'providers' and 'name' in cols:
++            data = [_provider_entry(d) for d in table.data or []]
++            labels, hidden, groups = {}, set(), {}
++            for key, names, fmt in _PROVIDER_GROUPS:
++                if names[0] not in cols:
++                    continue
++                if any(_is_num(d[key + '_capacity']) for d in data):
++                    groups[names[0]] = (key, fmt)
++                    labels[names[0]] = _group_label(key)
++                    hidden.update(n for n in names[1:] if n in cols)
++            plan = {'kind': name, 'labels': labels, 'hidden': hidden,
++                    'groups': groups, 'classes': 'mc-hv-provider-enhanced'}
++        elif name == 'compute_host' and 'host' in cols:
++            plan = {'kind': name, 'labels': {}, 'hidden': set(),
++                    'classes': 'mc-hv-compute-enhanced'}
++    except Exception as e:  # never break a table over its decoration
++        LOG.debug("MyCloud: Hypervisors table left as is: %s", e)
++        plan = None
++    try:
++        table._mc_hv_plan = plan
++    except AttributeError:
++        pass
++    return plan
++
++
++def _table_plan(table):
++    return _hv_plan(table) if getattr(table, 'name', None) in _HV_TABLES \
++        else None
++
++
++def _attrs(element, extra_class=''):
++    attrs = element.get_final_attrs()
++    if extra_class:
++        attrs['class'] = ' '.join(c for c in (attrs.get('class'), extra_class)
++                                  if c)
++    return flatatt(attrs)
++
++
++@register.simple_tag
++def mycloud_hv_table_class(table):
++    """Extra classes of the <table> element ('' for other tables)."""
++    plan = _table_plan(table)
++    return plan['classes'] if plan else ''
++
++
++@register.simple_tag
++def mycloud_hv_table_attrs(table):
++    plan = _table_plan(table)
++    return mark_safe(' data-mc-vcpu="1"') if (
++        plan and plan['kind'] == 'hypervisors') else ''
++
++
++@register.simple_tag
++def mycloud_hv_head(table):
++    """Card head ("Hosts · N hosts", "Resource Providers" + filter, ...)
++    as the first child of the table wrapper."""
++    plan = _table_plan(table)
++    if not plan:
++        return ''
++    count = ''
++    actions = ''
++    if plan['kind'] == 'hypervisors':
++        title = _("Hosts")
++        n = len(table.data or [])
++        count = format_html(
++            '<span class="mc-hv-count">{}</span>',
++            (_("%(count)s host") if n == 1 else _("%(count)s hosts")) %
++            {'count': n})
++    else:
++        title = (_("Resource Providers") if plan['kind'] == 'providers'
++                 else _("Compute Hosts"))
++        uid = 'mc-hv-filter-%s' % table.slugify_name()
++        actions = format_html(
++            '<div class="mc-hv-table-actions"><label class="mc-hv-filter" '
++            'for="{}"><input id="{}" type="search" name="mc-hv-filter" '
++            'autocomplete="off" placeholder="{}" aria-label="{}" '
++            'data-mc-hv-filter></label></div>',
++            uid, uid, _("Filter hosts…"), _("Filter"))
++    return format_html(
++        '<div class="mc-hv-table-head"><div class="mc-hv-table-title">{}'
++        '</div>{}{}</div>', title, count, actions)
++
++
++@register.simple_tag
++def mycloud_hv_th(column):
++    """The <th> (or two, with the added vCPU column) of a Hypervisors-page
++    table column; '' for every other table."""
++    plan = _table_plan(column.table)
++    if not plan:
++        return ''
++    name = column.name
++    extra = ''
++    if plan['kind'] == 'hypervisors' and name == 'memory_used':
++        extra = format_html('<th{} data-mc-col="mc_vcpu">{}</th>',
++                            _attrs(column), _("vCPU"))
++    label = plan['labels'].get(name)
++    hide = 'mc-hv-col-hide' if name in plan['hidden'] else ''
++    if label is None:
++        help_icon = ''
++        if column.help_text:
++            help_icon = format_html(
++                '<span class="help-icon" data-toggle="tooltip" title="{}">'
++                '<span class="fa fa-question-circle"></span></span>',
++                column.help_text)
++        label = format_html('{}{}', column, help_icon)
++    return format_html('{}<th{} data-mc-col="{}">{}</th>', extra,
++                       _attrs(column, hide), name, label)
++
++
++def _hv_cell_content(plan, cell):
++    """(extra td class, content) of one cell; content None = Horizon's."""
++    name = cell.column.name
++    if name in plan['hidden']:
++        return 'mc-hv-col-hide', None
++    kind = plan['kind']
++    if kind == 'hypervisors':
++        datum = cell.datum
++        if name == 'hostname':
++            return '', format_html(
++                '<span class="mc-hv-host"><span class="mc-hv-dot"></span>'
++                '<span>{}</span></span>', cell.value)
++        if name == 'hypervisor_type':
++            return '', format_html('<span class="mc-hv-tag">{}</span>',
++                                   ' '.join(str(cell.value or '').split()))
++        if name == 'running_vms':
++            return 'mc-hv-instances', None
++        if name == 'memory_used':
++            provider = _provider_for_host(
++                plan['providers'], _field(datum, 'hypervisor_hostname'))
++            return '', _capacity_meter(
++                _number(_field(datum, 'memory_mb_used')),
++                _number(_field(datum, 'memory_mb')),
++                provider and provider.get('memory_mb_capacity'), _fmt_mb)
++        if name == 'local_used':
++            used = _number(_field(datum, 'local_gb_used'))
++            total = _number(_field(datum, 'local_gb'))
++            return '', _meter_html(_fmt_gb(used), _fmt_gb(total),
++                                   _pct(used, total), 'mc-hv-meter')
++    elif kind == 'providers' and name in plan['groups']:
++        key, fmt_name = plan['groups'][name]
++        fmt = _FMT[fmt_name]
++        entry = _provider_entry(cell.datum)
++        capacity = entry[key + '_capacity']
++        if _is_num(capacity):
++            used = entry[key + '_used']
++            used = used if _is_num(used) else 0
++            meta = _("reserved %(reserved)s · ratio %(ratio)s") % {
++                'reserved': fmt(entry[key + '_reserved']),
++                'ratio': _fmt_num(entry[key + '_ar'], 2)}
++            return '', _meter_html(fmt(used), fmt(capacity),
++                                   _pct(used, capacity),
++                                   'mc-hv-provider-meter', meta)
++    return '', None
++
++
++def _vcpu_td(plan, cell):
++    provider = _provider_for_host(
++        plan['providers'], _field(cell.datum, 'hypervisor_hostname'))
++    has_vcpu = provider is not None and (
++        _is_num(provider.get('vcpus_capacity')) and
++        provider['vcpus_capacity'] > 0 or
++        _is_num(provider.get('vcpus')) and provider['vcpus'] > 0)
++    if not has_vcpu:
++        return format_html('<td data-mc-vcpu="1">{}</td>', _NONE)
++    return format_html('<td data-mc-vcpu="1">{}</td>', _capacity_meter(
++        provider.get('vcpus_used'), provider.get('vcpus'),
++        provider.get('vcpus_capacity'), _fmt_num))
++
++
++@register.simple_tag
++def mycloud_hv_td(cell):
++    """The <td> (or two) of a Hypervisors-page table cell; '' for every
++    other table, and for cells kept exactly as Horizon renders them."""
++    try:
++        plan = _table_plan(cell.column.table)
++        if not plan or getattr(cell, 'inline_edit_available', False):
++            return ''
++        extra_class, content = _hv_cell_content(plan, cell)
++        vcpu = ''
++        if plan['kind'] == 'hypervisors' and cell.column.name == 'memory_used':
++            vcpu = _vcpu_td(plan, cell)
++        if content is None and not extra_class and not vcpu:
++            return ''
++        if content is None:
++            content = format_html('{}', cell.value)
++        return format_html('{}<td{}>{}</td>', vcpu,
++                           _attrs(cell, extra_class), content)
++    except Exception as e:  # never break a table over a meter
++        LOG.debug("MyCloud: Hypervisors cell left as is: %s", e)
++        return ''
++
++
++def _compute_states(tab_group):
++    """(up, down) of the Compute Host tab's State column, or None."""
++    try:
++        tab = tab_group.get_tab('compute_host')
++        table = tab.get_context_data(tab.request)['compute_host_table']
++        if 'state' not in table.columns:
++            return None
++        up = down = 0
++        for row in table.get_rows():
++            if row.cells['state'].status is False:
++                down += 1
++            else:
++                up += 1
++        return up, down
++    except Exception as e:
++        LOG.debug("MyCloud: no compute host states: %s", e)
++        return None
++
++
++def _card(used, total, fmt, neutral=False):
++    value = _pct(used, total)
++    if value is None:
++        trend = _NONE
++    else:
++        trend = '%s%%' % value + (' ' + _("physical") if neutral else '')
++    return {'used': fmt(used), 'total': fmt(total), 'trend': trend,
++            'cls': '' if value is None or neutral else _meter_class(value)}
++
++
++@register.simple_tag
++def mycloud_hv_cards(stats=None, providers=None, tab_group=None):
++    """Summary cards of the Hypervisors page as the theme script drew them
++    for the Hypervisor / Compute Host tabs: Nova usage against the committed
++    Placement capacity when known, else against the physical total (neutral,
++    "physical"); the host card says "N up · M down" when the Compute Host
++    tab has rows."""
++    phys = {}
++    for name in ('vcpus', 'vcpus_used', 'memory_mb', 'memory_mb_used'):
++        phys[name] = _number(_field(stats, name)) if stats else None
++    entries = [_provider_entry(p) for p in providers or []]
++    vc = _sum(entries, 'vcpus_capacity')
++    mc = _sum(entries, 'memory_mb_capacity')
++    if _is_num(vc):
++        vcpu = _card(phys['vcpus_used'], vc, _fmt_num)
++    else:
++        vcpu = _card(phys['vcpus_used'], phys['vcpus'], _fmt_num, True)
++    if _is_num(mc):
++        ram = _card(phys['memory_mb_used'], mc, _fmt_mb)
++    else:
++        ram = _card(phys['memory_mb_used'], phys['memory_mb'], _fmt_mb, True)
++    hosts = None
++    states = _compute_states(tab_group) if tab_group else None
++    if states and (states[0] or states[1]):
++        hosts = _("%(up)s up · %(down)s down") % {'up': states[0],
++                                                  'down': states[1]}
++    return {'vcpu': vcpu, 'ram': ram, 'hosts': hosts}
 diff --git a/openstack_dashboard/test/unit/test_mycloud_filters.py b/openstack_dashboard/test/unit/test_mycloud_filters.py
 new file mode 100644
-index 000000000..a104c8cfc
+index 000000000..ac3ef4f69
 --- /dev/null
 +++ b/openstack_dashboard/test/unit/test_mycloud_filters.py
-@@ -0,0 +1,126 @@
+@@ -0,0 +1,271 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -2689,6 +2924,7 @@ index 000000000..a104c8cfc
 +import unittest
 +
 +from django import template
++from django.utils import translation
 +
 +from openstack_dashboard.templatetags import mycloud_filters
 +
@@ -2796,6 +3032,150 @@ index 000000000..a104c8cfc
 +        entry = json.loads(html.unescape(attr))
 +        self.assertEqual(name, entry['name'])
 +        self.assertEqual(4, entry['vcpus_capacity'])
++
++
++class _Table(object):
++    def __init__(self, name):
++        self.name = name
++
++
++class _Column(object):
++    def __init__(self, name, status=False, table='instances'):
++        self.name = name
++        self.status = status
++        self.table = _Table(table)
++
++
++class _Cell(object):
++    def __init__(self, column, value, status=None, url=None):
++        self.column = column
++        self.value = value
++        self.status = status
++        self.url = url
++        self.inline_edit_available = False
++
++
++class MyCloudStatusKindTests(unittest.TestCase):
++
++    def kind(self, *args, **kwargs):
++        return mycloud_filters.mycloud_status_kind(_Cell(*args, **kwargs))
++
++    def test_status_class_first(self):
++        column = _Column('status', status=True)
++        self.assertEqual('err', self.kind(column, 'Active', status=False))
++        self.assertEqual('info', self.kind(column, 'Resize', status=None))
++        self.assertEqual('ok', self.kind(column, 'Active', status=True))
++        self.assertEqual('muted', self.kind(column, 'Shutoff', status=True))
++
++    def test_label_rules(self):
++        column = _Column('power_state')
++        self.assertEqual('ok', self.kind(column, 'Running'))
++        self.assertEqual('muted', self.kind(column, 'No State'))
++        self.assertEqual('warn', self.kind(column, 'Paused'))
++        self.assertEqual('info', self.kind(_Column('status'), 'In-use'))
++        self.assertEqual('ok', self.kind(_Column('status'), 'Available'))
++
++    def test_left_alone(self):
++        self.assertEqual('', self.kind(_Column('name'), 'Active'))
++        self.assertEqual('', self.kind(_Column('status'), 'Active',
++                                       url='/x/'))
++        self.assertEqual('', self.kind(_Column('status'), '<a href="#">x</a>'))
++        self.assertEqual('', self.kind(_Column('status'), '  '))
++        self.assertEqual('', self.kind(_Column('status'), None))
++
++    def test_compute_host_rule(self):
++        # R20-12: two-value choices; "up" means the service runs.
++        status = _Column('status', status=True, table='compute_host')
++        state = _Column('state', status=True, table='compute_host')
++        self.assertEqual('info', self.kind(status, 'Enabled', status=True))
++        self.assertEqual('muted', self.kind(status, 'Disabled', status=False))
++        self.assertEqual('ok', self.kind(state, 'Up', status=True))
++        self.assertEqual('err', self.kind(state, 'Down', status=False))
++
++
++class MyCloudHypervisorMeterTests(unittest.TestCase):
++    """R20-12: same numbers and colours as the r19 theme script."""
++
++    def setUp(self):
++        translation.activate('en')
++        self.addCleanup(translation.deactivate)
++
++    def test_formats(self):
++        f = mycloud_filters
++        self.assertEqual('1,234', f._fmt_num(1234))
++        self.assertEqual('1.5', f._fmt_num(1.5, 2))
++        self.assertEqual('2', f._fmt_num(2.004, 2))
++        self.assertEqual('2', f._fmt_num(2.005, 2))
++        self.assertEqual('2.13', f._fmt_num(2.125, 2))
++        self.assertEqual(f._NONE, f._fmt_num(None))
++        self.assertEqual('62.8GB', f._fmt_mb(64307))
++        self.assertEqual('125GB', f._fmt_mb(128000))
++        self.assertEqual('1.5TB', f._fmt_mb(1536 * 1024))
++        self.assertEqual('97GB', f._fmt_gb(97))
++        self.assertEqual('2TB', f._fmt_gb(2048))
++
++    def test_pct_and_colour(self):
++        f = mycloud_filters
++        self.assertEqual(13, f._pct(1, 8))
++        self.assertEqual(3, f._pct(5, 200))  # 2.5 rounds up like Math.round
++        self.assertIsNone(f._pct(1, 0))
++        self.assertEqual('is-ok', f._meter_class(74))
++        self.assertEqual('is-warn', f._meter_class(75))
++        self.assertEqual('is-danger', f._meter_class(90))
++        self.assertEqual('0.37', f._scale(37))
++        self.assertEqual('1', f._scale(130))
++        self.assertEqual('0', f._scale(0))
++
++    def test_capacity_meter(self):
++        f = mycloud_filters
++        out = str(f._capacity_meter(4, 8, 32, f._fmt_num))
++        self.assertIn('<span>4 / 32</span>', out)
++        self.assertIn('class="is-ok" style="transform:scaleX(0.13)"', out)
++        self.assertNotIn('mc-hv-provider-meta', out)
++        neutral = str(f._capacity_meter(None, 8, None, f._fmt_num))
++        self.assertIn('<span>0 / 8</span>', neutral)
++        self.assertIn('class="is-neutral"', neutral)
++        self.assertIn('<div class="mc-hv-provider-meta">physical</div>',
++                      neutral)
++
++    def test_provider_for_host(self):
++        f = mycloud_filters
++        provs = [{'name': 'cmp-1.example'}, {'name': 'cmp-2'},
++                 {'name': 'cmp-2.other'}]
++        self.assertIs(provs[0], f._provider_for_host(provs, 'CMP-1.example'))
++        self.assertIs(provs[0], f._provider_for_host(provs, 'cmp-1'))
++        self.assertIs(provs[1], f._provider_for_host(provs, 'cmp-2'))
++        self.assertIsNone(f._provider_for_host(provs, 'cmp-2.lab'))
++        self.assertIsNone(f._provider_for_host(provs, ''))
++
++    def test_cards(self):
++        stats = {'vcpus': 8, 'vcpus_used': 6, 'memory_mb': 16384,
++                 'memory_mb_used': 4096}
++        cards = mycloud_filters.mycloud_hv_cards(
++            stats, [_provider(vcpus_capacity=32)])
++        self.assertEqual({'used': '6', 'total': '32', 'trend': '19%',
++                          'cls': 'is-ok'}, cards['vcpu'])
++        self.assertEqual({'used': '4GB', 'total': '16GB',
++                          'trend': '25% physical', 'cls': ''}, cards['ram'])
++        self.assertIsNone(cards['hosts'])
++
++
++
++class MyCloudCardTitleTests(unittest.TestCase):
++
++    def setUp(self):
++        translation.activate('en')
++        self.addCleanup(translation.deactivate)
++
++    def test_tab_context_uses_fallback(self):
++        # A detail tab's context has no request: the template's fallback
++        # (panel name, or the network of a Subnet / Port) is used.
++        title = mycloud_filters.mycloud_card_title
++        ctx = template.Context({'volume': object()})
++        self.assertEqual('Volume', title(ctx, 'Volumes'))
++        self.assertEqual('RBAC Policy', title(ctx, 'RBAC Policies'))
++        self.assertEqual('private-net', title(ctx, 'private-nets'))
++        self.assertEqual('Details', title(ctx))
 diff --git a/openstack_dashboard/test/unit/test_static_assets.py b/openstack_dashboard/test/unit/test_static_assets.py
 new file mode 100644
 index 000000000..751f29b57
