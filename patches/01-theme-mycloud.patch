@@ -13676,10 +13676,10 @@ index 000000000..215fa2a4f
 +{{ mc_i18n|json_script:"mc-i18n" }}
 diff --git a/openstack_dashboard/themes/mycloud/templates/identity/application_credentials/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/identity/application_credentials/_detail_overview.html
 new file mode 100644
-index 000000000..69664399f
+index 000000000..5589a7e93
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/identity/application_credentials/_detail_overview.html
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,71 @@
 +{% load i18n  %}{% load mycloud_filters %}{% comment %}
 +  MyCloud (R20-11): the upstream template with its sections rendered as the
 +  theme's detail cards (same markup the theme script used to build after
@@ -13751,13 +13751,12 @@ index 000000000..69664399f
 +    </dl>
 +  </section>
 +</div>
-+
 diff --git a/openstack_dashboard/themes/mycloud/templates/identity/credentials/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/identity/credentials/_detail_overview.html
 new file mode 100644
-index 000000000..af1ef0620
+index 000000000..b8cab798e
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/identity/credentials/_detail_overview.html
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,30 @@
 +{% load i18n  %}{% load mycloud_filters %}{% comment %}
 +  MyCloud (R20-11): the upstream template with its sections rendered as the
 +  theme's detail cards (same markup the theme script used to build after
@@ -13788,7 +13787,6 @@ index 000000000..af1ef0620
 +    </dl>
 +  </section>
 +</div>
-+
 diff --git a/openstack_dashboard/themes/mycloud/templates/identity/identity_providers/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/identity/identity_providers/_detail_overview.html
 new file mode 100644
 index 000000000..59053b2c8
@@ -13818,10 +13816,10 @@ index 000000000..59053b2c8
 +</div>
 diff --git a/openstack_dashboard/themes/mycloud/templates/identity/projects/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/identity/projects/_detail_overview.html
 new file mode 100644
-index 000000000..bdb043e1e
+index 000000000..d4ab8ba61
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/identity/projects/_detail_overview.html
-@@ -0,0 +1,34 @@
+@@ -0,0 +1,33 @@
 +{% load i18n  %}{% load mycloud_filters %}{% comment %}
 +  MyCloud (R20-11): the upstream template with its sections rendered as the
 +  theme's detail cards (same markup the theme script used to build after
@@ -13855,13 +13853,12 @@ index 000000000..bdb043e1e
 +    </dl>
 +  </section>
 +</div>
-+
 diff --git a/openstack_dashboard/themes/mycloud/templates/identity/users/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/identity/users/_detail_overview.html
 new file mode 100644
-index 000000000..581c75a71
+index 000000000..ba5d11940
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/identity/users/_detail_overview.html
-@@ -0,0 +1,49 @@
+@@ -0,0 +1,48 @@
 +{% load i18n %}{% load mycloud_filters %}{% comment %}
 +  MyCloud (R20-11): the upstream template with its sections rendered as the
 +  theme's detail cards (same markup the theme script used to build after
@@ -13910,7 +13907,6 @@ index 000000000..581c75a71
 +    </dl>
 +  </section>
 +</div>
-+
 diff --git a/openstack_dashboard/themes/mycloud/templates/project/backups/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/backups/_detail_overview.html
 new file mode 100644
 index 000000000..f02d15a72
@@ -14503,7 +14499,7 @@ index 000000000..0b5fbddd5
 +{% endblock %}
 diff --git a/openstack_dashboard/themes/mycloud/templates/project/routers/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/routers/_detail_overview.html
 new file mode 100644
-index 000000000..b64ae8dbf
+index 000000000..6833b5816
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/project/routers/_detail_overview.html
 @@ -0,0 +1,103 @@
@@ -14574,7 +14570,7 @@ index 000000000..b64ae8dbf
 +          </ul>
 +        </dd>
 +      {% endif %}
-+  
++
 +      {% if router.external_gateway_info %}
 +      </dl>
 +  </section>
