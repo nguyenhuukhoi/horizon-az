@@ -13,6 +13,7 @@
 import json
 import logging
 import math
+import re
 
 from django import template
 from django.utils import translation
@@ -187,3 +188,66 @@ def mycloud_hv_data(stats=None, providers=None, tab_group=None):
         'hv': _hypervisor_rows(tab_group) if tab_group else [],
         'totals': totals,
     }
+
+
+# R20-05: status pills rendered by the theme's horizon/common/
+# _data_table_cell.html, so they are in the first paint and in Horizon's
+# AJAX row updates (the row is re-rendered by the same template).
+_STATUS_COLUMNS = ('status', 'state', 'power_state')
+_HTML_TAG = re.compile(r'<[a-zA-Z/!]')
+_CLASSIFY = (
+    (re.compile(r'^available$'), 'ok'),
+    (re.compile(r'^in[- ]use$'), 'info'),
+    (re.compile(r'active|running|online|enabled|^up$'), 'ok'),
+    (re.compile(r'offline|error|crash|fail|deleted|^down$'), 'err'),
+    (re.compile(r'degraded|pending|paus|suspend|block'), 'warn'),
+    (re.compile('build|reboot|rebuild|migrat|resiz|spawn|schedul|rescue|'
+                'password|block device|networking|prepar|powering|image|'
+                'verify'), 'info'),
+)
+
+
+def _classify(text):
+    """Pill colour of an (English) status label; same rules as classify()
+    in mycloud-theme.js. Anything unknown stays muted (grey)."""
+    text = text.lower()
+    for pattern, kind in _CLASSIFY:
+        if pattern.search(text):
+            return kind
+    return 'muted'
+
+
+@register.filter
+def mycloud_status_kind(cell):
+    """Pill colour for a plain-text Status / State / Power State cell.
+
+    Returns '' when the cell is left as Horizon renders it: other columns,
+    the Compute Host table (its own badges), linked, inline-edit or HTML
+    cells, empty values. Cells of a status=True column follow Horizon's
+    status class first: status_down -> err, not in status_choices
+    (transitional, Horizon's "warning") -> info; otherwise the label.
+    """
+    try:
+        column = cell.column
+        if (column.name not in _STATUS_COLUMNS or
+                column.table.name == 'compute_host'):
+            return ''
+        if cell.url or getattr(cell, 'inline_edit_available', False):
+            return ''
+        value = cell.value
+        text = '' if value is None else str(value)
+        if _HTML_TAG.search(text):
+            return ''
+        text = text.strip()
+        if not text:
+            return ''
+        if column.status:
+            status = cell.status
+            if status is False:
+                return 'err'
+            if status is None:
+                return 'info'
+        return _classify(text)
+    except Exception as e:  # never break a table over a colour
+        LOG.debug("MyCloud: no status pill: %s", e)
+        return ''

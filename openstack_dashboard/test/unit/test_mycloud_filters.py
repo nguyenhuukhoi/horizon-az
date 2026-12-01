@@ -124,3 +124,55 @@ class MyCloudProviderRowTemplateTests(unittest.TestCase):
         entry = json.loads(html.unescape(attr))
         self.assertEqual(name, entry['name'])
         self.assertEqual(4, entry['vcpus_capacity'])
+
+
+class _Table(object):
+    def __init__(self, name):
+        self.name = name
+
+
+class _Column(object):
+    def __init__(self, name, status=False, table='instances'):
+        self.name = name
+        self.status = status
+        self.table = _Table(table)
+
+
+class _Cell(object):
+    def __init__(self, column, value, status=None, url=None):
+        self.column = column
+        self.value = value
+        self.status = status
+        self.url = url
+        self.inline_edit_available = False
+
+
+class MyCloudStatusKindTests(unittest.TestCase):
+
+    def kind(self, *args, **kwargs):
+        return mycloud_filters.mycloud_status_kind(_Cell(*args, **kwargs))
+
+    def test_status_class_first(self):
+        column = _Column('status', status=True)
+        self.assertEqual('err', self.kind(column, 'Active', status=False))
+        self.assertEqual('info', self.kind(column, 'Resize', status=None))
+        self.assertEqual('ok', self.kind(column, 'Active', status=True))
+        self.assertEqual('muted', self.kind(column, 'Shutoff', status=True))
+
+    def test_label_rules(self):
+        column = _Column('power_state')
+        self.assertEqual('ok', self.kind(column, 'Running'))
+        self.assertEqual('muted', self.kind(column, 'No State'))
+        self.assertEqual('warn', self.kind(column, 'Paused'))
+        self.assertEqual('info', self.kind(_Column('status'), 'In-use'))
+        self.assertEqual('ok', self.kind(_Column('status'), 'Available'))
+
+    def test_left_alone(self):
+        self.assertEqual('', self.kind(_Column('name'), 'Active'))
+        self.assertEqual('', self.kind(_Column('status', table='compute_host'),
+                                       'Up'))
+        self.assertEqual('', self.kind(_Column('status'), 'Active',
+                                       url='/x/'))
+        self.assertEqual('', self.kind(_Column('status'), '<a href="#">x</a>'))
+        self.assertEqual('', self.kind(_Column('status'), '  '))
+        self.assertEqual('', self.kind(_Column('status'), None))
