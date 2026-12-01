@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..b69fc5dd2
+index 000000000..3dda33c2e
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,7702 @@
+@@ -0,0 +1,7749 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -5504,6 +5504,53 @@ index 000000000..b69fc5dd2
 +
 +@media (min-width: 1200px) and (max-width: 1365px) {
 +  body.mc-admin-instances-page #instances th:nth-child(12), body.mc-admin-instances-page #instances td:nth-child(12) {
++    display: none;
++  }
++}
++
++// R15-01: Project / Admin > Volumes (body classes set by mycloud-theme.js).
++// From 1200 px the tables are back to overflow: visible (row menus escape the
++// card), and 12 columns overflowed the card (r14 lab, 1200 px: project 175 px,
++// admin 167 px; 1280 px: 95 / 87 px). Low-value columns give way below
++// 1440 px; they are still on the volume detail page.
++// Project: 1 select, 2 Name, 3 Description, 4 Size, 5 Status, 6 Group,
++//   7 Type, 8 Attached To, 9 AZ, 10 Bootable, 11 Encrypted, 12 Actions.
++// Admin: 1 select, 2 Project, 3 Host, 4 Name, 5 Size, 6 Status, 7 Group,
++//   8 Type, 9 Attached To, 10 Bootable, 11 Encrypted, 12 Actions.
++//   1200-1439: Bootable and Encrypted hidden
++//   1200-1365: Group hidden as well
++@media (min-width: 1200px) and (max-width: 1439px) {
++  body.mc-project-volumes-page #volumes th:nth-child(10), body.mc-project-volumes-page #volumes td:nth-child(10),
++  body.mc-project-volumes-page #volumes th:nth-child(11), body.mc-project-volumes-page #volumes td:nth-child(11),
++  body.mc-admin-volumes-page #volumes th:nth-child(10), body.mc-admin-volumes-page #volumes td:nth-child(10),
++  body.mc-admin-volumes-page #volumes th:nth-child(11), body.mc-admin-volumes-page #volumes td:nth-child(11) {
++    display: none;
++  }
++}
++
++@media (min-width: 1200px) and (max-width: 1365px) {
++  body.mc-project-volumes-page #volumes th:nth-child(6), body.mc-project-volumes-page #volumes td:nth-child(6),
++  body.mc-admin-volumes-page #volumes th:nth-child(7), body.mc-admin-volumes-page #volumes td:nth-child(7) {
++    display: none;
++  }
++}
++
++// R15-02: list tables that still overflowed their card at 1200-1279 px in
++// the r14 sweep and need one low-value column that is also on the detail
++// page. Each rule only applies when the header cell at that position really
++// is that column (th[data-mc-col]), so a column Horizon drops for a missing
++// API extension can never hide the wrong one.
++// - Project > Security Groups (+27 px at 1200): Security Group ID, shown in
++//   the title of the security group page.
++// - Admin > Networks (+66 px at 1200, page +39): External, shown on the
++//   network overview (DHCP Agents may be dropped, so position 7 or 6).
++@media (min-width: 1200px) and (max-width: 1279px) {
++  #content_body table#security_groups:has(> thead > tr.table_column_header > th:nth-child(3)[data-mc-col="security_group_id"]) > thead > tr.table_column_header > th:nth-child(3),
++  #content_body table#security_groups:has(> thead > tr.table_column_header > th:nth-child(3)[data-mc-col="security_group_id"]) > tbody > tr > td:nth-child(3),
++  #content_body table#networks:has(> thead > tr.table_column_header > th[data-mc-col="tenant"]):has(> thead > tr.table_column_header > th:nth-child(7)[data-mc-col="external"]) > thead > tr.table_column_header > th:nth-child(7),
++  #content_body table#networks:has(> thead > tr.table_column_header > th[data-mc-col="tenant"]):has(> thead > tr.table_column_header > th:nth-child(7)[data-mc-col="external"]) > tbody > tr > td:nth-child(7),
++  #content_body table#networks:has(> thead > tr.table_column_header > th[data-mc-col="tenant"]):has(> thead > tr.table_column_header > th:nth-child(6)[data-mc-col="external"]) > thead > tr.table_column_header > th:nth-child(6),
++  #content_body table#networks:has(> thead > tr.table_column_header > th[data-mc-col="tenant"]):has(> thead > tr.table_column_header > th:nth-child(6)[data-mc-col="external"]) > tbody > tr > td:nth-child(6) {
 +    display: none;
 +  }
 +}
