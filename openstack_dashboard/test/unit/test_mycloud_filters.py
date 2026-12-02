@@ -15,10 +15,12 @@ import json
 import os
 import re
 import unittest
+from unittest import mock
 
 from django import template
 from django.utils import translation
 
+from openstack_dashboard.api import placement
 from openstack_dashboard.templatetags import mycloud_filters
 
 
@@ -269,3 +271,27 @@ class MyCloudCardTitleTests(unittest.TestCase):
         self.assertEqual('RBAC Policy', title(ctx, 'RBAC Policies'))
         self.assertEqual('private-net', title(ctx, 'private-nets'))
         self.assertEqual('Details', title(ctx))
+
+
+class _Req(object):
+    pass
+
+
+class MyCloudHypervisorR20cTests(unittest.TestCase):
+    """R20c: no API call from the tags; cards follow the tab shown."""
+
+    def setUp(self):
+        translation.activate('en')
+        self.addCleanup(translation.deactivate)
+
+    def test_no_placement_call_without_prime(self):
+        with mock.patch.object(placement, 'get_providers') as get,                 mock.patch.object(placement, '_get_json') as raw:
+            self.assertEqual([], mycloud_filters._request_providers(_Req()))
+            get.assert_not_called()
+            raw.assert_not_called()
+
+    def test_primed_providers_are_used(self):
+        req = _Req()
+        req._mc_hv_providers = [{'name': 'cmp-1'}]
+        self.assertEqual([{'name': 'cmp-1'}],
+                         mycloud_filters._request_providers(req))

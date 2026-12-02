@@ -460,24 +460,13 @@ def _provider_for_host(providers, host):
 def _request_providers(request):
     """Placement providers of this page, as _provider_entry dicts.
 
-    admin/hypervisors/index.html hands over the list it already has
-    (mycloud_hv_prime); a table rendered without it (an AJAX tab load)
-    asks Placement once per request.
+    Only what admin/hypervisors/index.html already has and hands over
+    (mycloud_hv_prime); the tags never call an API themselves. A table
+    rendered without it (Horizon's AJAX render of a single tab, which skips
+    the page template) gets no providers, so its meters show the physical
+    totals in the neutral colour and the vCPU column shows the dash.
     """
-    cached = getattr(request, '_mc_hv_providers', None)
-    if cached is None:
-        try:
-            from openstack_dashboard.api import placement
-            raw = placement.get_providers(request)
-        except Exception as e:
-            LOG.debug("MyCloud: no Placement providers: %s", e)
-            raw = []
-        cached = [_provider_entry(p) for p in raw or []]
-        try:
-            request._mc_hv_providers = cached
-        except AttributeError:
-            pass
-    return cached
+    return getattr(request, '_mc_hv_providers', None) or []
 
 
 @register.simple_tag
