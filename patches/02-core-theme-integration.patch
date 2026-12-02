@@ -2104,7 +2104,7 @@ index 646f81391..7dbe81911 100644
  
 diff --git a/openstack_dashboard/templatetags/mycloud_filters.py b/openstack_dashboard/templatetags/mycloud_filters.py
 new file mode 100644
-index 000000000..113ce0e02
+index 000000000..d97961893
 --- /dev/null
 +++ b/openstack_dashboard/templatetags/mycloud_filters.py
 @@ -0,0 +1,800 @@
@@ -2338,13 +2338,13 @@ index 000000000..113ce0e02
 +    """Pill colour for a plain-text Status / State / Power State cell.
 +
 +    Returns '' when the cell is left as Horizon renders it: other columns,
-+    linked, inline-edit, list (wrap_list) or HTML cells, empty values. Cells of a status=True
-+    column follow Horizon's status class first: status_down -> err, not in
-+    status_choices (transitional, Horizon's "warning") -> info; otherwise
-+    the label. The Admin > Hypervisors Compute Host table has its own rule
-+    (R20-12): there both columns are two-value choices and "up" really means
-+    the service runs, so Status is info / muted (disabled) and State is
-+    ok / err (down).
++    linked, inline-edit, list (wrap_list) or HTML cells, empty values.
++    Cells of a status=True column follow Horizon's status class first:
++    status_down -> err, not in status_choices (transitional, Horizon's
++    "warning") -> info; otherwise the label. The Admin > Hypervisors
++    Compute Host table has its own rule (R20-12): there both columns are
++    two-value choices and "up" really means the service runs, so Status is
++    info / muted (disabled) and State is ok / err (down).
 +    """
 +    try:
 +        column = cell.column
@@ -2910,10 +2910,10 @@ index 000000000..113ce0e02
 +    return {'vcpu': vcpu, 'ram': ram, 'hosts': hosts}
 diff --git a/openstack_dashboard/test/unit/test_mycloud_filters.py b/openstack_dashboard/test/unit/test_mycloud_filters.py
 new file mode 100644
-index 000000000..9d2b62624
+index 000000000..1f27fc78c
 --- /dev/null
 +++ b/openstack_dashboard/test/unit/test_mycloud_filters.py
-@@ -0,0 +1,348 @@
+@@ -0,0 +1,350 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -3229,10 +3229,12 @@ index 000000000..9d2b62624
 +        self.addCleanup(translation.deactivate)
 +
 +    def test_no_placement_call_without_prime(self):
-+        with mock.patch.object(placement, 'get_providers') as get,                 mock.patch.object(placement, '_get_json') as raw:
-+            self.assertEqual([], mycloud_filters._request_providers(_Req()))
-+            get.assert_not_called()
-+            raw.assert_not_called()
++        with mock.patch.object(placement, 'get_providers') as get:
++            with mock.patch.object(placement, '_get_json') as raw:
++                self.assertEqual(
++                    [], mycloud_filters._request_providers(_Req()))
++                get.assert_not_called()
++                raw.assert_not_called()
 +
 +    def test_primed_providers_are_used(self):
 +        req = _Req()

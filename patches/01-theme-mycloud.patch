@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..1f2951088
+index 000000000..b7d55bb68
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,8071 @@
+@@ -0,0 +1,8113 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -103,7 +103,7 @@ index 000000000..1f2951088
 +    white-space: nowrap;
 +    transition: border-color var(--mc-motion-fast), background var(--mc-motion-fast);
 +
-+    .fa, .mc-pill-icon { color: $mc-text-faint !important; font-size: $mc-fs-lead; }
++    .fa, .mc-pill-icon { color: $mc-text-faint !important; font-size: $mc-fs-pill-icon; }
 +
 +    &:hover {
 +      border-color: darken($mc-border, 10%);
@@ -1517,7 +1517,7 @@ index 000000000..1f2951088
 +}
 +
 +.alert {
-+  border-radius: $mc-radius-menu;
++  border-radius: $mc-radius-alert;
 +  border: 1px solid transparent;
 +}
 +
@@ -3164,6 +3164,19 @@ index 000000000..1f2951088
 +@media (max-width: 520px) {
 +  #content_body > .container-fluid > .row > .col-xs-12 {
 +    padding: 14px 12px 34px;
++  }
++}
++
++// R21-05: Magnum's Clusters panel puts its stats block in a Bootstrap .row
++// (-15px side margins) directly in the content column, whose side padding
++// is 12px up to 520px, so the page scrolled 3px sideways. Keyed on the
++// panel's resource type (the hz-resource-panel contract, like the Octavia
++// rule) and the plugin's stats controller; the row gets no negative
++// margins there.
++@media (max-width: 520px) {
++  #content_body hz-resource-panel[resource-type-name="OS::Magnum::Cluster"] > [ng-controller*="clusterStatsController"] > .row {
++    margin-left: 0;
++    margin-right: 0;
 +  }
 +}
 +
@@ -5422,7 +5435,7 @@ index 000000000..1f2951088
 +  height: 600px !important;
 +  background: $mc-code-bg;
 +  border: 1px solid $mc-border;
-+  border-radius: $mc-radius-menu;
++  border-radius: $mc-radius-console;
 +  box-sizing: border-box;
 +}
 +
@@ -5432,7 +5445,7 @@ index 000000000..1f2951088
 +  padding: 18px;
 +  background: $mc-surface-2;
 +  border: 1px solid $mc-border;
-+  border-radius: $mc-radius-menu;
++  border-radius: $mc-radius-console;
 +  box-shadow: none;
 +}
 +
@@ -6662,6 +6675,9 @@ index 000000000..1f2951088
 +}
 +
 +// Disabled: a filled button fades; an outlined one turns into a quiet shell.
++// The toolbar's batch buttons also look disabled from the first paint while
++// no row is selected (R21-01, below), not only once horizon.tables.js has
++// added .disabled.
 +.btn.disabled,
 +.btn[disabled],
 +fieldset[disabled] .btn {
@@ -6684,6 +6700,32 @@ index 000000000..1f2951088
 +  background-color: $mc-surface-2;
 +  border-color: $mc-border;
 +  color: $mc-text-muted;
++}
++
++// R21-01: Horizon renders a Django table's batch buttons (Delete Instances,
++// ...) and its "More Actions" toggle enabled, and horizon.tables.js adds
++// .disabled about 250 ms after DOMContentLoaded when the table has row
++// checkboxes and none is checked. With the quiet disabled look above the
++// red outlined Delete then turned grey after the first paint. The same
++// condition in CSS gives the disabled look from the first paint; checking
++// a row (or the select-all box, which carries the same class) lifts it at
++// once, like the script. Tables without row checkboxes and Angular
++// toolbars (disabled by Angular when rendered) are not matched. Without
++// :has() support the old behaviour (red, then grey) remains.
++#content_body .table_wrapper > form:has(.table-row-multi-select):not(:has(.table-row-multi-select:checked)) {
++  .table_actions .btn[data-batch-action="true"],
++  .table_actions_menu > a.dropdown-toggle {
++    &,
++    &:hover,
++    &:focus {
++      opacity: 1;
++      background-color: $mc-surface-2;
++      border-color: $mc-border;
++      color: $mc-text-muted;
++      box-shadow: none;
++      cursor: not-allowed;
++    }
++  }
 +}
 +
 +// Keyboard focus on links: the same opaque outline as buttons.
@@ -7486,7 +7528,7 @@ index 000000000..1f2951088
 +  padding: 12px 44px;
 +  border: 1px solid $mc-border;
 +  border-left: 4px solid $mc-text-muted;
-+  border-radius: $mc-radius-menu;
++  border-radius: $mc-radius-alert;
 +  background: $mc-surface;
 +  box-shadow: $mc-shadow-card;
 +  color: $mc-text;
@@ -8077,10 +8119,10 @@ index 000000000..1f2951088
 +}
 diff --git a/openstack_dashboard/themes/mycloud/static/_variables.scss b/openstack_dashboard/themes/mycloud/static/_variables.scss
 new file mode 100644
-index 000000000..3b9418e1a
+index 000000000..57f5d9d26
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_variables.scss
-@@ -0,0 +1,440 @@
+@@ -0,0 +1,443 @@
 +//
 +// MyCloud theme — design tokens + Bootstrap variable overrides
 +// Style: "Clean Corporate + Dark Sidebar", blue accent.
@@ -8162,6 +8204,8 @@ index 000000000..3b9418e1a
 +$mc-radius-card:         12px;   // cards, panels, modals, login card
 +$mc-radius-card-inner:   11px;  // card radius minus its 1px border
 +$mc-radius-menu:         10px;   // dropdown menus, hamburger, menu-like surfaces
++$mc-radius-alert:        10px;   // alerts and toasts (Bootstrap $alert-border-radius)
++$mc-radius-console:      10px;   // instance console frame and its fallback well
 +$mc-radius-control:      8px;    // fields, buttons, alerts
 +$mc-radius-sidebar-item: 8px;    // sidebar links
 +$mc-radius-sm:           6px;    // menu rows, tooltips, small controls
@@ -8211,6 +8255,7 @@ index 000000000..3b9418e1a
 +$mc-fs-overline: 11px;   // 700  uppercase overlines, column labels
 +$mc-fs-metric:   20px;   // 700  usage-summary period totals
 +$mc-fs-icon:     16px;   //      text glyphs used as icons (checkbox, chevron)
++$mc-fs-pill-icon: 14px;  //      icon glyph inside a topbar pill (same size as its label)
 +// Weight:
 +$mc-fw-bold:     700;    // titles, overlines, numbers
 +$mc-fw-semi:     600;    // labels, buttons, links in tables
@@ -8436,7 +8481,7 @@ index 000000000..3b9418e1a
 +$state-danger-text:    $mc-err-fg;
 +$state-danger-bg:      $mc-err-bg;
 +$state-danger-border:  $mc-err;
-+$alert-border-radius:  $mc-radius-menu;
++$alert-border-radius:  $mc-radius-alert;
 +
 +// ----- Labels (solid chips: dark shades keep white text >= 4.5:1) -----
 +$label-default-bg: $mc-neutral-fg;
