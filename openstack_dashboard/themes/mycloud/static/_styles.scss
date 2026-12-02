@@ -2384,6 +2384,28 @@ body.modal-open {
   overflow: hidden !important;
 }
 
+// R20-10 / R20c: Bootstrap 3's modal measures the scrollbar when a Django
+// modal opens and pads body, the fixed top / bottom bars and the .modal by
+// its width (inline styles). With the gutter kept above there is no gap to
+// fill, so that padding made the page behind the modal 15px narrower. Only
+// inline style can be overridden here, hence the flag; navbar and body
+// carry no padding-right of their own in this theme (navbar padding is on
+// its .container-fluid). Browsers without scrollbar-gutter keep Bootstrap's
+// compensation. UI Bootstrap (Angular modals) has its own conditional
+// padding; it is covered by the body rule as well.
+@supports (scrollbar-gutter: stable) {
+  body.modal-open,
+  body.modal-open .navbar-fixed-top,
+  body.modal-open .navbar-fixed-bottom {
+    padding-right: 0 !important;
+  }
+
+  body.modal-open .modal {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+}
+
 // Keep long Angular modal-forms and classic Django workflows inside the
 // viewport. Header/footer remain fixed while only the form body scrolls.
 // Wizards opened with the modal-dialog-wizard window class size themselves

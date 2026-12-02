@@ -366,16 +366,17 @@ upstream. Vì vậy còn các hạn chế sau:
   - bảng Angular **rỗng** ở 1200–1279px: card hẹp hơn 15px làm bảng Clusters rỗng rộng hơn
     card 25px; ở khoảng này tiêu đề cột của bảng Angular rỗng được xuống dòng (R20-09),
     bảng vừa card (866 / 868px). Bảng có dữ liệu không đổi.
-  Modal Bootstrap 3 (modal Django) tự đo thanh cuộn khi mở và đệm `padding-right` bằng bề
-  rộng thanh cuộn cho `body` và `.navbar-fixed-top` (style inline, CSS không thắng được
-  nếu không thêm `!important`). Khi gutter được giữ thì không có khoảng trống nào để bù,
-  nên phần đệm đó làm trang phía sau modal hẹp đi 15px. Script của theme thay
-  `$.fn.modal.Constructor.prototype.checkScrollbar` bằng hàm đặt `bodyIsOverflowing =
-  false`, `scrollbarWidth = 0` (Bootstrap khi đó bỏ qua `setScrollbar` và phần đệm trong
-  `adjustDialog`), chỉ khi trình duyệt hỗ trợ `scrollbar-gutter`. Script nằm trong bundle JS
-  chung nhưng dừng ngay ở đầu file khi trang không do theme mycloud vẽ (không có
-  `#mc-i18n` / nút login của theme), nên theme default / material giữ hành vi gốc của Bootstrap. Modal Angular
-  (ui-bootstrap) không đệm nên không cần sửa.
+  Modal Bootstrap 3 (modal Django) đo thanh cuộn khi mở rồi đệm `padding-right` bằng bề
+  rộng thanh cuộn cho `body`, `.navbar-fixed-top` / `.navbar-fixed-bottom` và (khi dialog
+  cao hơn khung) `padding-left/right` cho `.modal`, bằng style inline. UI Bootstrap (modal
+  Angular) cũng có nhánh đệm `padding-right` cho `body` khi trang đang có thanh cuộn. Khi
+  gutter được giữ thì không còn khoảng trống nào để bù, nên phần đệm này làm trang phía
+  sau modal hẹp đi 15px. Theme chặn bằng CSS trong `@supports (scrollbar-gutter: stable)`:
+  `padding-right: 0 !important` cho `body.modal-open` và hai thanh cố định, `padding-left/
+  right: 0 !important` cho `body.modal-open .modal` (3 `!important`, cần để thắng style
+  inline). Body và thanh trên của theme không có `padding-right` riêng (padding của thanh
+  trên nằm ở `.container-fluid`). Trình duyệt không hỗ trợ `scrollbar-gutter` giữ nguyên
+  phần đệm của Bootstrap. Không sửa JS của Bootstrap / UI Bootstrap.
 - **Clusters (Magnum) ở 390px**: trang cuộn ngang 3px do `.row` của
   `clusterStatsController` (margin −15px của Bootstrap trong khung nội dung 12px trên điện
   thoại) — markup của plugin, theme giữ nguyên.
