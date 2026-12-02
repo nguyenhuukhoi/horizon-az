@@ -418,9 +418,11 @@ upstream. Vì vậy còn các hạn chế sau:
   inline). Body và thanh trên của theme không có `padding-right` riêng (padding của thanh
   trên nằm ở `.container-fluid`). Trình duyệt không hỗ trợ `scrollbar-gutter` giữ nguyên
   phần đệm của Bootstrap. Không sửa JS của Bootstrap / UI Bootstrap.
-- **Clusters (Magnum) ở 390px**: trang cuộn ngang 3px do `.row` của
-  `clusterStatsController` (margin −15px của Bootstrap trong khung nội dung 12px trên điện
-  thoại) — markup của plugin, theme giữ nguyên.
+- **Clusters (Magnum) ở ≤520px** (R21-05): `.row` của `clusterStatsController` (margin
+  −15px của Bootstrap trong khung nội dung 12px trên điện thoại) từng làm trang cuộn ngang
+  3px; theme bỏ margin âm của hàng đó, chọn theo `hz-resource-panel[resource-type-name=
+  "OS::Magnum::Cluster"]` + controller (phụ thuộc template của plugin), đo lại 390px:
+  không cuộn ngang.
 - **Giữ như Horizon (chuyển động)**: modal Django không có transition (Horizon không dùng
   `.fade` cho modal Django); wizard Angular giữ `.modal.fade` của Bootstrap (0.15s, dialog
   0.3s); long task 100–300 ms khi tải trang và khoảng 500 ms khi mở Launch Instance là
