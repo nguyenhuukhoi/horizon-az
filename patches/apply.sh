@@ -281,13 +281,18 @@ if [ "$MODE" = "apply" ]; then
   cat <<'EOS'
 
   Next steps (the theme does NOT show up on its own):
-    1. Make the theme available/default in local_settings.py, e.g.
+    1. Before any pip install / kolla-build / sdist of this tree, stage the
+       files the patches added (pbr packages only files git knows about):
+         git add -A -- . ':!.mycloud-patches.applied'
+       (or commit them on a branch). Otherwise the build succeeds but the
+       image has no openstack_dashboard/themes/mycloud/.
+    2. Make the theme available/default in local_settings.py, e.g.
          DEFAULT_THEME = 'mycloud'
-    2. Rebuild static files with the same settings the server uses:
+    3. Rebuild static files with the same settings the server uses:
          python manage.py collectstatic --noinput
          python manage.py compress --force    # when COMPRESS_OFFLINE = True
        (Kolla images run both at container start.)
-    3. Restart Horizon - Django caches templates.
+    4. Restart Horizon - Django caches templates.
 EOS
 fi
 exit 0

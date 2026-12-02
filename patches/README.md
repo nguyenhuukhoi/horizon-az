@@ -84,6 +84,39 @@ find . -name "*.rej"
 
 Apply patch xong theme **chưa tự hiện**.
 
+### 3.0 Đưa file của patch vào git trước khi build (bắt buộc khi build bằng pip / pbr)
+
+Các file **mới** do patch thêm vào (`openstack_dashboard/themes/mycloud/**`,
+`mycloud-theme.js`, template, test, …) là file **untracked**. pbr (setup của Horizon) chỉ
+đóng gói file mà `git ls-files` biết. Vì vậy `pip install` / `kolla-build` (`type = local`)
+/ sdist từ cây vừa apply vẫn chạy xanh, nhưng **thiếu toàn bộ template / static / SCSS
+của theme**. Chỉ file `.py` mới và file sửa vẫn vào gói; đây là lỗi đã gặp thật khi build
+từ upstream sạch.
+
+Ngay sau `apply.sh`, trước khi build:
+
+```bash
+cd /path/to/horizon
+git add -A -- . ':!.mycloud-patches.applied'   # hoặc commit trên một nhánh riêng
+git status --short | wc -l                     # số file trong 3 patch + 1 (67 ở bản hiện tại)
+git status --short | grep '^??'                # chỉ còn: ?? .mycloud-patches.applied
+git diff --cached --stat | tail -1             # số file = số file trong 3 patch (66 ở bản hiện tại)
+```
+
+Chỉ đưa vào index, không commit, nên HEAD vẫn là commit upstream; version của pbr
+(`25.7.x.devN`, `git_version`) vẫn theo upstream.
+
+Kiểm trong image / venv sau khi build:
+
+```bash
+pip show horizon | grep Version
+D=$(python -c 'import openstack_dashboard, os; print(os.path.dirname(openstack_dashboard.__file__))')
+ls $D/themes/mycloud                            # phải có static/ và templates/
+ls $D/static/dashboard/js/mycloud-theme.js
+```
+
+**Build xanh mà không có `themes/mycloud/` chính là triệu chứng của việc quên bước này.**
+
 ### 3.1 Đăng ký / chọn theme
 `defaults.py` (patch 02) **đăng ký** `mycloud` vào `AVAILABLE_THEMES`, mặc định vẫn là
 `default`. Muốn MyCloud là mặc định, thêm vào `local_settings.py`:
