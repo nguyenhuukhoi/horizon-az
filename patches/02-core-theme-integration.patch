@@ -2104,10 +2104,10 @@ index 646f81391..7dbe81911 100644
  
 diff --git a/openstack_dashboard/templatetags/mycloud_filters.py b/openstack_dashboard/templatetags/mycloud_filters.py
 new file mode 100644
-index 000000000..4a69849ff
+index 000000000..84e2a1396
 --- /dev/null
 +++ b/openstack_dashboard/templatetags/mycloud_filters.py
-@@ -0,0 +1,816 @@
+@@ -0,0 +1,836 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -2844,6 +2844,26 @@ index 000000000..4a69849ff
 +        return None
 +
 +
++@register.simple_tag
++def mycloud_batch_idle(rows):
++    """Whether a table's batch actions start disabled (R21-01).
++
++    True when at least one row has a selection checkbox (its multi_select
++    cell is not empty: Horizon leaves it empty when the row cannot be
++    selected). Rows are never checked on the server, so horizon.tables.js
++    will disable the batch buttons as soon as it runs; an empty table or
++    one without selectable rows keeps them enabled, as the script does.
++    """
++    try:
++        for row in rows or []:
++            cell = row.cells.get('multi_select')
++            if cell is not None and cell.data:
++                return True
++    except Exception as e:
++        LOG.debug("MyCloud: batch state unknown: %s", e)
++    return False
++
++
 +def _active_provider_rows(tab_group):
 +    """Rows of the Resource Provider tab when it is the tab shown at load.
 +
@@ -2926,10 +2946,10 @@ index 000000000..4a69849ff
 +    return {'vcpu': vcpu, 'ram': ram, 'hosts': hosts}
 diff --git a/openstack_dashboard/test/unit/test_mycloud_filters.py b/openstack_dashboard/test/unit/test_mycloud_filters.py
 new file mode 100644
-index 000000000..3575ce4bc
+index 000000000..057e26ba4
 --- /dev/null
 +++ b/openstack_dashboard/test/unit/test_mycloud_filters.py
-@@ -0,0 +1,349 @@
+@@ -0,0 +1,377 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -3279,6 +3299,34 @@ index 000000000..3575ce4bc
 +            stats, [], _TabGroup(_ProviderTab(False, rows)))
 +        self.assertEqual('6', cards['vcpu']['used'])
 +        self.assertEqual('75% physical', cards['vcpu']['trend'])
++
++
++class _BatchCell(object):
++    def __init__(self, data):
++        self.data = data
++
++
++class _BatchRow(object):
++    def __init__(self, checkbox):
++        self.cells = {'multi_select': _BatchCell(checkbox),
++                      'name': _BatchCell('x')}
++
++
++class MyCloudBatchIdleTests(unittest.TestCase):
++    """R21: batch buttons start disabled only when a row is selectable."""
++
++    def test_selectable_row(self):
++        rows = [_BatchRow(''), _BatchRow('<input type="checkbox">')]
++        self.assertTrue(mycloud_filters.mycloud_batch_idle(rows))
++
++    def test_empty_or_not_selectable(self):
++        self.assertFalse(mycloud_filters.mycloud_batch_idle([]))
++        self.assertFalse(mycloud_filters.mycloud_batch_idle([_BatchRow('')]))
++
++    def test_table_without_multi_select(self):
++        row = _BatchRow('')
++        del row.cells['multi_select']
++        self.assertFalse(mycloud_filters.mycloud_batch_idle([row]))
 diff --git a/openstack_dashboard/test/unit/test_static_assets.py b/openstack_dashboard/test/unit/test_static_assets.py
 new file mode 100644
 index 000000000..751f29b57
