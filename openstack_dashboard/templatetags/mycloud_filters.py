@@ -734,6 +734,26 @@ def _compute_states(tab_group):
         return None
 
 
+@register.simple_tag
+def mycloud_batch_idle(rows):
+    """Whether a table's batch actions start disabled (R21-01).
+
+    True when at least one row has a selection checkbox (its multi_select
+    cell is not empty: Horizon leaves it empty when the row cannot be
+    selected). Rows are never checked on the server, so horizon.tables.js
+    will disable the batch buttons as soon as it runs; an empty table or
+    one without selectable rows keeps them enabled, as the script does.
+    """
+    try:
+        for row in rows or []:
+            cell = row.cells.get('multi_select')
+            if cell is not None and cell.data:
+                return True
+    except Exception as e:
+        LOG.debug("MyCloud: batch state unknown: %s", e)
+    return False
+
+
 def _active_provider_rows(tab_group):
     """Rows of the Resource Provider tab when it is the tab shown at load.
 

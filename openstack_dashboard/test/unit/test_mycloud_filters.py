@@ -347,3 +347,31 @@ class MyCloudHypervisorR20cTests(unittest.TestCase):
             stats, [], _TabGroup(_ProviderTab(False, rows)))
         self.assertEqual('6', cards['vcpu']['used'])
         self.assertEqual('75% physical', cards['vcpu']['trend'])
+
+
+class _BatchCell(object):
+    def __init__(self, data):
+        self.data = data
+
+
+class _BatchRow(object):
+    def __init__(self, checkbox):
+        self.cells = {'multi_select': _BatchCell(checkbox),
+                      'name': _BatchCell('x')}
+
+
+class MyCloudBatchIdleTests(unittest.TestCase):
+    """R21: batch buttons start disabled only when a row is selectable."""
+
+    def test_selectable_row(self):
+        rows = [_BatchRow(''), _BatchRow('<input type="checkbox">')]
+        self.assertTrue(mycloud_filters.mycloud_batch_idle(rows))
+
+    def test_empty_or_not_selectable(self):
+        self.assertFalse(mycloud_filters.mycloud_batch_idle([]))
+        self.assertFalse(mycloud_filters.mycloud_batch_idle([_BatchRow('')]))
+
+    def test_table_without_multi_select(self):
+        row = _BatchRow('')
+        del row.cells['multi_select']
+        self.assertFalse(mycloud_filters.mycloud_batch_idle([row]))

@@ -6709,7 +6709,13 @@ fieldset[disabled] .btn-default,
 // quirk, not followed here). Tables without row checkboxes and Angular
 // toolbars (disabled by Angular when rendered) are not matched. Without
 // :has() support the old behaviour (red, then grey) remains.
-#content_body .table_wrapper > form:has(.table-row-multi-select):not(:has(.table-row-multi-select:checked)) {
+// The "has row checkboxes" half comes from the server (Astra r20 P2): the
+// toolbar is in the HTML before the rows, so a paint between the two must
+// already be grey. The theme's _data_table.html puts mc-batch-idle on the
+// form when at least one row renders a checkbox (mycloud_batch_idle), so
+// empty tables and tables without selectable rows stay enabled, like the
+// script.
+#content_body .table_wrapper > form.mc-batch-idle:not(:has(.table-row-multi-select:checked)) {
   .table_actions .btn[data-batch-action="true"],
   .table_actions_menu > a.dropdown-toggle {
     &,
