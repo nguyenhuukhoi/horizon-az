@@ -58,8 +58,8 @@
       <dl class="dl-horizontal">
         <dd>{% trans "None" %}</dd>
       </dl>
+    {% endfor %}
   </section>
-  {% endfor %}
 
   <section class="mc-instance-card">
     <h4>{% trans "Fixed IPs" %}</h4>
@@ -74,8 +74,8 @@
       <dl class="dl-horizontal">
         <dd>{% trans "None" %}</dd>
       </dl>
+    {% endfor %}
   </section>
-  {% endfor %}
 
   <section class="mc-instance-card">
     <h4>{% trans "Attached Device" %}</h4>
@@ -90,8 +90,8 @@
       <dl class="dl-horizontal">
         <dd>{% trans "No attached device" %}</dd>
       </dl>
+    {% endif %}
   </section>
-  {% endif %}
 
   <section class="mc-instance-card">
     <h4>{% trans "Security Groups" %}</h4>
