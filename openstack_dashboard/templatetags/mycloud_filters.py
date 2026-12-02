@@ -16,8 +16,8 @@ import logging
 import math
 import re
 
-from django import template
 from django.forms.utils import flatatt
+from django import template
 from django.utils import formats
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
@@ -214,8 +214,11 @@ _CLASSIFY = (
 
 
 def _classify(text):
-    """Pill colour of an (English) status label; same rules as classify()
-    in mycloud-theme.js. Anything unknown stays muted (grey)."""
+    """Pill colour of an (English) status label.
+
+    Same rules as classify() in mycloud-theme.js. Anything unknown stays
+    muted (grey).
+    """
     text = text.lower()
     for pattern, kind in _CLASSIFY:
         if pattern.search(text):
@@ -445,8 +448,11 @@ def _capacity_meter(used, physical, committed, fmt):
 
 
 def _provider_for_host(providers, host):
-    """Exact (case-insensitive) provider name first; the short host name
-    only when exactly one provider has it."""
+    """Placement provider of a hypervisor host name.
+
+    Exact (case-insensitive) provider name first; the short host name only
+    when exactly one provider has it.
+    """
     target = str(host or '').strip().lower()
     if not target:
         return None
@@ -563,8 +569,11 @@ def mycloud_hv_table_attrs(table):
 
 @register.simple_tag
 def mycloud_hv_head(table):
-    """Card head ("Hosts · N hosts", "Resource Providers" + filter, ...)
-    as the first child of the table wrapper."""
+    """Card head of a Hypervisors-page table.
+
+    "Hosts · N hosts", "Resource Providers" / "Compute Hosts" + filter box,
+    rendered as the first child of the table wrapper.
+    """
     plan = _table_plan(table)
     if not plan:
         return ''
@@ -594,8 +603,10 @@ def mycloud_hv_head(table):
 
 @register.simple_tag
 def mycloud_hv_th(column):
-    """The <th> (or two, with the added vCPU column) of a Hypervisors-page
-    table column; '' for every other table."""
+    """The <th> of a Hypervisors-page table column.
+
+    Two cells before RAM (the added vCPU column); '' for every other table.
+    """
     plan = _table_plan(column.table)
     if not plan:
         return ''
@@ -680,8 +691,11 @@ def _vcpu_td(plan, cell):
 
 @register.simple_tag
 def mycloud_hv_td(cell):
-    """The <td> (or two) of a Hypervisors-page table cell; '' for every
-    other table, and for cells kept exactly as Horizon renders them."""
+    """The <td> of a Hypervisors-page table cell.
+
+    Two cells before RAM (the added vCPU cell); '' for every other table
+    and for cells kept exactly as Horizon renders them.
+    """
     try:
         plan = _table_plan(cell.column.table)
         if not plan or getattr(cell, 'inline_edit_available', False):
@@ -768,8 +782,10 @@ def _placement_card(rows, key, fmt):
 
 @register.simple_tag
 def mycloud_hv_cards(stats=None, providers=None, tab_group=None):
-    """Summary cards of the Hypervisors page, as the theme script draws them
-    for the tab shown at load (R20-12, R20c P2-3):
+    """Summary cards of the Hypervisors page.
+
+    As the theme script draws them for the tab shown at load (R20-12,
+    R20c P2-3):
 
     * Hypervisor / Compute Host tab: Nova usage against the committed
       Placement capacity (total x allocation ratio, per placement.py) when

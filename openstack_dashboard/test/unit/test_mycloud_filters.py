@@ -259,7 +259,6 @@ class MyCloudHypervisorMeterTests(unittest.TestCase):
         self.assertIsNone(cards['hosts'])
 
 
-
 class MyCloudCardTitleTests(unittest.TestCase):
 
     def setUp(self):
