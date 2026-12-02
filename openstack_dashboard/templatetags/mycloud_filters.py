@@ -228,7 +228,7 @@ def mycloud_status_kind(cell):
     """Pill colour for a plain-text Status / State / Power State cell.
 
     Returns '' when the cell is left as Horizon renders it: other columns,
-    linked, inline-edit or HTML cells, empty values. Cells of a status=True
+    linked, inline-edit, list (wrap_list) or HTML cells, empty values. Cells of a status=True
     column follow Horizon's status class first: status_down -> err, not in
     status_choices (transitional, Horizon's "warning") -> info; otherwise
     the label. The Admin > Hypervisors Compute Host table has its own rule
@@ -241,6 +241,10 @@ def mycloud_status_kind(cell):
         if column.name not in _STATUS_COLUMNS:
             return ''
         if cell.url or getattr(cell, 'inline_edit_available', False):
+            return ''
+        # A list-valued cell (wrap_list) is rendered inside <ul> by the
+        # template; a pill around it would wrap the whole list.
+        if getattr(cell, 'wrap_list', False):
             return ''
         value = cell.value
         text = '' if value is None else str(value)

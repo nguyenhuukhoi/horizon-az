@@ -142,11 +142,13 @@ class _Column(object):
 
 
 class _Cell(object):
-    def __init__(self, column, value, status=None, url=None):
+    def __init__(self, column, value, status=None, url=None,
+                 wrap_list=False):
         self.column = column
         self.value = value
         self.status = status
         self.url = url
+        self.wrap_list = wrap_list
         self.inline_edit_available = False
 
 
@@ -177,6 +179,8 @@ class MyCloudStatusKindTests(unittest.TestCase):
         self.assertEqual('', self.kind(_Column('status'), '<a href="#">x</a>'))
         self.assertEqual('', self.kind(_Column('status'), '  '))
         self.assertEqual('', self.kind(_Column('status'), None))
+        self.assertEqual('', self.kind(_Column('status'), 'Active',
+                                       wrap_list=True))
 
     def test_compute_host_rule(self):
         # R20-12: two-value choices; "up" means the service runs.
