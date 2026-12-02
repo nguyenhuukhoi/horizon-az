@@ -182,10 +182,10 @@ index 000000000..0c5f51dfc
 +ADD_JS_FILES = ['dashboard/js/mycloud-theme.js']
 diff --git a/openstack_dashboard/static/dashboard/js/mycloud-theme.js b/openstack_dashboard/static/dashboard/js/mycloud-theme.js
 new file mode 100644
-index 000000000..2b6a2a986
+index 000000000..d3f38695a
 --- /dev/null
 +++ b/openstack_dashboard/static/dashboard/js/mycloud-theme.js
-@@ -0,0 +1,1887 @@
+@@ -0,0 +1,1862 @@
 +/*
 + * MyCloud theme behaviour.
 + *
@@ -1890,31 +1890,6 @@ index 000000000..2b6a2a986
 +      }
 +    })();
 +
-+// MyCloud (R20-10): the theme keeps the page scrollbar's gutter
-+// (html { scrollbar-gutter: stable }), so hiding the scrollbar for a
-+// Bootstrap modal leaves no gap to fill. Bootstrap 3 would still pad the body
-+// and the fixed top bar by the scrollbar width, making the page behind a
-+// Django modal 15px narrower; tell it there is nothing to compensate.
-+    (function () {
-+      function patch() {
-+        var $ = window.jQuery;
-+        var Modal = $ && $.fn && $.fn.modal && $.fn.modal.Constructor;
-+        if (!Modal || Modal.prototype.mcGutter || !window.CSS || !CSS.supports ||
-+            !CSS.supports('scrollbar-gutter', 'stable')) {
-+          return;
-+        }
-+        Modal.prototype.mcGutter = true;
-+        Modal.prototype.checkScrollbar = function () {
-+          this.bodyIsOverflowing = false;
-+          this.scrollbarWidth = 0;
-+        };
-+      }
-+      patch();
-+      if (document.readyState === 'loading') {
-+        document.addEventListener('DOMContentLoaded', patch, { once: true });
-+      }
-+    })();
-+
 +// MyCloud: close the off-canvas sidebar (mobile/tablet) when the backdrop or a
 +// nav link is tapped. Horizon's own hamburger toggles the `.on-screen` class;
 +// this just adds the expected "tap outside / navigate to close" behaviour.
@@ -2129,10 +2104,10 @@ index 646f81391..7dbe81911 100644
  
 diff --git a/openstack_dashboard/templatetags/mycloud_filters.py b/openstack_dashboard/templatetags/mycloud_filters.py
 new file mode 100644
-index 000000000..f3d706202
+index 000000000..113ce0e02
 --- /dev/null
 +++ b/openstack_dashboard/templatetags/mycloud_filters.py
-@@ -0,0 +1,766 @@
+@@ -0,0 +1,800 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -2363,7 +2338,7 @@ index 000000000..f3d706202
 +    """Pill colour for a plain-text Status / State / Power State cell.
 +
 +    Returns '' when the cell is left as Horizon renders it: other columns,
-+    linked, inline-edit or HTML cells, empty values. Cells of a status=True
++    linked, inline-edit, list (wrap_list) or HTML cells, empty values. Cells of a status=True
 +    column follow Horizon's status class first: status_down -> err, not in
 +    status_choices (transitional, Horizon's "warning") -> info; otherwise
 +    the label. The Admin > Hypervisors Compute Host table has its own rule
@@ -2376,6 +2351,10 @@ index 000000000..f3d706202
 +        if column.name not in _STATUS_COLUMNS:
 +            return ''
 +        if cell.url or getattr(cell, 'inline_edit_available', False):
++            return ''
++        # A list-valued cell (wrap_list) is rendered inside <ul> by the
++        # template; a pill around it would wrap the whole list.
++        if getattr(cell, 'wrap_list', False):
 +            return ''
 +        value = cell.value
 +        text = '' if value is None else str(value)
@@ -2595,24 +2574,13 @@ index 000000000..f3d706202
 +def _request_providers(request):
 +    """Placement providers of this page, as _provider_entry dicts.
 +
-+    admin/hypervisors/index.html hands over the list it already has
-+    (mycloud_hv_prime); a table rendered without it (an AJAX tab load)
-+    asks Placement once per request.
++    Only what admin/hypervisors/index.html already has and hands over
++    (mycloud_hv_prime); the tags never call an API themselves. A table
++    rendered without it (Horizon's AJAX render of a single tab, which skips
++    the page template) gets no providers, so its meters show the physical
++    totals in the neutral colour and the vCPU column shows the dash.
 +    """
-+    cached = getattr(request, '_mc_hv_providers', None)
-+    if cached is None:
-+        try:
-+            from openstack_dashboard.api import placement
-+            raw = placement.get_providers(request)
-+        except Exception as e:
-+            LOG.debug("MyCloud: no Placement providers: %s", e)
-+            raw = []
-+        cached = [_provider_entry(p) for p in raw or []]
-+        try:
-+            request._mc_hv_providers = cached
-+        except AttributeError:
-+            pass
-+    return cached
++    return getattr(request, '_mc_hv_providers', None) or []
 +
 +
 +@register.simple_tag
@@ -2862,6 +2830,29 @@ index 000000000..f3d706202
 +        return None
 +
 +
++def _active_provider_rows(tab_group):
++    """Rows of the Resource Provider tab when it is the tab shown at load.
++
++    Horizon loads that tab only when it is selected (?tab=...__provider);
++    its table data is then already loaded and is the same set the theme
++    script reads from the rows (data-mc-raw). None otherwise.
++    """
++    try:
++        tab = tab_group.get_tab('provider')
++        if tab is None or not tab.is_active():
++            return None
++        table = tab.get_context_data(tab.request)['providers_table']
++        return [_provider_entry(d) for d in table.data or []]
++    except Exception as e:
++        LOG.debug("MyCloud: no Resource Provider rows: %s", e)
++        return None
++
++
++def _unavailable_card():
++    return {'used': _NONE, 'total': _NONE,
++            'trend': _("Placement data unavailable"), 'cls': ''}
++
++
 +def _card(used, total, fmt, neutral=False):
 +    value = _pct(used, total)
 +    if value is None:
@@ -2872,27 +2863,45 @@ index 000000000..f3d706202
 +            'cls': '' if value is None or neutral else _meter_class(value)}
 +
 +
++def _nova_card(used, physical, committed, fmt):
++    if _is_num(committed):
++        return _card(used, committed, fmt)
++    return _card(used, physical, fmt, True)
++
++
++def _placement_card(rows, key, fmt):
++    capacity = _sum(rows, key + '_capacity')
++    if not _is_num(capacity):
++        return _unavailable_card()
++    return _card(_sum(rows, key + '_used') or 0, capacity, fmt)
++
++
 +@register.simple_tag
 +def mycloud_hv_cards(stats=None, providers=None, tab_group=None):
-+    """Summary cards of the Hypervisors page as the theme script drew them
-+    for the Hypervisor / Compute Host tabs: Nova usage against the committed
-+    Placement capacity when known, else against the physical total (neutral,
-+    "physical"); the host card says "N up · M down" when the Compute Host
-+    tab has rows."""
++    """Summary cards of the Hypervisors page, as the theme script draws them
++    for the tab shown at load (R20-12, R20c P2-3):
++
++    * Hypervisor / Compute Host tab: Nova usage against the committed
++      Placement capacity (total x allocation ratio, per placement.py) when
++      known, else against the physical total (neutral, "physical");
++    * Resource Provider tab: Placement usage against the committed capacity
++      of the providers listed in that tab, or "Placement data unavailable".
++
++    The host card says "N up · M down" when the Compute Host tab has rows.
++    """
 +    phys = {}
 +    for name in ('vcpus', 'vcpus_used', 'memory_mb', 'memory_mb_used'):
 +        phys[name] = _number(_field(stats, name)) if stats else None
-+    entries = [_provider_entry(p) for p in providers or []]
-+    vc = _sum(entries, 'vcpus_capacity')
-+    mc = _sum(entries, 'memory_mb_capacity')
-+    if _is_num(vc):
-+        vcpu = _card(phys['vcpus_used'], vc, _fmt_num)
++    rows = _active_provider_rows(tab_group) if tab_group else None
++    if rows is not None:
++        vcpu = _placement_card(rows, 'vcpus', _fmt_num)
++        ram = _placement_card(rows, 'memory_mb', _fmt_mb)
 +    else:
-+        vcpu = _card(phys['vcpus_used'], phys['vcpus'], _fmt_num, True)
-+    if _is_num(mc):
-+        ram = _card(phys['memory_mb_used'], mc, _fmt_mb)
-+    else:
-+        ram = _card(phys['memory_mb_used'], phys['memory_mb'], _fmt_mb, True)
++        entries = [_provider_entry(p) for p in providers or []]
++        vcpu = _nova_card(phys['vcpus_used'], phys['vcpus'],
++                          _sum(entries, 'vcpus_capacity'), _fmt_num)
++        ram = _nova_card(phys['memory_mb_used'], phys['memory_mb'],
++                         _sum(entries, 'memory_mb_capacity'), _fmt_mb)
 +    hosts = None
 +    states = _compute_states(tab_group) if tab_group else None
 +    if states and (states[0] or states[1]):
@@ -2901,10 +2910,10 @@ index 000000000..f3d706202
 +    return {'vcpu': vcpu, 'ram': ram, 'hosts': hosts}
 diff --git a/openstack_dashboard/test/unit/test_mycloud_filters.py b/openstack_dashboard/test/unit/test_mycloud_filters.py
 new file mode 100644
-index 000000000..ac3ef4f69
+index 000000000..9d2b62624
 --- /dev/null
 +++ b/openstack_dashboard/test/unit/test_mycloud_filters.py
-@@ -0,0 +1,271 @@
+@@ -0,0 +1,348 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -2922,10 +2931,12 @@ index 000000000..ac3ef4f69
 +import os
 +import re
 +import unittest
++from unittest import mock
 +
 +from django import template
 +from django.utils import translation
 +
++from openstack_dashboard.api import placement
 +from openstack_dashboard.templatetags import mycloud_filters
 +
 +
@@ -3047,11 +3058,13 @@ index 000000000..ac3ef4f69
 +
 +
 +class _Cell(object):
-+    def __init__(self, column, value, status=None, url=None):
++    def __init__(self, column, value, status=None, url=None,
++                 wrap_list=False):
 +        self.column = column
 +        self.value = value
 +        self.status = status
 +        self.url = url
++        self.wrap_list = wrap_list
 +        self.inline_edit_available = False
 +
 +
@@ -3082,6 +3095,8 @@ index 000000000..ac3ef4f69
 +        self.assertEqual('', self.kind(_Column('status'), '<a href="#">x</a>'))
 +        self.assertEqual('', self.kind(_Column('status'), '  '))
 +        self.assertEqual('', self.kind(_Column('status'), None))
++        self.assertEqual('', self.kind(_Column('status'), 'Active',
++                                       wrap_list=True))
 +
 +    def test_compute_host_rule(self):
 +        # R20-12: two-value choices; "up" means the service runs.
@@ -3176,6 +3191,77 @@ index 000000000..ac3ef4f69
 +        self.assertEqual('RBAC Policy', title(ctx, 'RBAC Policies'))
 +        self.assertEqual('private-net', title(ctx, 'private-nets'))
 +        self.assertEqual('Details', title(ctx))
++
++
++class _Req(object):
++    pass
++
++
++class _ProviderTab(object):
++    def __init__(self, active, rows):
++        self.request = _Req()
++        self._active = active
++        self._rows = rows
++
++    def is_active(self):
++        return self._active
++
++    def get_context_data(self, request):
++        table = mock.Mock()
++        table.data = self._rows
++        return {'providers_table': table}
++
++
++class _TabGroup(object):
++    def __init__(self, provider_tab):
++        self.request = _Req()
++        self._tab = provider_tab
++
++    def get_tab(self, slug):
++        return self._tab if slug == 'provider' else None
++
++
++class MyCloudHypervisorR20cTests(unittest.TestCase):
++    """R20c: no API call from the tags; cards follow the tab shown."""
++
++    def setUp(self):
++        translation.activate('en')
++        self.addCleanup(translation.deactivate)
++
++    def test_no_placement_call_without_prime(self):
++        with mock.patch.object(placement, 'get_providers') as get,                 mock.patch.object(placement, '_get_json') as raw:
++            self.assertEqual([], mycloud_filters._request_providers(_Req()))
++            get.assert_not_called()
++            raw.assert_not_called()
++
++    def test_primed_providers_are_used(self):
++        req = _Req()
++        req._mc_hv_providers = [{'name': 'cmp-1'}]
++        self.assertEqual([{'name': 'cmp-1'}],
++                         mycloud_filters._request_providers(req))
++
++    def test_cards_on_provider_tab(self):
++        stats = {'vcpus': 8, 'vcpus_used': 6, 'memory_mb': 16384,
++                 'memory_mb_used': 4096}
++        rows = [_provider(vcpus_capacity=32, vcpus_used=8,
++                          memory_mb_capacity=None)]
++        cards = mycloud_filters.mycloud_hv_cards(
++            stats, [], _TabGroup(_ProviderTab(True, rows)))
++        self.assertEqual({'used': '8', 'total': '32', 'trend': '25%',
++                          'cls': 'is-ok'}, cards['vcpu'])
++        self.assertEqual({'used': mycloud_filters._NONE,
++                          'total': mycloud_filters._NONE,
++                          'trend': 'Placement data unavailable', 'cls': ''},
++                         cards['ram'])
++
++    def test_cards_on_hypervisor_tab(self):
++        stats = {'vcpus': 8, 'vcpus_used': 6, 'memory_mb': 16384,
++                 'memory_mb_used': 4096}
++        rows = [_provider(vcpus_capacity=32, vcpus_used=8)]
++        cards = mycloud_filters.mycloud_hv_cards(
++            stats, [], _TabGroup(_ProviderTab(False, rows)))
++        self.assertEqual('6', cards['vcpu']['used'])
++        self.assertEqual('75% physical', cards['vcpu']['trend'])
 diff --git a/openstack_dashboard/test/unit/test_static_assets.py b/openstack_dashboard/test/unit/test_static_assets.py
 new file mode 100644
 index 000000000..751f29b57

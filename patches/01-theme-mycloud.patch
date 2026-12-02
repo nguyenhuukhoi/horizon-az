@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..2a4169625
+index 000000000..1f2951088
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,8049 @@
+@@ -0,0 +1,8071 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -2388,6 +2388,28 @@ index 000000000..2a4169625
 +
 +body.modal-open {
 +  overflow: hidden !important;
++}
++
++// R20-10 / R20c: Bootstrap 3's modal measures the scrollbar when a Django
++// modal opens and pads body, the fixed top / bottom bars and the .modal by
++// its width (inline styles). With the gutter kept above there is no gap to
++// fill, so that padding made the page behind the modal 15px narrower. Only
++// inline style can be overridden here, hence the flag; navbar and body
++// carry no padding-right of their own in this theme (navbar padding is on
++// its .container-fluid). Browsers without scrollbar-gutter keep Bootstrap's
++// compensation. UI Bootstrap (Angular modals) has its own conditional
++// padding; it is covered by the body rule as well.
++@supports (scrollbar-gutter: stable) {
++  body.modal-open,
++  body.modal-open .navbar-fixed-top,
++  body.modal-open .navbar-fixed-bottom {
++    padding-right: 0 !important;
++  }
++
++  body.modal-open .modal {
++    padding-left: 0 !important;
++    padding-right: 0 !important;
++  }
 +}
 +
 +// Keep long Angular modal-forms and classic Django workflows inside the
@@ -14291,7 +14313,7 @@ index 000000000..243c3e090
 +</div>
 diff --git a/openstack_dashboard/themes/mycloud/templates/project/networks/ports/_detail_overview.html b/openstack_dashboard/themes/mycloud/templates/project/networks/ports/_detail_overview.html
 new file mode 100644
-index 000000000..7c1f7510d
+index 000000000..972cc5699
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/templates/project/networks/ports/_detail_overview.html
 @@ -0,0 +1,141 @@
@@ -14355,8 +14377,8 @@ index 000000000..7c1f7510d
 +      <dl class="dl-horizontal">
 +        <dd>{% trans "None" %}</dd>
 +      </dl>
++    {% endfor %}
 +  </section>
-+  {% endfor %}
 +
 +  <section class="mc-instance-card">
 +    <h4>{% trans "Fixed IPs" %}</h4>
@@ -14371,8 +14393,8 @@ index 000000000..7c1f7510d
 +      <dl class="dl-horizontal">
 +        <dd>{% trans "None" %}</dd>
 +      </dl>
++    {% endfor %}
 +  </section>
-+  {% endfor %}
 +
 +  <section class="mc-instance-card">
 +    <h4>{% trans "Attached Device" %}</h4>
@@ -14387,8 +14409,8 @@ index 000000000..7c1f7510d
 +      <dl class="dl-horizontal">
 +        <dd>{% trans "No attached device" %}</dd>
 +      </dl>
++    {% endif %}
 +  </section>
-+  {% endif %}
 +
 +  <section class="mc-instance-card">
 +    <h4>{% trans "Security Groups" %}</h4>
