@@ -228,13 +228,13 @@ def mycloud_status_kind(cell):
     """Pill colour for a plain-text Status / State / Power State cell.
 
     Returns '' when the cell is left as Horizon renders it: other columns,
-    linked, inline-edit, list (wrap_list) or HTML cells, empty values. Cells of a status=True
-    column follow Horizon's status class first: status_down -> err, not in
-    status_choices (transitional, Horizon's "warning") -> info; otherwise
-    the label. The Admin > Hypervisors Compute Host table has its own rule
-    (R20-12): there both columns are two-value choices and "up" really means
-    the service runs, so Status is info / muted (disabled) and State is
-    ok / err (down).
+    linked, inline-edit, list (wrap_list) or HTML cells, empty values.
+    Cells of a status=True column follow Horizon's status class first:
+    status_down -> err, not in status_choices (transitional, Horizon's
+    "warning") -> info; otherwise the label. The Admin > Hypervisors
+    Compute Host table has its own rule (R20-12): there both columns are
+    two-value choices and "up" really means the service runs, so Status is
+    info / muted (disabled) and State is ok / err (down).
     """
     try:
         column = cell.column

@@ -313,10 +313,12 @@ class MyCloudHypervisorR20cTests(unittest.TestCase):
         self.addCleanup(translation.deactivate)
 
     def test_no_placement_call_without_prime(self):
-        with mock.patch.object(placement, 'get_providers') as get,                 mock.patch.object(placement, '_get_json') as raw:
-            self.assertEqual([], mycloud_filters._request_providers(_Req()))
-            get.assert_not_called()
-            raw.assert_not_called()
+        with mock.patch.object(placement, 'get_providers') as get:
+            with mock.patch.object(placement, '_get_json') as raw:
+                self.assertEqual(
+                    [], mycloud_filters._request_providers(_Req()))
+                get.assert_not_called()
+                raw.assert_not_called()
 
     def test_primed_providers_are_used(self):
         req = _Req()
