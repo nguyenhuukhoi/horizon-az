@@ -353,7 +353,10 @@ upstream. Vì vậy còn các hạn chế sau:
   tab khác dùng usage Nova; dung lượng "committed" = total × allocation ratio như
   `api/placement.py`, không trừ reserved — r20 không đổi công thức; tag không tự gọi
   API: khi Horizon trả riêng một tab qua AJAX (không qua `index.html`), meter của tab
-  Hypervisor hiện theo tổng vật lý, màu trung tính); ô mật khẩu ở trang login
+  Hypervisor hiện theo tổng vật lý, màu trung tính. Ngoại lệ: khi Horizon tự mở lại
+  tab đã nhớ của trình duyệt (sticky tab, URL không có `?tab=`, `horizon.tabs.js:85`), thẻ
+  vCPU / RAM do JS vẽ lại sau lần vẽ đầu vì server không biết tab đó; link có `?tab=` thì
+  server vẽ đúng ngay); ô mật khẩu ở trang login
   chừa sẵn chỗ nút mắt (padding 44px), nút mắt vẫn do script thêm và hiện dần theo
   `--mc-motion-enter`; thanh magic-search gốc của Octavia ẩn ngay theo
   `hz-resource-table[resource-type-name^="OS::Octavia::"]`.
