@@ -277,6 +277,30 @@ class _Req(object):
     pass
 
 
+class _ProviderTab(object):
+    def __init__(self, active, rows):
+        self.request = _Req()
+        self._active = active
+        self._rows = rows
+
+    def is_active(self):
+        return self._active
+
+    def get_context_data(self, request):
+        table = mock.Mock()
+        table.data = self._rows
+        return {'providers_table': table}
+
+
+class _TabGroup(object):
+    def __init__(self, provider_tab):
+        self.request = _Req()
+        self._tab = provider_tab
+
+    def get_tab(self, slug):
+        return self._tab if slug == 'provider' else None
+
+
 class MyCloudHypervisorR20cTests(unittest.TestCase):
     """R20c: no API call from the tags; cards follow the tab shown."""
 
@@ -295,3 +319,26 @@ class MyCloudHypervisorR20cTests(unittest.TestCase):
         req._mc_hv_providers = [{'name': 'cmp-1'}]
         self.assertEqual([{'name': 'cmp-1'}],
                          mycloud_filters._request_providers(req))
+
+    def test_cards_on_provider_tab(self):
+        stats = {'vcpus': 8, 'vcpus_used': 6, 'memory_mb': 16384,
+                 'memory_mb_used': 4096}
+        rows = [_provider(vcpus_capacity=32, vcpus_used=8,
+                          memory_mb_capacity=None)]
+        cards = mycloud_filters.mycloud_hv_cards(
+            stats, [], _TabGroup(_ProviderTab(True, rows)))
+        self.assertEqual({'used': '8', 'total': '32', 'trend': '25%',
+                          'cls': 'is-ok'}, cards['vcpu'])
+        self.assertEqual({'used': mycloud_filters._NONE,
+                          'total': mycloud_filters._NONE,
+                          'trend': 'Placement data unavailable', 'cls': ''},
+                         cards['ram'])
+
+    def test_cards_on_hypervisor_tab(self):
+        stats = {'vcpus': 8, 'vcpus_used': 6, 'memory_mb': 16384,
+                 'memory_mb_used': 4096}
+        rows = [_provider(vcpus_capacity=32, vcpus_used=8)]
+        cards = mycloud_filters.mycloud_hv_cards(
+            stats, [], _TabGroup(_ProviderTab(False, rows)))
+        self.assertEqual('6', cards['vcpu']['used'])
+        self.assertEqual('75% physical', cards['vcpu']['trend'])

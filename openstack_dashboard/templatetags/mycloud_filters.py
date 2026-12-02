@@ -716,6 +716,29 @@ def _compute_states(tab_group):
         return None
 
 
+def _active_provider_rows(tab_group):
+    """Rows of the Resource Provider tab when it is the tab shown at load.
+
+    Horizon loads that tab only when it is selected (?tab=...__provider);
+    its table data is then already loaded and is the same set the theme
+    script reads from the rows (data-mc-raw). None otherwise.
+    """
+    try:
+        tab = tab_group.get_tab('provider')
+        if tab is None or not tab.is_active():
+            return None
+        table = tab.get_context_data(tab.request)['providers_table']
+        return [_provider_entry(d) for d in table.data or []]
+    except Exception as e:
+        LOG.debug("MyCloud: no Resource Provider rows: %s", e)
+        return None
+
+
+def _unavailable_card():
+    return {'used': _NONE, 'total': _NONE,
+            'trend': _("Placement data unavailable"), 'cls': ''}
+
+
 def _card(used, total, fmt, neutral=False):
     value = _pct(used, total)
     if value is None:
@@ -726,27 +749,45 @@ def _card(used, total, fmt, neutral=False):
             'cls': '' if value is None or neutral else _meter_class(value)}
 
 
+def _nova_card(used, physical, committed, fmt):
+    if _is_num(committed):
+        return _card(used, committed, fmt)
+    return _card(used, physical, fmt, True)
+
+
+def _placement_card(rows, key, fmt):
+    capacity = _sum(rows, key + '_capacity')
+    if not _is_num(capacity):
+        return _unavailable_card()
+    return _card(_sum(rows, key + '_used') or 0, capacity, fmt)
+
+
 @register.simple_tag
 def mycloud_hv_cards(stats=None, providers=None, tab_group=None):
-    """Summary cards of the Hypervisors page as the theme script drew them
-    for the Hypervisor / Compute Host tabs: Nova usage against the committed
-    Placement capacity when known, else against the physical total (neutral,
-    "physical"); the host card says "N up · M down" when the Compute Host
-    tab has rows."""
+    """Summary cards of the Hypervisors page, as the theme script draws them
+    for the tab shown at load (R20-12, R20c P2-3):
+
+    * Hypervisor / Compute Host tab: Nova usage against the committed
+      Placement capacity (total x allocation ratio, per placement.py) when
+      known, else against the physical total (neutral, "physical");
+    * Resource Provider tab: Placement usage against the committed capacity
+      of the providers listed in that tab, or "Placement data unavailable".
+
+    The host card says "N up · M down" when the Compute Host tab has rows.
+    """
     phys = {}
     for name in ('vcpus', 'vcpus_used', 'memory_mb', 'memory_mb_used'):
         phys[name] = _number(_field(stats, name)) if stats else None
-    entries = [_provider_entry(p) for p in providers or []]
-    vc = _sum(entries, 'vcpus_capacity')
-    mc = _sum(entries, 'memory_mb_capacity')
-    if _is_num(vc):
-        vcpu = _card(phys['vcpus_used'], vc, _fmt_num)
+    rows = _active_provider_rows(tab_group) if tab_group else None
+    if rows is not None:
+        vcpu = _placement_card(rows, 'vcpus', _fmt_num)
+        ram = _placement_card(rows, 'memory_mb', _fmt_mb)
     else:
-        vcpu = _card(phys['vcpus_used'], phys['vcpus'], _fmt_num, True)
-    if _is_num(mc):
-        ram = _card(phys['memory_mb_used'], mc, _fmt_mb)
-    else:
-        ram = _card(phys['memory_mb_used'], phys['memory_mb'], _fmt_mb, True)
+        entries = [_provider_entry(p) for p in providers or []]
+        vcpu = _nova_card(phys['vcpus_used'], phys['vcpus'],
+                          _sum(entries, 'vcpus_capacity'), _fmt_num)
+        ram = _nova_card(phys['memory_mb_used'], phys['memory_mb'],
+                         _sum(entries, 'memory_mb_capacity'), _fmt_mb)
     hosts = None
     states = _compute_states(tab_group) if tab_group else None
     if states and (states[0] or states[1]):
