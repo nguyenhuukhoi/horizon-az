@@ -6656,6 +6656,9 @@ body#splash {
 }
 
 // Disabled: a filled button fades; an outlined one turns into a quiet shell.
+// The toolbar's batch buttons also look disabled from the first paint while
+// no row is selected (R21-01, below), not only once horizon.tables.js has
+// added .disabled.
 .btn.disabled,
 .btn[disabled],
 fieldset[disabled] .btn {
@@ -6678,6 +6681,32 @@ fieldset[disabled] .btn-default,
   background-color: $mc-surface-2;
   border-color: $mc-border;
   color: $mc-text-muted;
+}
+
+// R21-01: Horizon renders a Django table's batch buttons (Delete Instances,
+// ...) and its "More Actions" toggle enabled, and horizon.tables.js adds
+// .disabled about 250 ms after DOMContentLoaded when the table has row
+// checkboxes and none is checked. With the quiet disabled look above the
+// red outlined Delete then turned grey after the first paint. The same
+// condition in CSS gives the disabled look from the first paint; checking
+// a row (or the select-all box, which carries the same class) lifts it at
+// once, like the script. Tables without row checkboxes and Angular
+// toolbars (disabled by Angular when rendered) are not matched. Without
+// :has() support the old behaviour (red, then grey) remains.
+#content_body .table_wrapper > form:has(.table-row-multi-select):not(:has(.table-row-multi-select:checked)) {
+  .table_actions .btn[data-batch-action="true"],
+  .table_actions_menu > a.dropdown-toggle {
+    &,
+    &:hover,
+    &:focus {
+      opacity: 1;
+      background-color: $mc-surface-2;
+      border-color: $mc-border;
+      color: $mc-text-muted;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+  }
 }
 
 // Keyboard focus on links: the same opaque outline as buttons.
