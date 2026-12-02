@@ -6701,9 +6701,12 @@ fieldset[disabled] .btn-default,
 // .disabled about 250 ms after DOMContentLoaded when the table has row
 // checkboxes and none is checked. With the quiet disabled look above the
 // red outlined Delete then turned grey after the first paint. The same
-// condition in CSS gives the disabled look from the first paint; checking
-// a row (or the select-all box, which carries the same class) lifts it at
-// once, like the script. Tables without row checkboxes and Angular
+// condition in CSS, evaluated per form, gives the disabled look from the
+// first paint; checking a row (or the select-all box, which carries the
+// same class) lifts it at once. It mirrors the script for one table per
+// form (the theme's template); validate_button() itself can carry one
+// form's result over to the next forms in the same call (a Horizon core
+// quirk, not followed here). Tables without row checkboxes and Angular
 // toolbars (disabled by Angular when rendered) are not matched. Without
 // :has() support the old behaviour (red, then grey) remains.
 #content_body .table_wrapper > form:has(.table-row-multi-select):not(:has(.table-row-multi-select:checked)) {
