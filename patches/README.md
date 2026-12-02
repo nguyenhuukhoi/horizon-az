@@ -348,7 +348,12 @@ upstream. Vì vậy còn các hạn chế sau:
   tiết Django (template `_detail_overview.html` của từng panel và `admin/floating_ips/detail.html`,
   tiêu đề card đầu = tên panel số ít, Subnet / Port = tên network như r19); Admin › Hypervisors (meter, cột
   vCPU, cột gộp, đầu card, badge Compute Host, 2 thẻ vCPU / RAM và "N up · M down" do
-  tag `mycloud_hv_*` vẽ, cùng công thức và màu với script cũ); ô mật khẩu ở trang login
+  tag `mycloud_hv_*` vẽ, cùng công thức và màu với script cũ; thẻ vCPU / RAM theo tab
+  đang hiện lúc tải: tab Resource Provider dùng usage Placement của các provider trong tab,
+  tab khác dùng usage Nova; dung lượng "committed" = total × allocation ratio như
+  `api/placement.py`, không trừ reserved — r20 không đổi công thức; tag không tự gọi
+  API: khi Horizon trả riêng một tab qua AJAX (không qua `index.html`), meter của tab
+  Hypervisor hiện theo tổng vật lý, màu trung tính); ô mật khẩu ở trang login
   chừa sẵn chỗ nút mắt (padding 44px), nút mắt vẫn do script thêm và hiện dần theo
   `--mc-motion-enter`; thanh magic-search gốc của Octavia ẩn ngay theo
   `hz-resource-table[resource-type-name^="OS::Octavia::"]`.
