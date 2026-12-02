@@ -97,7 +97,7 @@ body {
     white-space: nowrap;
     transition: border-color var(--mc-motion-fast), background var(--mc-motion-fast);
 
-    .fa, .mc-pill-icon { color: $mc-text-faint !important; font-size: $mc-fs-lead; }
+    .fa, .mc-pill-icon { color: $mc-text-faint !important; font-size: $mc-fs-pill-icon; }
 
     &:hover {
       border-color: darken($mc-border, 10%);
@@ -1511,7 +1511,7 @@ form.actions_column { --mc-row-btn-h: #{$mc-btn-h}; }
 }
 
 .alert {
-  border-radius: $mc-radius-menu;
+  border-radius: $mc-radius-alert;
   border: 1px solid transparent;
 }
 
@@ -5416,7 +5416,7 @@ body {
   height: 600px !important;
   background: $mc-code-bg;
   border: 1px solid $mc-border;
-  border-radius: $mc-radius-menu;
+  border-radius: $mc-radius-console;
   box-sizing: border-box;
 }
 
@@ -5426,7 +5426,7 @@ body {
   padding: 18px;
   background: $mc-surface-2;
   border: 1px solid $mc-border;
-  border-radius: $mc-radius-menu;
+  border-radius: $mc-radius-console;
   box-shadow: none;
 }
 
@@ -7480,7 +7480,7 @@ body.mc-ngdetail .page-header h1 {
   padding: 12px 44px;
   border: 1px solid $mc-border;
   border-left: 4px solid $mc-text-muted;
-  border-radius: $mc-radius-menu;
+  border-radius: $mc-radius-alert;
   background: $mc-surface;
   box-shadow: $mc-shadow-card;
   color: $mc-text;

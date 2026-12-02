@@ -79,6 +79,8 @@ $mc-violet:    #7c3aed;  $mc-violet-bg: #ede9fe;
 $mc-radius-card:         12px;   // cards, panels, modals, login card
 $mc-radius-card-inner:   11px;  // card radius minus its 1px border
 $mc-radius-menu:         10px;   // dropdown menus, hamburger, menu-like surfaces
+$mc-radius-alert:        10px;   // alerts and toasts (Bootstrap $alert-border-radius)
+$mc-radius-console:      10px;   // instance console frame and its fallback well
 $mc-radius-control:      8px;    // fields, buttons, alerts
 $mc-radius-sidebar-item: 8px;    // sidebar links
 $mc-radius-sm:           6px;    // menu rows, tooltips, small controls
@@ -128,6 +130,7 @@ $mc-fs-caption:  12px;   //      captions, counts, help text
 $mc-fs-overline: 11px;   // 700  uppercase overlines, column labels
 $mc-fs-metric:   20px;   // 700  usage-summary period totals
 $mc-fs-icon:     16px;   //      text glyphs used as icons (checkbox, chevron)
+$mc-fs-pill-icon: 14px;  //      icon glyph inside a topbar pill (same size as its label)
 // Weight:
 $mc-fw-bold:     700;    // titles, overlines, numbers
 $mc-fw-semi:     600;    // labels, buttons, links in tables
@@ -353,7 +356,7 @@ $state-warning-border: $mc-warn;
 $state-danger-text:    $mc-err-fg;
 $state-danger-bg:      $mc-err-bg;
 $state-danger-border:  $mc-err;
-$alert-border-radius:  $mc-radius-menu;
+$alert-border-radius:  $mc-radius-alert;
 
 // ----- Labels (solid chips: dark shades keep white text >= 4.5:1) -----
 $label-default-bg: $mc-neutral-fg;
