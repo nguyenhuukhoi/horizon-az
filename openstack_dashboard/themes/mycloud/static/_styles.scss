@@ -5745,6 +5745,18 @@ body {
   overflow-x: auto;
 }
 
+// R20-09: with the page scrollbar's gutter kept (R20-10) the 1200-1279 px
+// card is 15px narrower, and the empty Clusters table (every header at its
+// nowrap width) became 25px wider than its card (893 / 868 px, r19c 10 px).
+// An empty table has no cell text to line up with, so its headers may wrap
+// there: 866 / 868 px on the lab, headers on two lines. Tables with rows
+// are not affected.
+@media (min-width: 1200px) and (max-width: 1279px) {
+  #content_body .hz-magic-search-context > table:has(td.no-rows-help) > thead > tr > th {
+    white-space: normal;
+  }
+}
+
 @media (min-width: 1200px) and (max-width: 1365px) {
   // - Hypervisors (both tabs +114 / +34 px at 1200 / 1280): the tab tables
   //   carry min-width: 980px so they scroll below 1200 px; the 1200-1365 px
