@@ -1,6 +1,6 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..b7d55bb68
+index 000000000..7537da65c
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
 @@ -0,0 +1,8113 @@
@@ -3171,10 +3171,10 @@ index 000000000..b7d55bb68
 +// (-15px side margins) directly in the content column, whose side padding
 +// is 12px up to 520px, so the page scrolled 3px sideways. Keyed on the
 +// panel's resource type (the hz-resource-panel contract, like the Octavia
-+// rule) and the plugin's stats controller; the row gets no negative
-+// margins there.
++// rule; the controller sits inside the panel's ng-transclude) and the
++// plugin's stats controller; the row gets no negative margins there.
 +@media (max-width: 520px) {
-+  #content_body hz-resource-panel[resource-type-name="OS::Magnum::Cluster"] > [ng-controller*="clusterStatsController"] > .row {
++  #content_body hz-resource-panel[resource-type-name="OS::Magnum::Cluster"] [ng-controller*="clusterStatsController"] > .row {
 +    margin-left: 0;
 +    margin-right: 0;
 +  }
