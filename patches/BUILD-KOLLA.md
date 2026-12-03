@@ -11,8 +11,8 @@ cd ~/hz-online
 git clone -b stable/2026.1 https://opendev.org/openstack/horizon.git horizon
 git clone -b mycloud-2026.1-r1 https://github.com/nguyenhuukhoi/horizon-az.git horizon-az
 
-./horizon-az/patches/apply.sh --check ./horizon
-./horizon-az/patches/apply.sh ./horizon
+./horizon-az/patches/apply.sh --check horizon
+./horizon-az/patches/apply.sh horizon
 
 cd horizon
 git add -A -- . ':!.mycloud-patches.applied'
