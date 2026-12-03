@@ -1,5 +1,8 @@
 # Áp các thay đổi của repo này lên một bản Horizon khác
 
+Hướng dẫn build image Kolla từ Horizon `stable/2026.1` và bộ patch này:
+[BUILD-KOLLA.md](BUILD-KOLLA.md).
+
 Nhánh MyCloud của repo này = nhánh `stable/<nhánh>` của Horizon upstream + vài commit
 (theme MyCloud, tính năng usage theo Availability Zone). Muốn mang các thay đổi đó sang
 một cây Horizon khác (nhánh khác, bản đã vá riêng…) thì dùng **bộ patch trong thư mục
