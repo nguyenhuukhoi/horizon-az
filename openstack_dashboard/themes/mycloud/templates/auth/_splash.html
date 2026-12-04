@@ -1,11 +1,9 @@
-{% load branding themes %}
+{% load themes %}
 
 {% comment %}
-  Login logo. Operators replace static/img/logo.svg of the theme (also used
-  by the top bar brand) to show their own mark. width/height are the
-  intrinsic ratio of logo.svg; the stylesheet sets the rendered width and
-  height: auto, so the box is reserved before the image loads.
+  Keep OpenStack visible on the login page. The theme uses its own blue
+  OpenStack wordmark here; the MyCloud top bar logo remains separate.
 {% endcomment %}
 <div class="text-center mc-brand">
-  <img class="splash-logo mc-logo" src="{% themable_asset 'img/logo.svg' %}" alt="{% site_branding %}" width="184" height="44">
+  <img class="splash-logo mc-logo" src="{% themable_asset 'img/logo-splash.svg' %}" alt="OpenStack" width="225" height="40">
 </div>
