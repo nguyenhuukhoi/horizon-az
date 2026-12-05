@@ -1,9 +1,9 @@
 diff --git a/openstack_dashboard/themes/mycloud/static/_styles.scss b/openstack_dashboard/themes/mycloud/static/_styles.scss
 new file mode 100644
-index 000000000..9633d5cd5
+index 000000000..cadc6c63d
 --- /dev/null
 +++ b/openstack_dashboard/themes/mycloud/static/_styles.scss
-@@ -0,0 +1,8122 @@
+@@ -0,0 +1,8123 @@
 +//
 +// MyCloud theme — custom styles
 +// Imported LAST by themes.scss, so anything here overrides core/component CSS.
@@ -3631,7 +3631,8 @@ index 000000000..9633d5cd5
 +// suppress any semantic resource icon injected before the list is hydrated.
 +.membership .members > ul.btn-group,
 +.membership .available_members > ul.btn-group {
-+  display: flex !important;
++  // Quicksearch hides nonmatching rows with an inline display:none.
++  display: flex;
 +  align-items: center !important;
 +}
 +
