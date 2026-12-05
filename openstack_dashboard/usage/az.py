@@ -121,6 +121,18 @@ def _collect_volume(request):
     return usage
 
 
+def _add_empty_zones(request, usage, list_zones, service):
+    """Include visible AZs with no project resources when listing succeeds."""
+    try:
+        for zone in list_zones(request):
+            name = getattr(zone, 'zoneName', None)
+            if name:
+                usage.setdefault(name, {})
+    except Exception:
+        # Resource usage is still valid if the AZ catalogue is unavailable.
+        LOG.exception("Unable to list %s availability zones", service)
+
+
 def get_az_usage(request):
     """Return ``(usage_by_az, errors)`` for the current project.
 
@@ -135,27 +147,39 @@ def get_az_usage(request):
     collected = []
 
     try:
-        collected.append((COMPUTE_KEYS, _collect_compute(request)))
+        compute = _collect_compute(request)
+        observed = set(compute)
+        _add_empty_zones(request, compute, api.nova.availability_zone_list,
+                         'compute')
+        collected.append((COMPUTE_KEYS, compute, observed))
     except Exception:
         LOG.exception("Unable to collect per-AZ compute usage")
         errors['compute'] = True
 
     if api.cinder.is_volume_service_enabled(request):
         try:
-            collected.append((VOLUME_KEYS, _collect_volume(request)))
+            volume = _collect_volume(request)
+            observed = set(volume)
+            _add_empty_zones(request, volume, api.cinder.availability_zone_list,
+                             'volume')
+            collected.append((VOLUME_KEYS, volume, observed))
         except Exception:
             LOG.exception("Unable to collect per-AZ volume usage")
             errors['volume'] = True
 
     zones = set()
-    for keys, usage in collected:
+    observed_zones = set()
+    for keys, usage, observed in collected:
         zones.update(usage)
+        observed_zones.update(observed)
     usage_by_az = {}
     for zone in zones:
         values = {}
-        for keys, usage in collected:
-            # A zone without resources of a healthy service is a real zero.
-            values.update(usage.get(zone) or dict.fromkeys(keys, 0))
+        for keys, usage, observed in collected:
+            # Existing resource AZs retain the previous cross-service zero.
+            # A catalogue-only AZ shows only its own service's columns.
+            if zone in usage or zone in observed_zones:
+                values.update(usage.get(zone) or dict.fromkeys(keys, 0))
         usage_by_az[zone] = values
     return usage_by_az, errors
 

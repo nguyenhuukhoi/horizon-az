@@ -40,10 +40,13 @@ class UsageViewTests(test.TestCase):
 
     @test.create_mocks({
         api.nova: ('usage_get', 'get_novaclient_with_locked_status',
-                   'flavor_list'),
+                   'flavor_list', ('availability_zone_list',
+                                   'nova_availability_zone_list')),
         api.neutron: ('is_quotas_extension_supported',),
         api.cinder: ('volume_list', 'volume_snapshot_list',
-                     'is_volume_service_enabled'),
+                     'is_volume_service_enabled',
+                     ('availability_zone_list',
+                      'cinder_availability_zone_list')),
         usage.quotas: ('tenant_quota_usages',),
     }, stop_mock=False)
     # NOTE: _stub_api_calls() and _check_api_calls() are used as pair
@@ -54,7 +57,8 @@ class UsageViewTests(test.TestCase):
                         quota_usage_overrides=None,
                         quota_extension_support=True,
                         az_servers=None, az_volumes=None,
-                        az_snapshots=None, az_compute_exception=None):
+                        az_snapshots=None, az_compute_exception=None,
+                        compute_zones=None, volume_zones=None):
         self.mock_is_quotas_extension_supported.return_value = \
             quota_extension_support
         if nova_stu_enabled:
@@ -77,6 +81,10 @@ class UsageViewTests(test.TestCase):
         self.mock_is_volume_service_enabled.return_value = True
         self.mock_volume_list.return_value = az_volumes or []
         self.mock_volume_snapshot_list.return_value = az_snapshots or []
+        self.mock_nova_availability_zone_list.return_value = [
+            mock.Mock(zoneName=name) for name in (compute_zones or [])]
+        self.mock_cinder_availability_zone_list.return_value = [
+            mock.Mock(zoneName=name) for name in (volume_zones or [])]
 
     def _check_api_calls(self, nova_stu_enabled=True,
                          stu_exception=False, overview_days_range=1):
@@ -432,6 +440,60 @@ class UsageViewTests(test.TestCase):
                          self._chart(compute1, 'cores')['quota'])
 
         self._assert_servers_listed_once()
+        self._check_api_calls()
+
+    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
+    def test_az_usage_lists_empty_compute_and_volume_zones(self):
+        self._stub_api_calls(compute_zones=['compute-empty', 'shared-empty'],
+                             volume_zones=['volume-empty', 'shared-empty'])
+
+        res = self.client.get(INDEX_URL)
+
+        charts = {item['zone']: item for item in res.context['az_charts']}
+        self.assertEqual({'compute-empty', 'shared-empty', 'volume-empty'},
+                         set(charts))
+        compute = self._section(charts['compute-empty'], 'Compute')
+        self.assertEqual(0, self._chart(compute, 'instances')['used'])
+        self.assertEqual(['Compute'],
+                         [str(s['title']) for s in
+                          charts['compute-empty']['charts']])
+        self.assertEqual(['Volume'],
+                         [str(s['title']) for s in
+                          charts['volume-empty']['charts']])
+        self.assertEqual(['Compute', 'Volume'],
+                         [str(s['title']) for s in
+                          charts['shared-empty']['charts']])
+        self.assertFalse(res.context['az_usage_partial'])
+        self._check_api_calls()
+
+    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
+    def test_az_usage_failed_compute_usage_has_no_compute_zeros(self):
+        self._stub_api_calls(az_compute_exception=self.exceptions.nova,
+                             compute_zones=['compute-empty'],
+                             volume_zones=['volume-empty'])
+
+        res = self.client.get(INDEX_URL)
+
+        self.assertEqual(['volume-empty'],
+                         [item['zone'] for item in res.context['az_charts']])
+        self.assertEqual(['Volume'],
+                         [str(s['title']) for s in
+                          res.context['az_charts'][0]['charts']])
+        self.assertTrue(res.context['az_usage_partial'])
+        self.mock_nova_availability_zone_list.assert_not_called()
+        self._check_api_calls()
+
+    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
+    def test_az_usage_zone_list_failure_keeps_collected_usage(self):
+        server = self._fake_server('az-1', self.flavors.first().id)
+        self._stub_api_calls(az_servers=[server])
+        self.mock_nova_availability_zone_list.side_effect = self.exceptions.nova
+
+        res = self.client.get(INDEX_URL)
+
+        self.assertEqual(['az-1'],
+                         [item['zone'] for item in res.context['az_charts']])
+        self.assertFalse(res.context['az_usage_partial'])
         self._check_api_calls()
 
     @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)

@@ -853,8 +853,13 @@ it is not a per-zone capacity. Resources without an availability zone are
 grouped as "Not assigned". If one of the services cannot be queried, its
 values are not shown and the panel says so.
 
+Visible availability zones without project resources are also listed with
+zero usage for the corresponding service. A failed usage query is never
+displayed as zero.
+
 Enabling this option lists all servers (every page), volumes and volume
-snapshots of the project each time the Overview page is rendered, so it adds
+snapshots of the project and the Nova and Cinder availability zones each time
+the Overview page is rendered, so it adds
 API calls and latency for projects with many resources. The CSV export of the
 Overview panel does not include this data and never collects it.
 

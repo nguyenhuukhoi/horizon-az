@@ -1,8 +1,8 @@
 diff --git a/doc/source/configuration/settings.rst b/doc/source/configuration/settings.rst
-index c75055eae..be57fa0c5 100644
+index c75055eae..ce20d1021 100644
 --- a/doc/source/configuration/settings.rst
 +++ b/doc/source/configuration/settings.rst
-@@ -838,6 +838,26 @@ will be from the beginning of the current month until the current date. The
+@@ -838,6 +838,31 @@ will be from the beginning of the current month until the current date. The
  legacy behaviour is not recommended for large deployments as Horizon suffers
  significant lag in this case.
  
@@ -21,8 +21,13 @@ index c75055eae..be57fa0c5 100644
 +grouped as "Not assigned". If one of the services cannot be queried, its
 +values are not shown and the panel says so.
 +
++Visible availability zones without project resources are also listed with
++zero usage for the corresponding service. A failed usage query is never
++displayed as zero.
++
 +Enabling this option lists all servers (every page), volumes and volume
-+snapshots of the project each time the Overview page is rendered, so it adds
++snapshots of the project and the Nova and Cinder availability zones each time
++the Overview page is rendered, so it adds
 +API calls and latency for projects with many resources. The CSV export of the
 +Overview panel does not include this data and never collects it.
 +
@@ -103,7 +108,7 @@ index 677cadb3d..9bce94b80 100644
    {% if simple_tenant_usage_enabled %}
      {% include "horizon/common/_usage_summary.html" %}
 diff --git a/openstack_dashboard/dashboards/project/overview/tests.py b/openstack_dashboard/dashboards/project/overview/tests.py
-index ec0eedcce..6e2fc73bc 100644
+index ec0eedcce..6809f6cb3 100644
 --- a/openstack_dashboard/dashboards/project/overview/tests.py
 +++ b/openstack_dashboard/dashboards/project/overview/tests.py
 @@ -18,14 +18,19 @@
@@ -126,31 +131,35 @@ index ec0eedcce..6e2fc73bc 100644
  
  
  INDEX_URL = reverse('horizon:project:overview:index')
-@@ -34,8 +39,11 @@ INDEX_URL = reverse('horizon:project:overview:index')
+@@ -34,8 +39,14 @@ INDEX_URL = reverse('horizon:project:overview:index')
  class UsageViewTests(test.TestCase):
  
      @test.create_mocks({
 -        api.nova: ('usage_get',),
 +        api.nova: ('usage_get', 'get_novaclient_with_locked_status',
-+                   'flavor_list'),
++                   'flavor_list', ('availability_zone_list',
++                                   'nova_availability_zone_list')),
          api.neutron: ('is_quotas_extension_supported',),
 +        api.cinder: ('volume_list', 'volume_snapshot_list',
-+                     'is_volume_service_enabled'),
++                     'is_volume_service_enabled',
++                     ('availability_zone_list',
++                      'cinder_availability_zone_list')),
          usage.quotas: ('tenant_quota_usages',),
      }, stop_mock=False)
      # NOTE: _stub_api_calls() and _check_api_calls() are used as pair
-@@ -44,7 +52,9 @@ class UsageViewTests(test.TestCase):
+@@ -44,7 +55,10 @@ class UsageViewTests(test.TestCase):
      def _stub_api_calls(self, nova_stu_enabled=True,
                          stu_exception=False, overview_days_range=1,
                          quota_usage_overrides=None,
 -                        quota_extension_support=True):
 +                        quota_extension_support=True,
 +                        az_servers=None, az_volumes=None,
-+                        az_snapshots=None, az_compute_exception=None):
++                        az_snapshots=None, az_compute_exception=None,
++                        compute_zones=None, volume_zones=None):
          self.mock_is_quotas_extension_supported.return_value = \
              quota_extension_support
          if nova_stu_enabled:
-@@ -53,6 +63,21 @@ class UsageViewTests(test.TestCase):
+@@ -53,6 +67,25 @@ class UsageViewTests(test.TestCase):
  
          self._stub_tenant_quota_usages(overrides=quota_usage_overrides)
  
@@ -168,11 +177,15 @@ index ec0eedcce..6e2fc73bc 100644
 +        self.mock_is_volume_service_enabled.return_value = True
 +        self.mock_volume_list.return_value = az_volumes or []
 +        self.mock_volume_snapshot_list.return_value = az_snapshots or []
++        self.mock_nova_availability_zone_list.return_value = [
++            mock.Mock(zoneName=name) for name in (compute_zones or [])]
++        self.mock_cinder_availability_zone_list.return_value = [
++            mock.Mock(zoneName=name) for name in (volume_zones or [])]
 +
      def _check_api_calls(self, nova_stu_enabled=True,
                           stu_exception=False, overview_days_range=1):
          if nova_stu_enabled:
-@@ -324,3 +349,424 @@ class UsageViewTests(test.TestCase):
+@@ -324,3 +357,478 @@ class UsageViewTests(test.TestCase):
          self.assertEqual(max_floating_ips, float("inf"))
  
          self.assertContains(res, '(No Limit)')
@@ -259,6 +272,60 @@ index ec0eedcce..6e2fc73bc 100644
 +                         self._chart(compute1, 'cores')['quota'])
 +
 +        self._assert_servers_listed_once()
++        self._check_api_calls()
++
++    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
++    def test_az_usage_lists_empty_compute_and_volume_zones(self):
++        self._stub_api_calls(compute_zones=['compute-empty', 'shared-empty'],
++                             volume_zones=['volume-empty', 'shared-empty'])
++
++        res = self.client.get(INDEX_URL)
++
++        charts = {item['zone']: item for item in res.context['az_charts']}
++        self.assertEqual({'compute-empty', 'shared-empty', 'volume-empty'},
++                         set(charts))
++        compute = self._section(charts['compute-empty'], 'Compute')
++        self.assertEqual(0, self._chart(compute, 'instances')['used'])
++        self.assertEqual(['Compute'],
++                         [str(s['title']) for s in
++                          charts['compute-empty']['charts']])
++        self.assertEqual(['Volume'],
++                         [str(s['title']) for s in
++                          charts['volume-empty']['charts']])
++        self.assertEqual(['Compute', 'Volume'],
++                         [str(s['title']) for s in
++                          charts['shared-empty']['charts']])
++        self.assertFalse(res.context['az_usage_partial'])
++        self._check_api_calls()
++
++    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
++    def test_az_usage_failed_compute_usage_has_no_compute_zeros(self):
++        self._stub_api_calls(az_compute_exception=self.exceptions.nova,
++                             compute_zones=['compute-empty'],
++                             volume_zones=['volume-empty'])
++
++        res = self.client.get(INDEX_URL)
++
++        self.assertEqual(['volume-empty'],
++                         [item['zone'] for item in res.context['az_charts']])
++        self.assertEqual(['Volume'],
++                         [str(s['title']) for s in
++                          res.context['az_charts'][0]['charts']])
++        self.assertTrue(res.context['az_usage_partial'])
++        self.mock_nova_availability_zone_list.assert_not_called()
++        self._check_api_calls()
++
++    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
++    def test_az_usage_zone_list_failure_keeps_collected_usage(self):
++        server = self._fake_server('az-1', self.flavors.first().id)
++        self._stub_api_calls(az_servers=[server])
++        self.mock_nova_availability_zone_list.side_effect = self.exceptions.nova
++
++        res = self.client.get(INDEX_URL)
++
++        self.assertEqual(['az-1'],
++                         [item['zone'] for item in res.context['az_charts']])
++        self.assertFalse(res.context['az_usage_partial'])
 +        self._check_api_calls()
 +
 +    @override_settings(OVERVIEW_SHOW_AZ_USAGE=True)
@@ -690,10 +757,10 @@ index 7a3f9d2e6..22396b312 100644
    margin-bottom: 0;
 diff --git a/openstack_dashboard/usage/az.py b/openstack_dashboard/usage/az.py
 new file mode 100644
-index 000000000..750d1d526
+index 000000000..3ce79c92c
 --- /dev/null
 +++ b/openstack_dashboard/usage/az.py
-@@ -0,0 +1,218 @@
+@@ -0,0 +1,242 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -817,6 +884,18 @@ index 000000000..750d1d526
 +    return usage
 +
 +
++def _add_empty_zones(request, usage, list_zones, service):
++    """Include visible AZs with no project resources when listing succeeds."""
++    try:
++        for zone in list_zones(request):
++            name = getattr(zone, 'zoneName', None)
++            if name:
++                usage.setdefault(name, {})
++    except Exception:
++        # Resource usage is still valid if the AZ catalogue is unavailable.
++        LOG.exception("Unable to list %s availability zones", service)
++
++
 +def get_az_usage(request):
 +    """Return ``(usage_by_az, errors)`` for the current project.
 +
@@ -831,27 +910,39 @@ index 000000000..750d1d526
 +    collected = []
 +
 +    try:
-+        collected.append((COMPUTE_KEYS, _collect_compute(request)))
++        compute = _collect_compute(request)
++        observed = set(compute)
++        _add_empty_zones(request, compute, api.nova.availability_zone_list,
++                         'compute')
++        collected.append((COMPUTE_KEYS, compute, observed))
 +    except Exception:
 +        LOG.exception("Unable to collect per-AZ compute usage")
 +        errors['compute'] = True
 +
 +    if api.cinder.is_volume_service_enabled(request):
 +        try:
-+            collected.append((VOLUME_KEYS, _collect_volume(request)))
++            volume = _collect_volume(request)
++            observed = set(volume)
++            _add_empty_zones(request, volume, api.cinder.availability_zone_list,
++                             'volume')
++            collected.append((VOLUME_KEYS, volume, observed))
 +        except Exception:
 +            LOG.exception("Unable to collect per-AZ volume usage")
 +            errors['volume'] = True
 +
 +    zones = set()
-+    for keys, usage in collected:
++    observed_zones = set()
++    for keys, usage, observed in collected:
 +        zones.update(usage)
++        observed_zones.update(observed)
 +    usage_by_az = {}
 +    for zone in zones:
 +        values = {}
-+        for keys, usage in collected:
-+            # A zone without resources of a healthy service is a real zero.
-+            values.update(usage.get(zone) or dict.fromkeys(keys, 0))
++        for keys, usage, observed in collected:
++            # Existing resource AZs retain the previous cross-service zero.
++            # A catalogue-only AZ shows only its own service's columns.
++            if zone in usage or zone in observed_zones:
++                values.update(usage.get(zone) or dict.fromkeys(keys, 0))
 +        usage_by_az[zone] = values
 +    return usage_by_az, errors
 +
