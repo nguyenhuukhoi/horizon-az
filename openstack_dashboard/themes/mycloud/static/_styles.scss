@@ -6334,178 +6334,54 @@ body {
   to { transform: rotate(360deg); }
 }
 
-// Login r2: approved split layout. The form remains Horizon's own form,
-// including its authentication method selector and validation messages.
+// r18 L2: a plain card on the page background, like Horizon's own login
+// panel (horizon/templates/auth/_login_form.html): logo, "Log in", fields,
+// button. Fields and the button share the control height of every other
+// form in the theme.
 body#splash {
   min-height: 100vh;
-  background: $mc-login-bg;
-  font-family: $font-family-sans-serif;
+  background: $mc-bg;
 }
 
-// Paint the reserved desktop scrollbar gutter like the login form side.
-html:has(body#splash) {
-  background: $mc-login-bg;
-}
-
-#splash .mc-login-shell {
-  display: grid;
-  grid-template-columns: minmax(0, 60%) minmax(0, 40%);
+#splash .login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-height: 100vh;
-}
+  margin-top: 0;
+  padding: 40px 16px;
 
-#splash .mc-login-hero {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  background: $mc-login-navy;
-  color: $mc-on-accent;
-
-  &::before {
-    content: '';
-    position: absolute;
-    top: -250px;
-    right: -240px;
-    width: 650px;
-    height: 650px;
-    border: 1px solid rgba($mc-on-accent, .16);
-    border-radius: 50%;
-    box-shadow: 0 0 0 90px rgba($mc-on-accent, .035),
-                0 0 0 180px rgba($mc-on-accent, .03);
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: -270px;
-    left: -220px;
-    width: 440px;
-    height: 440px;
-    border: 1px solid rgba($mc-on-accent, .13);
-    border-radius: 50%;
-  }
-}
-
-#splash .mc-login-hero-content {
-  position: relative;
-  width: 80%;
-  max-width: 620px;
-  padding: 32px 0;
-}
-
-#splash .mc-login-wordmark {
-  display: block;
-  width: 218px;
-  height: auto;
-}
-
-#splash .mc-login-hero-title {
-  max-width: 620px;
-  margin: 48px 0 18px;
-  color: $mc-on-accent;
-  font-size: clamp(38px, 3.7vw, 53px);
-  font-weight: 650;
-  line-height: 1.08;
-  letter-spacing: -2.5px;
-  text-wrap: balance;
-}
-
-#splash .mc-login-hero-copy {
-  max-width: 620px;
-  margin: 0;
-  color: $mc-login-hero-copy;
-  font-size: 17px;
-  line-height: 1.65;
-}
-
-#splash .mc-login-side {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  padding: 80px 28px 48px;
-}
-
-#splash .mc-login-stack {
-  width: 100%;
-  max-width: 440px;
-}
-
-#splash .mc-login-mobile-brand {
-  display: none;
-
-  img {
-    display: block;
-    width: 180px;
-    height: auto;
-    margin-bottom: 18px;
-  }
-
-  .mc-login-mobile-title {
-    margin: 0 0 4px;
-    color: $mc-login-navy;
-    font-size: 19px;
-    font-weight: $mc-fw-bold;
-    line-height: 1.25;
-    letter-spacing: -.4px;
-    text-wrap: balance;
-  }
-
-  .mc-login-mobile-copy {
+  > .row {
+    width: 400px;
+    max-width: 100%;
     margin: 0;
-    color: $mc-text-2;
-    font-size: 13px;
-    line-height: 1.45;
   }
-}
 
-#splash .mc-login-credits {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin: 24px 0 0;
-  color: $mc-login-footer;
-  font-size: 12px;
-}
-
-#splash .mc-login-powered {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-
-  img {
-    display: block;
-    width: 100px;
-    height: auto;
+  > .row > div {
+    float: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
   }
-}
-
-#splash .mc-login-shell .login {
-  width: 100%;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
 
   .panel {
     margin: 0;
     background: $mc-surface;
     border: 1px solid $mc-border;
-    border-radius: 16px;
-    box-shadow: 0 20px 44px rgba($mc-login-navy, .1);
+    border-radius: $mc-radius-card;
+    box-shadow: $mc-shadow-menu;
+    animation: mc-rise var(--mc-motion-enter) $mc-motion-ease;
   }
 
   .panel-heading {
     padding: 32px 32px 0;
-    text-align: left;
+    text-align: center;
     background: transparent;
     border: 0;
   }
 
   .panel-body {
-    padding: 30px 32px 0;
+    padding: 20px 32px 0;
   }
 
   .panel-footer {
@@ -6530,13 +6406,11 @@ html:has(body#splash) {
 
   .login-title {
     display: block;
-    margin: 0;
-    color: $mc-login-navy;
-    font-size: 34px;
+    margin: 18px 0 0;
+    color: $mc-text;
+    font-size: $mc-fs-page;
     font-weight: $mc-fw-bold;
-    line-height: 1.18;
-    letter-spacing: -1.1px;
-    text-wrap: balance;
+    line-height: $mc-lh-title;
   }
 
   fieldset {
@@ -6551,17 +6425,13 @@ html:has(body#splash) {
     line-height: $mc-lh-body;
   }
 
-  .help_text.alert {
-    margin: 24px 0;
-  }
-
   .form-group {
-    margin-bottom: 24px;
+    margin-bottom: 16px;
   }
 
   .control-label {
     display: block;
-    margin-bottom: 9px;
+    margin-bottom: 6px;
     color: $mc-text-2;
     font-size: $mc-fs-label;
     font-weight: $mc-fw-semi;
@@ -6576,10 +6446,9 @@ html:has(body#splash) {
   }
 
   .form-control {
-    height: 48px;
-    min-height: 48px;
-    padding: 8px 15px;
-    font-family: inherit;
+    height: auto;
+    min-height: $mc-input-h;
+    padding: 8px 12px;
     color: $mc-text;
     font-size: $mc-fs-lead;
     line-height: $mc-lh-body;
@@ -6655,20 +6524,19 @@ html:has(body#splash) {
   .mc-eye {
     position: absolute;
     top: 50%;
-    right: 4px;
+    right: 6px;
     z-index: 3;
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    margin-top: -20px;
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
     padding: 0;
     color: $mc-text-muted;
     background: transparent;
     border: 0;
-    border-radius: $mc-radius-control;
+    border-radius: $mc-radius-pill;
     cursor: pointer;
-    touch-action: manipulation;
     transition: color var(--mc-motion-fast) $mc-motion-ease,
                 background-color var(--mc-motion-fast) $mc-motion-ease;
     animation: mc-fade-in var(--mc-motion-enter) $mc-motion-ease;
@@ -6692,21 +6560,11 @@ html:has(body#splash) {
     justify-content: center;
     gap: 10px;
     width: 100%;
-    min-height: 48px;
+    min-height: $mc-input-h;
     margin-top: 8px;
-    font-family: inherit;
     font-size: $mc-fs-lead;
     font-weight: $mc-fw-bold;
     border-radius: $mc-radius-btn;
-    color: $mc-on-accent;
-    background: $mc-fpt-orange;
-    border-color: $mc-fpt-orange;
-
-    &:hover,
-    &:focus {
-      background: darken($mc-fpt-orange, 8%);
-      border-color: darken($mc-fpt-orange, 8%);
-    }
 
     &.mc-busy {
       cursor: not-allowed;
@@ -6728,62 +6586,20 @@ html:has(body#splash) {
   #loginBtn.mc-busy .mc-spin {
     display: inline-block;
   }
-
-  .mc-login-help {
-    margin: 26px 0 0;
-    color: $mc-text-muted;
-    font-size: 13px;
-    line-height: 1.5;
-  }
 }
 
-@media (max-width: 960px) {
-  #splash .mc-login-shell {
-    grid-template-columns: 1fr;
-  }
+@media (max-width: 560px) {
+  #splash .login {
+    padding: 24px 14px;
 
-  #splash .mc-login-hero {
-    display: none;
-  }
-
-  #splash .mc-login-side {
-    min-height: 100vh;
-  }
-
-  #splash .mc-login-mobile-brand {
-    display: block;
-    margin: 0 32px 26px;
-  }
-}
-
-@media (max-width: 480px) {
-  #splash .mc-login-side {
-    padding: 32px 22px 28px;
-  }
-
-  #splash .mc-login-mobile-brand {
-    margin-bottom: 22px;
-
-    img { margin-bottom: 14px; }
-  }
-
-  #splash .mc-login-shell .login {
-    .panel-body { padding-top: 24px; }
-    .form-group { margin-bottom: 20px; }
-    .mc-login-help { margin-top: 20px; }
-  }
-
-  #splash .mc-login-credits {
-    font-size: 11px;
-  }
-
-  #splash .mc-login-powered img {
-    width: 86px;
+    .panel-heading { padding: 24px 24px 0; }
+    .panel-body { padding: 20px 24px 0; }
+    .panel-footer { padding: 0 24px 24px; }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #splash .mc-login-shell .login .panel {
+  #splash .login .panel {
     animation: none;
   }
 }

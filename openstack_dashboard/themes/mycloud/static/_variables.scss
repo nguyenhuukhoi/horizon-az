@@ -18,13 +18,6 @@
 // =====================================================================
 
 // ----- Accent -----
-$mc-fpt-orange:   #f27227;   // Exact orange in ftel-logo-dark.svg and ftel-logo-light.svg.
-$mc-fpt-blue:     #0066b3;
-$mc-fpt-green:    #0db14b;
-$mc-login-navy:   #0f172a;   // Same navy as $mc-sidebar.
-$mc-login-bg:     #f5f8fa;
-$mc-login-hero-copy: #d3e4f0;
-$mc-login-footer: #637186;
 $brand-primary:   #2563eb;   // blue-600  (primary accent)
 $mc-accent:       $brand-primary;
 $mc-accent-hover: darken($mc-accent, 8%);

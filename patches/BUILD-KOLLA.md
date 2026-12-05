@@ -25,10 +25,23 @@ Nếu `--check` báo lỗi, dừng lại và cập nhật patch trước khi bui
 `rev-parse` in SHA của Horizon và MyCloud để ghi lại bản đã build. Bước `git add`
 cần thiết vì `pbr` chỉ đóng gói những file Git đã biết.
 
-Trang login FPT Telecom đã nằm trong `01-theme-mycloud.patch`. Bước 1 ở trên
-đã áp dụng đầy đủ; không cần chép hoặc áp thêm patch login riêng. Nếu đang dùng
-cây Horizon đã áp patch login ngoài Git trước đây, hãy tạo cây clone mới trước
-khi chạy lại `apply.sh`.
+Ba patch trong `apply.sh` tạo MyCloud r1 với trang login gốc. Trang login FPT Telecom
+là patch riêng `mycloud-2026.1-r1-f-login.patch` trong thư mục `patches/`, nhưng file
+này được `.gitignore` nên không có trong bản clone. Nếu cần giao diện FPT, chép patch
+riêng vào `~/hz-online/horizon-az/patches/` trên máy build, rồi áp sau bước 1:
+
+```bash
+cd ~/hz-online/horizon
+git apply --check ../horizon-az/patches/mycloud-2026.1-r1-f-login.patch
+git apply ../horizon-az/patches/mycloud-2026.1-r1-f-login.patch
+git add -A -- . ':!.mycloud-patches.applied'
+git diff --cached --check
+git status --short
+```
+
+Nếu `git apply --check` báo lỗi, dừng lại và kiểm tra cây Horizon. Không áp patch
+login lên cây đã có sẵn giao diện FPT. Bước `git add` thứ hai đưa các file logo và
+template mới vào gói build của `pbr`.
 
 ## 2. Build và push image
 

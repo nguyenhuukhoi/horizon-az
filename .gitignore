@@ -42,4 +42,5 @@ AUTHORS
 ChangeLog
 geckodriver.log
 package-lock.json
+/patches/mycloud-2026.1-r1-f-login.patch
 test_reports/*

@@ -14,12 +14,17 @@ này**: diff nội dung giữa commit upstream làm gốc và `HEAD`, tách theo
 
 | Patch | Nội dung | Phạm vi |
 |---|---|---|
-| `01-theme-mycloud.patch` | Toàn bộ theme MyCloud: scss, template override, font woff2, logo MyCloud ở top bar, trang login FPT Telecom với hai logo sáng/tối và logo OpenStack ở footer | **Chỉ file mới** trong `openstack_dashboard/themes/mycloud/` |
+| `01-theme-mycloud.patch` | Theme MyCloud gốc: scss, template override, font woff2, logo MyCloud ở top bar và trang login gốc | **Chỉ file mới** trong `openstack_dashboard/themes/mycloud/` |
 | `02-core-theme-integration.patch` | sửa core `templates/_stylesheets.html` + `horizon/utils/scss_filter.py` (CSS đúng theme khi đổi theme với offline compress, kèm test và release note), JS của theme `static/dashboard/js/mycloud-theme.js` + `enabled/_9030_mycloud_theme.py` (nạp nó qua `ADD_JS_FILES`), đăng ký theme trong `defaults.py` (kèm giá trị mặc định `OVERVIEW_SHOW_AZ_USAGE = False`), `templatetags/mycloud_filters.py` (nhãn dịch + dữ liệu JSON cho JS của theme), `test/unit/test_static_assets.py`, `test/unit/test_mycloud_filters.py`, `_icons.scss` (giữ `fa-spin` chạy sau khi lên Font Awesome 6) | Core — nhỏ, chỉ thêm |
 | `03-feature-az-usage.patch` | Usage theo Availability Zone ở Project Overview: `usage/az.py`, template `_az_limit_summary.html`, view + tests Overview, `_quota.scss`, tài liệu `OVERVIEW_SHOW_AZ_USAGE` trong `doc/source/configuration/settings.rst`, release note | Core — chủ yếu thêm |
 
 **Thứ tự apply: 01 → 03.** Template của theme (01) dùng template tag ở 02, nên áp đủ cả
 ba. 03 tự chạy được khi thiếu 02 (view mặc định coi `OVERVIEW_SHOW_AZ_USAGE` là `False`).
+
+Trang login FPT Telecom là patch tùy chọn `mycloud-2026.1-r1-f-login.patch` trong
+thư mục này. File được `.gitignore`, nên khi clone repo phải chép riêng vào đây.
+Áp patch login sau 01–03 nếu cần giao diện FPT; `apply.sh` chỉ áp các file `0*.patch`.
+Cách chép và áp patch login nằm trong [BUILD-KOLLA.md](BUILD-KOLLA.md).
 
 Không còn patch "fix" riêng: các fix trunk port và tìm volume theo UUID đã có sẵn trong
 upstream của nhánh gốc. Nếu cây đích là bản cũ chưa có các fix đó, lấy chúng từ upstream
