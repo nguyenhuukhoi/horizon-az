@@ -52,6 +52,43 @@ git status --short
 Lần `git add` này bổ sung template và hai logo mới của patch login vào Git index
 để `pbr` đóng gói chúng. Nó không tạo commit và không push mã nguồn.
 
+### 1.3. Sửa Filter của Project Members và Project Groups
+
+Commit `49fcc5c25` sửa CSS trong nhánh MyCloud, nhưng `apply.sh` vẫn dùng bản
+`01-theme-mycloud.patch` cũ. Sau bước 1.2, áp cùng sửa lỗi vào cây Horizon dùng
+để build. Lệnh sau kiểm tra đúng đoạn CSS trước khi thay và có thể chạy lại:
+
+```bash
+cd ~/hz-online/horizon
+python3 - <<'PY'
+from pathlib import Path
+
+path = Path('openstack_dashboard/themes/mycloud/static/_styles.scss')
+source = path.read_text()
+old = '''.membership .members > ul.btn-group,
+.membership .available_members > ul.btn-group {
+  display: flex !important;
+  align-items: center !important;
+}'''
+new = '''.membership .members > ul.btn-group,
+.membership .available_members > ul.btn-group {
+  // Quicksearch hides nonmatching rows with an inline display:none.
+  display: flex;
+  align-items: center !important;
+}'''
+if source.count(old) == 1:
+    path.write_text(source.replace(old, new, 1))
+elif source.count(new) != 1:
+    raise SystemExit('Membership CSS differs; inspect it before building')
+PY
+
+git add -- openstack_dashboard/themes/mycloud/static/_styles.scss
+git diff --cached --check
+```
+
+Sửa này áp dụng cho cả danh sách User và Group vì hai bước dùng cùng CSS.
+Không cần chép patch Filter riêng lên máy build.
+
 ## 2. Build và push image
 
 Đặt `REGISTRY` thành địa chỉ registry của bạn. Nếu cần proxy để build, thiết
