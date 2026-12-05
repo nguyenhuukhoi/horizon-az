@@ -25,32 +25,10 @@ Nếu `--check` báo lỗi, dừng lại và cập nhật patch trước khi bui
 `rev-parse` in SHA của Horizon và MyCloud để ghi lại bản đã build. Bước `git add`
 cần thiết vì `pbr` chỉ đóng gói những file Git đã biết.
 
-### 1.1. Chép patch login lên máy build
-
-Patch login `mycloud-2026.1-r1-f-login.patch` hiện nằm ngoài Git. Chép file
-patch từ máy đang giữ nó sang thư mục `~/hz-online/` trên máy build. Ví dụ:
-
-```bash
-scp /path/to/mycloud-2026.1-r1-f-login.patch user@build-host:~/hz-online/
-```
-
-### 1.2. Áp patch login vào Horizon đã có MyCloud r1
-
-Chạy trên máy build, sau khi hoàn tất bước 1. Nếu `git apply --check` báo lỗi,
-dừng lại và kiểm tra cây Horizon trước khi áp patch:
-
-```bash
-cd ~/hz-online/horizon
-git apply --check ../mycloud-2026.1-r1-f-login.patch
-git apply ../mycloud-2026.1-r1-f-login.patch
-
-git add -A -- . ':!.mycloud-patches.applied'
-git diff --cached --check
-git status --short
-```
-
-Lần `git add` này bổ sung template và hai logo mới của patch login vào Git index
-để `pbr` đóng gói chúng. Nó không tạo commit và không push mã nguồn.
+Trang login FPT Telecom đã nằm trong `01-theme-mycloud.patch`. Bước 1 ở trên
+đã áp dụng đầy đủ; không cần chép hoặc áp thêm patch login riêng. Nếu đang dùng
+cây Horizon đã áp patch login ngoài Git trước đây, hãy tạo cây clone mới trước
+khi chạy lại `apply.sh`.
 
 ## 2. Build và push image
 

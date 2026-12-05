@@ -1,0 +1,47 @@
+{% extends 'auth/_login_form.html' %}
+{% load i18n static themes %}
+
+{% block pre_login %}
+  <main class="mc-login-shell">
+    <section class="mc-login-hero" aria-label="FPT Telecom">
+      <div class="mc-login-hero-content">
+        <img class="mc-login-wordmark" src="{% themable_asset 'img/ftel-logo-dark.svg' %}"
+             alt="FPT Telecom" width="375" height="130" fetchpriority="high">
+        <p class="mc-login-hero-title">Digital infrastructure<br>within reach.</p>
+        <p class="mc-login-hero-copy">Manage your server resources in one workspace.</p>
+      </div>
+    </section>
+    <section class="mc-login-side" aria-label="Account access">
+      <div class="mc-login-stack">
+        <div class="mc-login-mobile-brand">
+          <img src="{% themable_asset 'img/ftel-logo-light.svg' %}"
+               alt="FPT Telecom" width="375" height="130">
+          <p class="mc-login-mobile-title">Digital infrastructure within reach.</p>
+          <p class="mc-login-mobile-copy">Manage your server resources in one workspace.</p>
+        </div>
+        <div class="login">
+          {{ block.super }}
+{% endblock %}
+
+{% block login_header %}
+  <h1 class="login-title">{% trans "Welcome Back!" %}</h1>
+{% endblock %}
+
+{% block login_footer %}
+  {{ block.super }}
+  <p class="mc-login-help">{% trans "Need access help? Contact your system administrator." %}</p>
+  {% include '_login_form_footer.html' %}
+{% endblock %}
+
+{% block post_login %}
+          {{ block.super }}
+        </div>
+        <div class="mc-login-credits">
+          <span class="mc-login-powered">{% trans "Powered by" %}
+            <img src="{% static 'dashboard/img/logo.svg' %}" alt="OpenStack" width="100" height="18">
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+{% endblock %}
