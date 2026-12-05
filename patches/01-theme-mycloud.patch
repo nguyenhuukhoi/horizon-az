@@ -8337,7 +8337,7 @@ index 000000000..a7a00f5d6
 +// =====================================================================
 +
 +// ----- Accent -----
-+$mc-fpt-orange:   #f37021;
++$mc-fpt-orange:   #f27227;   // Exact orange in ftel-logo-dark.svg and ftel-logo-light.svg.
 +$mc-fpt-blue:     #0066b3;
 +$mc-fpt-green:    #0db14b;
 +$mc-login-navy:   #0f172a;   // Same navy as $mc-sidebar.
