@@ -2104,10 +2104,10 @@ index 646f81391..7dbe81911 100644
  
 diff --git a/openstack_dashboard/templatetags/mycloud_filters.py b/openstack_dashboard/templatetags/mycloud_filters.py
 new file mode 100644
-index 000000000..84e2a1396
+index 000000000..ad9e2717f
 --- /dev/null
 +++ b/openstack_dashboard/templatetags/mycloud_filters.py
-@@ -0,0 +1,836 @@
+@@ -0,0 +1,844 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -2169,7 +2169,7 @@ index 000000000..84e2a1396
 +        'hv_hosts_count_one': _("%(count)s host"),
 +        'hv_hosts_count_other': _("%(count)s hosts"),
 +        'hv_local_storage': _("Local Storage"),
-+        'hv_memory_group': _("RAM (used / committed · reserved · ratio)"),
++        'hv_memory_group': _("RAM (used / committed)"),
 +        'hv_pcpus_group': _("pCPUs (used / committed · reserved · ratio)"),
 +        'hv_placement_unavailable': _("Placement data unavailable"),
 +        'hv_physical': _("physical"),
@@ -2178,7 +2178,7 @@ index 000000000..84e2a1396
 +        'hv_resource_providers': _("Resource Providers"),
 +        'hv_up_down': _("%(up)s up · %(down)s down"),
 +        'hv_vcpu': _("vCPU"),
-+        'hv_vcpus_group': _("vCPUs (used / committed · reserved · ratio)"),
++        'hv_vcpus_group': _("vCPUs (used / committed)"),
 +        # Angular detail card headings
 +        'title_keypair': _("Key Pair"),
 +        'title_server_group': _("Server Group"),
@@ -2462,9 +2462,9 @@ index 000000000..84e2a1396
 +
 +def _group_label(key):
 +    return {
-+        'vcpus': _("vCPUs (used / committed · reserved · ratio)"),
++        'vcpus': _("vCPUs (used / committed)"),
 +        'pcpus': _("pCPUs (used / committed · reserved · ratio)"),
-+        'memory_mb': _("RAM (used / committed · reserved · ratio)"),
++        'memory_mb': _("RAM (used / committed)"),
 +        'disk_gb': _("Storage (used / committed · reserved · ratio)"),
 +    }[key]
 +
@@ -2776,9 +2776,17 @@ index 000000000..84e2a1396
 +        if _is_num(capacity):
 +            used = entry[key + '_used']
 +            used = used if _is_num(used) else 0
-+            meta = _("reserved %(reserved)s · ratio %(ratio)s") % {
++            fields = {
 +                'reserved': fmt(entry[key + '_reserved']),
 +                'ratio': _fmt_num(entry[key + '_ar'], 2)}
++            if key in ('vcpus', 'memory_mb'):
++                # Placement inventory before the allocation ratio; keep it
++                # alongside the used / committed meter without another column.
++                fields['total'] = fmt(entry[key])
++                meta = _("total %(total)s · reserved %(reserved)s · "
++                         "ratio %(ratio)s") % fields
++            else:
++                meta = _("reserved %(reserved)s · ratio %(ratio)s") % fields
 +            return '', _meter_html(fmt(used), fmt(capacity),
 +                                   _pct(used, capacity),
 +                                   'mc-hv-provider-meter', meta)
@@ -2946,10 +2954,10 @@ index 000000000..84e2a1396
 +    return {'vcpu': vcpu, 'ram': ram, 'hosts': hosts}
 diff --git a/openstack_dashboard/test/unit/test_mycloud_filters.py b/openstack_dashboard/test/unit/test_mycloud_filters.py
 new file mode 100644
-index 000000000..057e26ba4
+index 000000000..e78b4860a
 --- /dev/null
 +++ b/openstack_dashboard/test/unit/test_mycloud_filters.py
-@@ -0,0 +1,377 @@
+@@ -0,0 +1,425 @@
 +# Licensed under the Apache License, Version 2.0 (the "License"); you may
 +# not use this file except in compliance with the License. You may obtain
 +# a copy of the License at
@@ -3054,6 +3062,54 @@ index 000000000..057e26ba4
 +
 +
 +class MyCloudProviderRowTemplateTests(unittest.TestCase):
++
++    def test_vcpu_inventory_total_is_shown_with_committed_capacity(self):
++        table = _FakeTable()
++        table.columns = {name: object() for name in (
++            'name', 'vcpus_used', 'vcpus_reserved', 'vcpus', 'vcpus_ar')}
++        table.data = [_provider(vcpus=48, vcpus_used=60,
++                                vcpus_reserved=0, vcpus_ar=4,
++                                vcpus_capacity=192)]
++
++        plan = mycloud_filters._hv_plan(table)
++
++        self.assertIn('vcpus_used', plan['groups'])
++        self.assertIn('vcpus', plan['hidden'])
++        self.assertIn('vcpus_reserved', plan['hidden'])
++        self.assertIn('vcpus_ar', plan['hidden'])
++        self.assertEqual('vCPUs (used / committed)',
++                         plan['labels']['vcpus_used'])
++
++        cell = mock.Mock()
++        cell.column.name = 'vcpus_used'
++        cell.datum = table.data[0]
++        _, content = mycloud_filters._hv_cell_content(plan, cell)
++        self.assertIn('60 / 192', str(content))
++        self.assertIn('total 48 · reserved 0 · ratio 4', str(content))
++
++    def test_ram_inventory_total_is_shown_with_committed_capacity(self):
++        table = _FakeTable()
++        table.columns = {name: object() for name in (
++            'name', 'memory_used', 'memory_reserved', 'memory', 'memory_ar')}
++        table.data = [_provider(memory_mb=516096, memory_mb_used=145408,
++                                memory_mb_reserved=512, memory_mb_ar=1,
++                                memory_mb_capacity=515584)]
++
++        plan = mycloud_filters._hv_plan(table)
++
++        self.assertIn('memory_used', plan['groups'])
++        self.assertIn('memory', plan['hidden'])
++        self.assertIn('memory_reserved', plan['hidden'])
++        self.assertIn('memory_ar', plan['hidden'])
++        self.assertEqual('RAM (used / committed)',
++                         plan['labels']['memory_used'])
++
++        cell = mock.Mock()
++        cell.column.name = 'memory_used'
++        cell.datum = table.data[0]
++        _, content = mycloud_filters._hv_cell_content(plan, cell)
++        self.assertIn('142GB / 504GB', str(content))
++        self.assertIn('total 504GB · reserved 0.5GB · ratio 1', str(content))
 +
 +    def test_data_mc_raw_is_escaped(self):
 +        # Render the theme's row template through an engine with the

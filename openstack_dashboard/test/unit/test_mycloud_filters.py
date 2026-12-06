@@ -103,6 +103,54 @@ class _FakeRow(object):
 
 class MyCloudProviderRowTemplateTests(unittest.TestCase):
 
+    def test_vcpu_inventory_total_is_shown_with_committed_capacity(self):
+        table = _FakeTable()
+        table.columns = {name: object() for name in (
+            'name', 'vcpus_used', 'vcpus_reserved', 'vcpus', 'vcpus_ar')}
+        table.data = [_provider(vcpus=48, vcpus_used=60,
+                                vcpus_reserved=0, vcpus_ar=4,
+                                vcpus_capacity=192)]
+
+        plan = mycloud_filters._hv_plan(table)
+
+        self.assertIn('vcpus_used', plan['groups'])
+        self.assertIn('vcpus', plan['hidden'])
+        self.assertIn('vcpus_reserved', plan['hidden'])
+        self.assertIn('vcpus_ar', plan['hidden'])
+        self.assertEqual('vCPUs (used / committed)',
+                         plan['labels']['vcpus_used'])
+
+        cell = mock.Mock()
+        cell.column.name = 'vcpus_used'
+        cell.datum = table.data[0]
+        _, content = mycloud_filters._hv_cell_content(plan, cell)
+        self.assertIn('60 / 192', str(content))
+        self.assertIn('total 48 · reserved 0 · ratio 4', str(content))
+
+    def test_ram_inventory_total_is_shown_with_committed_capacity(self):
+        table = _FakeTable()
+        table.columns = {name: object() for name in (
+            'name', 'memory_used', 'memory_reserved', 'memory', 'memory_ar')}
+        table.data = [_provider(memory_mb=516096, memory_mb_used=145408,
+                                memory_mb_reserved=512, memory_mb_ar=1,
+                                memory_mb_capacity=515584)]
+
+        plan = mycloud_filters._hv_plan(table)
+
+        self.assertIn('memory_used', plan['groups'])
+        self.assertIn('memory', plan['hidden'])
+        self.assertIn('memory_reserved', plan['hidden'])
+        self.assertIn('memory_ar', plan['hidden'])
+        self.assertEqual('RAM (used / committed)',
+                         plan['labels']['memory_used'])
+
+        cell = mock.Mock()
+        cell.column.name = 'memory_used'
+        cell.datum = table.data[0]
+        _, content = mycloud_filters._hv_cell_content(plan, cell)
+        self.assertIn('142GB / 504GB', str(content))
+        self.assertIn('total 504GB · reserved 0.5GB · ratio 1', str(content))
+
     def test_data_mc_raw_is_escaped(self):
         # Render the theme's row template through an engine with the
         # configured tag libraries, the MyCloud templates searched first.

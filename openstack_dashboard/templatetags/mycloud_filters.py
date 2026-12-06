@@ -59,7 +59,7 @@ def mycloud_i18n():
         'hv_hosts_count_one': _("%(count)s host"),
         'hv_hosts_count_other': _("%(count)s hosts"),
         'hv_local_storage': _("Local Storage"),
-        'hv_memory_group': _("RAM (used / committed · reserved · ratio)"),
+        'hv_memory_group': _("RAM (used / committed)"),
         'hv_pcpus_group': _("pCPUs (used / committed · reserved · ratio)"),
         'hv_placement_unavailable': _("Placement data unavailable"),
         'hv_physical': _("physical"),
@@ -68,7 +68,7 @@ def mycloud_i18n():
         'hv_resource_providers': _("Resource Providers"),
         'hv_up_down': _("%(up)s up · %(down)s down"),
         'hv_vcpu': _("vCPU"),
-        'hv_vcpus_group': _("vCPUs (used / committed · reserved · ratio)"),
+        'hv_vcpus_group': _("vCPUs (used / committed)"),
         # Angular detail card headings
         'title_keypair': _("Key Pair"),
         'title_server_group': _("Server Group"),
@@ -352,9 +352,9 @@ _PROVIDER_GROUPS = (
 
 def _group_label(key):
     return {
-        'vcpus': _("vCPUs (used / committed · reserved · ratio)"),
+        'vcpus': _("vCPUs (used / committed)"),
         'pcpus': _("pCPUs (used / committed · reserved · ratio)"),
-        'memory_mb': _("RAM (used / committed · reserved · ratio)"),
+        'memory_mb': _("RAM (used / committed)"),
         'disk_gb': _("Storage (used / committed · reserved · ratio)"),
     }[key]
 
@@ -666,9 +666,17 @@ def _hv_cell_content(plan, cell):
         if _is_num(capacity):
             used = entry[key + '_used']
             used = used if _is_num(used) else 0
-            meta = _("reserved %(reserved)s · ratio %(ratio)s") % {
+            fields = {
                 'reserved': fmt(entry[key + '_reserved']),
                 'ratio': _fmt_num(entry[key + '_ar'], 2)}
+            if key in ('vcpus', 'memory_mb'):
+                # Placement inventory before the allocation ratio; keep it
+                # alongside the used / committed meter without another column.
+                fields['total'] = fmt(entry[key])
+                meta = _("total %(total)s · reserved %(reserved)s · "
+                         "ratio %(ratio)s") % fields
+            else:
+                meta = _("reserved %(reserved)s · ratio %(ratio)s") % fields
             return '', _meter_html(fmt(used), fmt(capacity),
                                    _pct(used, capacity),
                                    'mc-hv-provider-meter', meta)
